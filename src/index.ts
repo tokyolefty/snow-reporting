@@ -1,9 +1,11 @@
 import type { Env } from "../cloudflare.config.ts";
 import { fetchNearbyAmedasObservations } from "./amedas.ts";
 import { renderDashboardHtml } from "./dashboard.ts";
+import { getCachedResortStatuses } from "./resortStatus.ts";
 import { AMEDAS_STATIONS, RESORTS } from "./resorts.ts";
 import {
   getAllForecasts,
+  getDashboardPayload,
   getSingleResortForecast,
   refreshAllForecasts,
 } from "./service.ts";
@@ -133,17 +135,8 @@ export default {
         );
       }
 
-      // All resorts forecast + live AMeDAS observations
-      if (pathname === "/api/forecast/all") {
-        const forceRefresh = searchParams.get("refresh") === "1";
-        const payload = await getAllForecasts(env.SNOW_CACHE, ctx, {
-          forceRefresh,
-        });
-        return jsonResponse(payload, 200, forceRefresh ? 0 : 300);
-      }
-
-      // Single resort forecast (+ optional ?elevation=1020 for house/custom band)
-      if (pathname === "/api/forecast") {
+      // Lean dashboard payload: summaries for all 19 resorts + 6-day detail for selected resort + live status
+      if (pathname === "/api/dashboard") {
         const resortId = searchParams.get("resort") || "madarao";
         const rawElev = searchParams.get("elevation");
         const customElevationM =
@@ -165,11 +158,83 @@ export default {
           );
         }
 
+        const payload = await getDashboardPayload(env.SNOW_CACHE, ctx, {
+          resortId,
+          customElevationM,
+          forceRefresh,
+        });
+        return jsonResponse(payload, 200, forceRefresh ? 0 : 300);
+      }
+
+      // Live lift, trail, tree-run, and grooming status for Madarao & Tangram
+      if (pathname === "/api/status") {
+        const forceRefresh = searchParams.get("refresh") === "1";
+        const resortId = searchParams.get("resort");
+        const statuses = await getCachedResortStatuses(env.SNOW_CACHE, ctx, {
+          forceRefresh,
+        });
+        if (resortId) {
+          const item = statuses[resortId.toLowerCase()];
+          if (!item) {
+            return jsonResponse(
+              {
+                error: `Live lift/trail parsing is available for: ${Object.keys(statuses).join(", ")}`,
+                availableLiveStatus: Object.keys(statuses),
+              },
+              404,
+              0
+            );
+          }
+          return jsonResponse(item, 200, forceRefresh ? 0 : 300);
+        }
+        return jsonResponse(
+          {
+            generatedAt: new Date().toISOString(),
+            statuses,
+          },
+          200,
+          forceRefresh ? 0 : 300
+        );
+      }
+
+      // All resorts forecast + live AMeDAS observations
+      if (pathname === "/api/forecast/all") {
+        const forceRefresh = searchParams.get("refresh") === "1";
+        const payload = await getAllForecasts(env.SNOW_CACHE, ctx, {
+          forceRefresh,
+        });
+        return jsonResponse(payload, 200, forceRefresh ? 0 : 300);
+      }
+
+      // Single resort forecast (+ optional ?elevation=1020 and ?hourly=1)
+      if (pathname === "/api/forecast") {
+        const resortId = searchParams.get("resort") || "madarao";
+        const rawElev = searchParams.get("elevation");
+        const customElevationM =
+          rawElev !== null && rawElev.trim() !== "" ? Number(rawElev) : undefined;
+        const includeHourly = searchParams.get("hourly") === "1";
+        const forceRefresh = searchParams.get("refresh") === "1";
+
+        if (
+          customElevationM !== undefined &&
+          (!Number.isFinite(customElevationM) ||
+            customElevationM < 0 ||
+            customElevationM > 4000)
+        ) {
+          return jsonResponse(
+            {
+              error: "Invalid elevation parameter. Provide meters between 0 and 4000.",
+            },
+            400,
+            0
+          );
+        }
+
         const result = await getSingleResortForecast(
           resortId,
           env.SNOW_CACHE,
           ctx,
-          { customElevationM, forceRefresh }
+          { customElevationM, includeHourly, forceRefresh }
         );
 
         if (!result) {
@@ -209,6 +274,8 @@ export default {
             resorts: RESORTS.map((r) => r.id),
             endpoints: [
               "/",
+              "/api/dashboard?resort=madarao&elevation=1000",
+              "/api/status",
               "/api/resorts",
               "/api/forecast?resort=madarao&elevation=1000",
               "/api/forecast/all",

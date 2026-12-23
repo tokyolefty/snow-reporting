@@ -21,7 +21,56 @@ export interface ResortDefinition {
   aspect: string;
   driveMinutesFromMadarao: number | null;
   connectedTo?: string[];
+  officialStatusUrl: string;
+  hasLiveTrailData?: boolean;
   notes: string;
+}
+
+export type OperationalStatus = "open" | "partial" | "standby" | "closed" | "unknown";
+
+export type TrailGrooming = "groomed" | "ungroomed" | "tree-run" | "park" | "unknown";
+
+export interface LiftStatusItem {
+  name: string;
+  japaneseName: string;
+  status: OperationalStatus;
+  statusLabel: string;
+  note?: string;
+}
+
+export interface TrailStatusItem {
+  name: string;
+  japaneseName: string;
+  status: OperationalStatus;
+  statusLabel: string;
+  grooming: TrailGrooming;
+  note?: string;
+}
+
+export interface LiveResortStatus {
+  resortId: "madarao" | "tangram";
+  resortName: string;
+  sourceUrl: string;
+  fetchedAt: string;
+  notice?: string;
+  reportedSnowDepthCm: number | null;
+  reportedNewSnow24hCm: number | null;
+  reportedTempC: number | null;
+  snowQuality?: string;
+  crowdForecast?: string;
+  lifts: {
+    openCount: number;
+    totalCount: number;
+    items: LiftStatusItem[];
+  };
+  trails: {
+    openCount: number;
+    totalCount: number;
+    groomedOpenCount: number;
+    ungroomedOpenCount: number;
+    treeRunOpenCount: number;
+    items: TrailStatusItem[];
+  };
 }
 
 export interface AmedasStationDefinition {
@@ -198,7 +247,42 @@ export interface ElevationBandForecast {
     next72hRainMm: number;
   };
   days: DailyForecast[];
-  hourlyNext48h: ModeledHour[];
+  hourlyNext48h?: ModeledHour[];
+}
+
+export interface ResortSummary {
+  resort: ResortDefinition;
+  generatedAt: string;
+  powderAlert: ResortForecast["powderAlert"];
+  modelComparison: ModelComparison;
+  bands: {
+    top: {
+      elevationM: number;
+      current: ElevationBandForecast["current"];
+      totals: ElevationBandForecast["totals"];
+    };
+    mid: {
+      elevationM: number;
+      current: ElevationBandForecast["current"];
+      totals: ElevationBandForecast["totals"];
+    };
+    base: {
+      elevationM: number;
+      current: ElevationBandForecast["current"];
+      totals: ElevationBandForecast["totals"];
+    };
+  };
+}
+
+export interface DashboardPayload {
+  generatedAt: string;
+  stale: boolean;
+  timezone: "Asia/Tokyo";
+  source: AllResortsPayload["source"];
+  observations: AmedasObservation[];
+  resortStatuses: Record<string, LiveResortStatus>;
+  summaries: ResortSummary[];
+  selectedForecast: ResortForecast;
 }
 
 export interface ModelComparison {

@@ -526,7 +526,8 @@ export function buildElevationBandForecast(
   label: string,
   elevationM: number,
   hours: ModeledHour[],
-  now: Date = new Date()
+  now: Date = new Date(),
+  includeHourly = false
 ): ElevationBandForecast {
   const currentHourIso = getCurrentJstHourIso(now);
   let startIdx = hours.findIndex((h) => h.time >= currentHourIso);
@@ -688,7 +689,7 @@ export function buildElevationBandForecast(
     },
     totals,
     days,
-    hourlyNext48h: hours.slice(startIdx, startIdx + 48),
+    ...(includeHourly ? { hourlyNext48h: hours.slice(startIdx, startIdx + 48) } : {}),
   };
 }
 
@@ -792,9 +793,11 @@ export function buildResortForecast(
   options?: {
     customElevationM?: number;
     now?: Date;
+    includeHourly?: boolean;
   }
 ): ResortForecast {
   const now = options?.now ?? new Date();
+  const includeHourly = options?.includeHourly ?? false;
 
   const buildBand = (
     band: ElevationBandKey,
@@ -815,7 +818,14 @@ export function buildResortForecast(
     }
     const blended = blendModeledSeries(byModel);
     return {
-      forecast: buildElevationBandForecast(band, label, elevationM, blended, now),
+      forecast: buildElevationBandForecast(
+        band,
+        label,
+        elevationM,
+        blended,
+        now,
+        includeHourly
+      ),
       byModel,
     };
   };

@@ -21,6 +21,8 @@ export const RESORTS: readonly ResortDefinition[] = [
     aspect: "NE",
     driveMinutesFromMadarao: 0,
     connectedTo: ["tangram"],
+    officialStatusUrl: "https://www.madarao.jp/ski/conditions",
+    hasLiveTrailData: true,
     notes: "Home mountain, bowl-shaped tree runs and deep Sea-of-Japan lake-effect dumps (Madapow).",
   },
   {
@@ -42,6 +44,8 @@ export const RESORTS: readonly ResortDefinition[] = [
     aspect: "NW",
     driveMinutesFromMadarao: 8,
     connectedTo: ["madarao"],
+    officialStatusUrl: "https://www.tangram.jp/ski/ski/lift.php",
+    hasLiveTrailData: true,
     notes: "Directly connected to Madarao via Mt. Madarao summit pass; NW-facing slopes hold cold snow.",
   },
 
@@ -64,6 +68,7 @@ export const RESORTS: readonly ResortDefinition[] = [
     verticalDropM: 1085,
     aspect: "NW",
     driveMinutesFromMadarao: 35,
+    officialStatusUrl: "https://en.nozawaski.com/the-mountain/live-information/",
     notes: "Large vertical drop; Yamabiko top sector (1,400-1,650 m) stays snowy even when valley snowline rises.",
   },
   {
@@ -84,6 +89,7 @@ export const RESORTS: readonly ResortDefinition[] = [
     verticalDropM: 1124,
     aspect: "SE",
     driveMinutesFromMadarao: 25,
+    officialStatusUrl: "https://www.princehotels.co.jp/ski/myoko/winter/coursemap/",
     notes: "Highest top elevation in the Myoko-Madarao corridor; reliable cold snow on the Mitahara upper lift.",
   },
   {
@@ -104,6 +110,7 @@ export const RESORTS: readonly ResortDefinition[] = [
     verticalDropM: 760,
     aspect: "E",
     driveMinutesFromMadarao: 25,
+    officialStatusUrl: "https://akr-ski.com/gelande/",
     notes: "Heavy Myoko snowfall belt; Akakan Hotel/Champion upper bowls catch deep overnight storms.",
   },
   {
@@ -124,6 +131,7 @@ export const RESORTS: readonly ResortDefinition[] = [
     verticalDropM: 310,
     aspect: "E",
     driveMinutesFromMadarao: 30,
+    officialStatusUrl: "https://www.sekionsen.com/",
     notes: "Legendary micro-climate snow pocket; two lifts with steep, un-groomed deep powder.",
   },
   {
@@ -144,6 +152,7 @@ export const RESORTS: readonly ResortDefinition[] = [
     verticalDropM: 951,
     aspect: "NE",
     driveMinutesFromMadarao: 40,
+    officialStatusUrl: "https://www.lottehotel.com/arai-resort/en/ski/ski-information.html",
     notes: "First major peak inland from the Sea of Japan; massive snow totals above mid-mountain.",
   },
   {
@@ -164,6 +173,7 @@ export const RESORTS: readonly ResortDefinition[] = [
     verticalDropM: 548,
     aspect: "NE",
     driveMinutesFromMadarao: 45,
+    officialStatusUrl: "https://www.togakusi.com/ski/gelande/",
     notes: "High-altitude cold refuge; drier inland snow when lower resorts sit near the freezing line.",
   },
 
@@ -186,6 +196,7 @@ export const RESORTS: readonly ResortDefinition[] = [
     verticalDropM: 982,
     aspect: "NW",
     driveMinutesFromMadarao: 65,
+    officialStatusUrl: "https://shigakogen-ski.or.jp/english/lift/",
     notes: "Japan's highest lifted terrain (Yokoteyama 2,307 m) with 18 interconnected ski areas and dry alpine snow.",
   },
   {
@@ -206,6 +217,7 @@ export const RESORTS: readonly ResortDefinition[] = [
     verticalDropM: 1071,
     aspect: "E",
     driveMinutesFromMadarao: 85,
+    officialStatusUrl: "https://www.happo-one.jp/en/gelande/lift/",
     notes: "Flagship alpine resort of the Northern Japan Alps with big vertical and high-elevation bowls.",
   },
   {
@@ -226,6 +238,7 @@ export const RESORTS: readonly ResortDefinition[] = [
     verticalDropM: 889,
     aspect: "N",
     driveMinutesFromMadarao: 90,
+    officialStatusUrl: "https://www.princehotels.co.jp/ski/naeba/winter/coursemap/",
     notes: "Connected to Kagura via the Dragondola; reliable mid-winter storms along the Echigo border.",
   },
   {
@@ -246,6 +259,7 @@ export const RESORTS: readonly ResortDefinition[] = [
     verticalDropM: 1225,
     aspect: "N",
     driveMinutesFromMadarao: 85,
+    officialStatusUrl: "https://www.princehotels.co.jp/ski/kagura/winter/coursemap/",
     notes: "High-altitude Yuzawa powder magnet with a long season from late November into May.",
   },
   {
@@ -266,6 +280,7 @@ export const RESORTS: readonly ResortDefinition[] = [
     verticalDropM: 823,
     aspect: "E",
     driveMinutesFromMadarao: 75,
+    officialStatusUrl: "https://gala.co.jp/en/winter/",
     notes: "Shinkansen-linked Echigo-Yuzawa resort catching heavy Niigata snowfalls.",
   },
 
@@ -288,6 +303,7 @@ export const RESORTS: readonly ResortDefinition[] = [
     verticalDropM: 1048,
     aspect: "SE",
     driveMinutesFromMadarao: null,
+    officialStatusUrl: "https://www.niseko.ne.jp/en/niseko-lift-status/",
     notes: "Four interconnected resorts on Mt. Annupuri famous for relentless Siberian-fed cold powder.",
   },
   {
@@ -308,6 +324,7 @@ export const RESORTS: readonly ResortDefinition[] = [
     verticalDropM: 594,
     aspect: "N",
     driveMinutesFromMadarao: null,
+    officialStatusUrl: "https://rusutsu.com/en/snow-and-weather-report/",
     notes: "Sheltered from NW coastal winds across Mt. Isola and East Mountain with legendary birch tree runs.",
   },
   {
@@ -328,6 +345,7 @@ export const RESORTS: readonly ResortDefinition[] = [
     verticalDropM: 829,
     aspect: "E",
     driveMinutesFromMadarao: null,
+    officialStatusUrl: "https://www.princehotels.co.jp/ski/furano/winter/coursemap/",
     notes: "Inland central Hokkaido cold climate produces ultra-dry, low-density blower powder.",
   },
   {
@@ -348,6 +366,7 @@ export const RESORTS: readonly ResortDefinition[] = [
     verticalDropM: 660,
     aspect: "N",
     driveMinutesFromMadarao: null,
+    officialStatusUrl: "https://www.kiroro.co.jp/en/snow-report/",
     notes: "One of Hokkaido's deepest snow belts near Otaru with long, consistent mid-winter refills.",
   },
 
@@ -370,6 +389,7 @@ export const RESORTS: readonly ResortDefinition[] = [
     verticalDropM: 881,
     aspect: "NW",
     driveMinutesFromMadarao: null,
+    officialStatusUrl: "https://zaomountainresort.com/ski/",
     notes: "Famous for rime-ice snow monsters (Juhyo) on Mt. Jizo and hot-spring village base.",
   },
   {
@@ -390,7 +410,8 @@ export const RESORTS: readonly ResortDefinition[] = [
     verticalDropM: 708,
     aspect: "N",
     driveMinutesFromMadarao: null,
-    notes: "Northern Tohoku resort on 40N latitude known for cold, dry aspirational powder and long groomed runs.",
+    officialStatusUrl: "https://www.appi.co.jp/snow-mountain-resort/lift-course/",
+    notes: "Northern Tohoku resort on 40N latitude known for cold, dry powder and long groomed runs.",
   },
 ] as const;
 

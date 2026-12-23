@@ -500,6 +500,194 @@ export function renderDashboardHtml(): string {
       color: var(--warn);
     }
 
+    .ops-mini {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 0.79rem;
+      color: var(--ink-secondary);
+    }
+
+    .ops-mini-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .status-pill.open {
+      background: var(--freeze-tint);
+      color: var(--freeze);
+    }
+
+    .status-pill.partial,
+    .status-pill.standby {
+      background: var(--warn-tint);
+      color: var(--warn);
+    }
+
+    .status-pill.closed {
+      background: var(--surface-subtle);
+      color: var(--ink-muted);
+    }
+
+    .groom-tag {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .groom-tag.tree-run,
+    .groom-tag.ungroomed {
+      background: var(--snow-tint);
+      color: var(--snow-deep);
+    }
+
+    /* Live Lifts & Trails panel */
+    .ops-body {
+      padding: 14px 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .ops-notice {
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--warn-tint);
+      color: var(--warn);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .ops-columns {
+      display: grid;
+      grid-template-columns: 1fr 1.65fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .ops-subhead {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .ops-subhead h4 {
+      margin: 0;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-secondary);
+    }
+
+    .ops-list {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .ops-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 11px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.83rem;
+    }
+
+    .ops-item:last-child {
+      border-bottom: none;
+    }
+
+    .ops-item-name {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .ops-item-sub {
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+    }
+
+    .ops-item-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .trail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .trail-grid .ops-item {
+      border-right: 1px solid var(--border);
+    }
+
+    .trail-grid .ops-item:nth-child(2n) {
+      border-right: none;
+    }
+
+    .status-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+
+    .status-link-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--snow);
+    }
+
+    @media (max-width: 900px) {
+      .ops-columns,
+      .trail-grid {
+        grid-template-columns: 1fr;
+      }
+      .trail-grid .ops-item {
+        border-right: none;
+      }
+    }
+
     /* Detailed Snow-Forecast 6-day section */
     .section-panel {
       background: var(--surface);
@@ -1054,6 +1242,8 @@ export function renderDashboardHtml(): string {
       </div>
     </section>
 
+    <section class="section-panel" id="ops-panel" aria-label="Live lift and trail status" style="display:none;"></section>
+
     <section class="lower-grid">
       <div class="section-panel">
         <div class="section-head">
@@ -1154,7 +1344,8 @@ export function renderDashboardHtml(): string {
         Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> (JMA MSM, ECMWF, GFS) and Japan Meteorological Agency AMeDAS. Personal use.
       </div>
       <div>
-        API: <a href="/api/forecast/all">/api/forecast/all</a> &middot;
+        API: <a href="/api/dashboard">/api/dashboard</a> &middot;
+        <a href="/api/status">/api/status</a> &middot;
         <a href="/api/forecast?resort=madarao">/api/forecast?resort=madarao</a> &middot;
         <a href="/api/observations">/api/observations</a>
       </div>
@@ -1168,7 +1359,8 @@ export function renderDashboardHtml(): string {
     const validMapLayers = ["snowAccu", "radar", "rain", "wind", "temp850"];
 
     const state = {
-      data: null,
+      data: null, // DashboardPayload (lean summaries + observations + resortStatuses)
+      forecastCache: new Map(), // resortId|elev -> ResortForecast
       selectedResortId: params.get("resort") || "madarao",
       selectedBand: params.get("band") || "mid",
       selectedRegion: validRegions.includes(params.get("region")) ? params.get("region") : "nearby",
@@ -1176,8 +1368,8 @@ export function renderDashboardHtml(): string {
       searchQuery: "",
       slrMode: params.get("slr") === "conservative" ? "conservative" : "madapow",
       houseElevation: params.get("elevation") ? Number(params.get("elevation")) : null,
-      customResortData: null,
       expandedDays: new Set(),
+      trailFilter: "all",
       mapLayer: validMapLayers.includes(params.get("mapLayer")) ? params.get("mapLayer") : "snowAccu",
       mapVisible: params.get("map") !== "0",
       lastMapUrl: "",
@@ -1225,13 +1417,13 @@ export function renderDashboardHtml(): string {
       if (Number.isFinite(val) && val >= 100 && val <= 2500) {
         state.houseElevation = Math.round(val);
         localStorage.setItem("madarao-house-elev", String(state.houseElevation));
-        await loadCustomElevationIfNeeded();
+        await ensureForecastLoaded(state.selectedResortId);
         renderAll();
       } else {
         state.houseElevation = null;
-        state.customResortData = null;
         localStorage.removeItem("madarao-house-elev");
         if (state.selectedBand === "custom") state.selectedBand = "mid";
+        await ensureForecastLoaded(state.selectedResortId);
         renderAll();
       }
     });
@@ -1405,25 +1597,29 @@ export function renderDashboardHtml(): string {
         : resort.region + " / " + resort.prefecture;
     }
 
-    async function loadCustomElevationIfNeeded() {
-      if (!state.houseElevation) {
-        state.customResortData = null;
-        return;
+    function cacheKey(resortId, elevation) {
+      return resortId + "|" + (elevation || "");
+    }
+
+    async function ensureForecastLoaded(resortId, forceRefresh = false) {
+      const key = cacheKey(resortId, state.houseElevation);
+      if (!forceRefresh && state.forecastCache.has(key)) {
+        return state.forecastCache.get(key);
       }
-      try {
-        const r = await fetch(
-          "/api/forecast?resort=" +
-            encodeURIComponent(state.selectedResortId) +
-            "&elevation=" +
-            encodeURIComponent(state.houseElevation)
-        );
-        if (r.ok) {
-          const j = await r.json();
-          state.customResortData = j.forecast || null;
-        }
-      } catch {
-        state.customResortData = null;
+      const u = new URL("/api/forecast", window.location.origin);
+      u.searchParams.set("resort", resortId);
+      if (state.houseElevation) {
+        u.searchParams.set("elevation", String(state.houseElevation));
       }
+      if (forceRefresh) u.searchParams.set("refresh", "1");
+      const r = await fetch(u.toString());
+      if (!r.ok) throw new Error("Forecast API returned " + r.status);
+      const j = await r.json();
+      if (j.forecast) {
+        state.forecastCache.set(key, j.forecast);
+        return j.forecast;
+      }
+      return null;
     }
 
     async function fetchForecasts(forceRefresh = false) {
@@ -1431,11 +1627,23 @@ export function renderDashboardHtml(): string {
       btn.textContent = "Updating...";
       btn.disabled = true;
       try {
-        const url = forceRefresh ? "/api/forecast/all?refresh=1" : "/api/forecast/all";
-        const resp = await fetch(url);
+        if (forceRefresh) state.forecastCache.clear();
+        const u = new URL("/api/dashboard", window.location.origin);
+        u.searchParams.set("resort", state.selectedResortId);
+        if (state.houseElevation) {
+          u.searchParams.set("elevation", String(state.houseElevation));
+        }
+        if (forceRefresh) u.searchParams.set("refresh", "1");
+        const resp = await fetch(u.toString());
         if (!resp.ok) throw new Error("API returned " + resp.status);
         state.data = await resp.json();
-        await loadCustomElevationIfNeeded();
+        if (state.data.selectedForecast) {
+          const sf = state.data.selectedForecast;
+          state.forecastCache.set(
+            cacheKey(sf.resort.id, state.houseElevation),
+            sf
+          );
+        }
         renderAll();
       } catch (err) {
         document.getElementById("alert-container").innerHTML =
@@ -1449,17 +1657,11 @@ export function renderDashboardHtml(): string {
     }
 
     function getActiveResort() {
-      if (!state.data?.resorts?.length) return null;
-      if (
-        state.customResortData &&
-        state.customResortData.resort.id === state.selectedResortId
-      ) {
-        return state.customResortData;
+      const key = cacheKey(state.selectedResortId, state.houseElevation);
+      if (state.forecastCache.has(key)) {
+        return state.forecastCache.get(key);
       }
-      return (
-        state.data.resorts.find((r) => r.resort.id === state.selectedResortId) ||
-        state.data.resorts[0]
-      );
+      return state.data?.selectedForecast || null;
     }
 
     function renderAll() {
@@ -1482,6 +1684,7 @@ export function renderDashboardHtml(): string {
       renderAlertBanner();
       renderHomeMountains();
       renderDetailForecast();
+      renderOpsPanel();
       renderAreaTable();
       renderObservations();
       renderWeatherMap();
@@ -1512,12 +1715,14 @@ export function renderDashboardHtml(): string {
     }
 
     function renderWeatherMap() {
-      const rf = getActiveResort();
-      if (!rf) return;
+      const summary =
+        state.data?.summaries?.find((s) => s.resort.id === state.selectedResortId) ||
+        getActiveResort();
+      if (!summary) return;
       document.getElementById("map-resort-pill").textContent =
-        rf.resort.shortName + " · " + rf.resort.prefecture;
+        summary.resort.shortName + " · " + summary.resort.prefecture;
       if (!state.mapVisible) return;
-      const nextUrl = buildWindyEmbedUrl(rf.resort, state.mapLayer);
+      const nextUrl = buildWindyEmbedUrl(summary.resort, state.mapLayer);
       if (nextUrl !== state.lastMapUrl) {
         state.lastMapUrl = nextUrl;
         document.getElementById("weather-map-iframe").src = nextUrl;
@@ -1525,14 +1730,16 @@ export function renderDashboardHtml(): string {
     }
 
     function renderAlertBanner() {
-      const home = state.data.resorts.filter((r) => r.resort.group === "home");
-      const madarao = home[0] || state.data.resorts[0];
-      const topJapan24 = [...state.data.resorts].sort(
+      const summaries = state.data.summaries || [];
+      const home = summaries.filter((r) => r.resort.group === "home");
+      const madarao = home[0] || summaries[0];
+      if (!madarao) return;
+      const topJapan24 = [...summaries].sort(
         (a, b) =>
           snowVal(b.bands.mid.totals, "next24hSnowCm") -
           snowVal(a.bands.mid.totals, "next24hSnowCm")
       )[0];
-      const topJapan72 = [...state.data.resorts].sort(
+      const topJapan72 = [...summaries].sort(
         (a, b) =>
           snowVal(b.bands.mid.totals, "next72hSnowCm") -
           snowVal(a.bands.mid.totals, "next72hSnowCm")
@@ -1591,13 +1798,16 @@ export function renderDashboardHtml(): string {
     }
 
     function renderHomeMountains() {
-      const home = state.data.resorts.filter((r) => r.resort.group === "home");
+      const summaries = state.data.summaries || [];
+      const home = summaries.filter((r) => r.resort.group === "home");
+      const statuses = state.data.resortStatuses || {};
       const html = home
         .map((rf) => {
           const isActive = rf.resort.id === state.selectedResortId;
           const mid = rf.bands.mid;
           const top = rf.bands.top;
           const base = rf.bands.base;
+          const ops = statuses[rf.resort.id];
 
           const s24 = snowVal(mid.totals, "next24hSnowCm");
           const s72 = snowVal(mid.totals, "next72hSnowCm");
@@ -1607,6 +1817,39 @@ export function renderDashboardHtml(): string {
           const fl = mid.current.freezingLevelM;
           const snowLine = mid.current.snowLineM;
           const snowToBase = snowLine <= base.elevationM;
+
+          const opsStrip = ops
+            ? '<div class="ops-mini">' +
+              '<div class="ops-mini-pills">' +
+              '<span class="status-pill ' +
+              (ops.lifts.openCount > 0 ? "open" : "closed") +
+              ' num">Lifts ' +
+              ops.lifts.openCount +
+              "/" +
+              ops.lifts.totalCount +
+              "</span>" +
+              '<span class="status-pill ' +
+              (ops.trails.openCount > 0 ? "open" : "closed") +
+              ' num">' +
+              (rf.resort.id === "madarao" ? "Tree & Parks " : "Trails ") +
+              ops.trails.openCount +
+              "/" +
+              ops.trails.totalCount +
+              "</span>" +
+              (ops.reportedSnowDepthCm !== null
+                ? '<span class="status-pill num">Base ' +
+                  ops.reportedSnowDepthCm +
+                  " cm</span>"
+                : "") +
+              (ops.snowQuality
+                ? '<span class="status-pill">' +
+                  escapeHtml(ops.snowQuality) +
+                  "</span>"
+                : "") +
+              "</div>" +
+              '<span style="font-size:0.74rem;color:var(--ink-muted);">Live resort ops</span>' +
+              "</div>"
+            : "";
 
           return (
             '<article class="mountain-panel ' +
@@ -1689,6 +1932,7 @@ export function renderDashboardHtml(): string {
             renderElevRow("Base", base) +
             "</div>" +
             "</div>" +
+            opsStrip +
             "</article>"
           );
         })
@@ -1965,6 +2209,11 @@ export function renderDashboardHtml(): string {
         '<button type="button" class="btn" id="toggle-all-3h-btn" title="Expand or collapse 3-hour view for all 6 days">' +
         (allExpanded ? "Compact View" : anyExpanded ? "Collapse 3h" : "All 3-Hour View") +
         "</button>" +
+        (rf.resort.officialStatusUrl
+          ? '<a class="status-link-btn" href="' +
+            escapeHtml(rf.resort.officialStatusUrl) +
+            '" target="_blank" rel="noreferrer">Official Lifts &amp; Trails &#8599;</a>'
+          : "") +
         '<span style="font-size:0.76rem;color:var(--ink-muted);">Tap any day header for 3-hour detail</span>' +
         "</div>" +
         '<div class="model-strip">' +
@@ -2036,11 +2285,211 @@ export function renderDashboardHtml(): string {
       }
     }
 
+    function renderOpsPanel() {
+      const panel = document.getElementById("ops-panel");
+      const ops = state.data?.resortStatuses?.[state.selectedResortId];
+      if (!ops) {
+        panel.style.display = "none";
+        return;
+      }
+
+      panel.style.display = "block";
+      const isTangram = ops.resortId === "tangram";
+      const trailHeading = isTangram
+        ? "Trails, Grooming & Tree Runs"
+        : "Tree Runs & Parks";
+
+      const filterBtns = (
+        isTangram
+          ? [
+              ["all", "All"],
+              ["open", "Open"],
+              ["groomed", "Groomed"],
+              ["ungroomed", "Ungroomed"],
+              ["tree-run", "Tree Runs"],
+            ]
+          : [
+              ["all", "All"],
+              ["open", "Open"],
+              ["tree-run", "Tree Runs"],
+              ["park", "Parks"],
+            ]
+      )
+        .map(
+          ([k, label]) =>
+            '<button type="button" data-trail-filter="' +
+            k +
+            '" aria-pressed="' +
+            String(state.trailFilter === k) +
+            '">' +
+            label +
+            "</button>"
+        )
+        .join("");
+
+      const filteredTrails = ops.trails.items.filter((t) => {
+        if (state.trailFilter === "all") return true;
+        if (state.trailFilter === "open")
+          return t.status === "open" || t.status === "partial";
+        return t.grooming === state.trailFilter;
+      });
+
+      const liftHtml = ops.lifts.items
+        .map(
+          (l) =>
+            '<div class="ops-item">' +
+            "<div>" +
+            '<div class="ops-item-name">' +
+            escapeHtml(l.name) +
+            "</div>" +
+            '<div class="ops-item-sub">' +
+            escapeHtml(l.japaneseName) +
+            (l.note ? " &middot; " + escapeHtml(l.note) : "") +
+            "</div>" +
+            "</div>" +
+            '<span class="status-pill ' +
+            l.status +
+            '">' +
+            escapeHtml(l.statusLabel) +
+            "</span>" +
+            "</div>"
+        )
+        .join("");
+
+      const groomLabel = (g) => {
+        if (g === "groomed") return "Groomed";
+        if (g === "ungroomed") return "Ungroomed";
+        if (g === "tree-run") return "Tree Run";
+        if (g === "park") return "Park";
+        return "";
+      };
+
+      const trailHtml =
+        filteredTrails.length > 0
+          ? filteredTrails
+              .map(
+                (t) =>
+                  '<div class="ops-item">' +
+                  "<div>" +
+                  '<div class="ops-item-name">' +
+                  escapeHtml(t.name) +
+                  "</div>" +
+                  '<div class="ops-item-sub">' +
+                  escapeHtml(t.japaneseName) +
+                  (t.note ? " &middot; " + escapeHtml(t.note) : "") +
+                  "</div>" +
+                  "</div>" +
+                  '<div class="ops-item-right">' +
+                  (groomLabel(t.grooming)
+                    ? '<span class="groom-tag ' +
+                      t.grooming +
+                      '">' +
+                      groomLabel(t.grooming) +
+                      "</span>"
+                    : "") +
+                  '<span class="status-pill ' +
+                  t.status +
+                  '">' +
+                  escapeHtml(t.statusLabel) +
+                  "</span>" +
+                  "</div>" +
+                  "</div>"
+              )
+              .join("")
+          : '<div class="ops-item" style="grid-column:1/-1;color:var(--ink-muted);">No trails match this filter right now.</div>';
+
+      const fetchedFmt = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Tokyo",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      }).format(new Date(ops.fetchedAt));
+
+      panel.innerHTML =
+        '<div class="section-head">' +
+        '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
+        "<h3>" +
+        escapeHtml(ops.resortName) +
+        " Live Lifts &amp; Trails</h3>" +
+        '<span class="status-pill ' +
+        (ops.lifts.openCount > 0 ? "open" : "closed") +
+        ' num">Lifts ' +
+        ops.lifts.openCount +
+        "/" +
+        ops.lifts.totalCount +
+        "</span>" +
+        '<span class="status-pill ' +
+        (ops.trails.openCount > 0 ? "open" : "closed") +
+        ' num">' +
+        (isTangram ? "Trails " : "Tree/Parks ") +
+        ops.trails.openCount +
+        "/" +
+        ops.trails.totalCount +
+        "</span>" +
+        (ops.reportedSnowDepthCm !== null
+          ? '<span class="region-pill num">Resort Base: ' +
+            ops.reportedSnowDepthCm +
+            " cm</span>"
+          : "") +
+        (ops.snowQuality
+          ? '<span class="region-pill">Quality: ' +
+            escapeHtml(ops.snowQuality) +
+            "</span>"
+          : "") +
+        "</div>" +
+        '<div style="display:flex;align-items:center;gap:10px;">' +
+        '<span style="font-size:0.76rem;color:var(--ink-muted);">Synced ' +
+        fetchedFmt +
+        " JST</span>" +
+        '<a class="status-link-btn" href="' +
+        escapeHtml(ops.sourceUrl) +
+        '" target="_blank" rel="noreferrer">Official Board &#8599;</a>' +
+        "</div>" +
+        "</div>" +
+        '<div class="ops-body">' +
+        (ops.notice
+          ? '<div class="ops-notice">' + escapeHtml(ops.notice) + "</div>"
+          : "") +
+        '<div class="ops-columns">' +
+        "<div>" +
+        '<div class="ops-subhead"><h4>Lifts (' +
+        ops.lifts.openCount +
+        "/" +
+        ops.lifts.totalCount +
+        " open)</h4></div>" +
+        '<div class="ops-list">' +
+        liftHtml +
+        "</div>" +
+        "</div>" +
+        "<div>" +
+        '<div class="ops-subhead">' +
+        "<h4>" +
+        trailHeading +
+        "</h4>" +
+        '<div class="segmented" role="group" aria-label="Filter trails">' +
+        filterBtns +
+        "</div>" +
+        "</div>" +
+        '<div class="trail-grid">' +
+        trailHtml +
+        "</div>" +
+        "</div>" +
+        "</div>" +
+        "</div>";
+
+      panel.querySelectorAll("[data-trail-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.trailFilter = btn.getAttribute("data-trail-filter");
+          renderOpsPanel();
+        });
+      });
+    }
+
     function renderAreaTable() {
-      if (!state.data?.resorts) return;
+      if (!state.data?.summaries) return;
       const q = state.searchQuery;
 
-      let list = state.data.resorts.filter((rf) => {
+      let list = state.data.summaries.filter((rf) => {
         if (q.length > 0) {
           const hay = (
             rf.resort.name +
@@ -2225,8 +2674,22 @@ export function renderDashboardHtml(): string {
     async function selectResort(resortId, scrollToDetail = false) {
       if (!resortId) return;
       state.selectedResortId = resortId;
-      await loadCustomElevationIfNeeded();
-      renderAll();
+      state.trailFilter = "all";
+      renderHomeMountains();
+      renderAreaTable();
+      renderOpsPanel();
+      renderWeatherMap();
+      try {
+        await ensureForecastLoaded(resortId, false);
+        renderDetailForecast();
+      } catch (err) {
+        document.getElementById("detail-panel").innerHTML =
+          '<div class="error-banner">Could not load forecast for ' +
+          escapeHtml(resortId) +
+          ": " +
+          escapeHtml(err.message || String(err)) +
+          "</div>";
+      }
       if (scrollToDetail) {
         document.getElementById("detail-panel").scrollIntoView({
           behavior: "smooth",
