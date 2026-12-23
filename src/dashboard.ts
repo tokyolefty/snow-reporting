@@ -11,7 +11,7 @@ export function renderDashboardHtml(): string {
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="apple-touch-icon" href="/favicon.svg" />
   <link rel="manifest" href="/manifest.webmanifest" />
-  <title>Madarao &amp; Japan Snow Conditions</title>
+  <title>Japan Snow</title>
   <style>
     :root {
       color-scheme: light;
@@ -1004,7 +1004,7 @@ export function renderDashboardHtml(): string {
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Madarao &amp; Japan Snow</h1>
+        <h1>Japan Snow</h1>
         <div class="brand-sub">
           <span id="status-line"><span class="dot-live"></span>Loading live mountain forecast...</span>
           <span id="model-line">JMA MSM 5 km + ECMWF + GFS</span>

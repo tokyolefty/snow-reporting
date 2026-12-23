@@ -95,8 +95,8 @@ export default {
       if (pathname === "/manifest.webmanifest") {
         return new Response(
           JSON.stringify({
-            name: "Madarao & Japan Snow Forecast",
-            short_name: "Madarao Snow",
+            name: "Japan Snow",
+            short_name: "Japan Snow",
             start_url: "/?kiosk=1",
             display: "standalone",
             orientation: "landscape",
