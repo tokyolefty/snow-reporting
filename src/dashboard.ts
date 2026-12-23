@@ -4,7 +4,12 @@ export function renderDashboardHtml(): string {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Madarao &amp; Shinetsu Snow Conditions</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#f4f6f9" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <title>Madarao &amp; Japan Snow Conditions</title>
   <style>
     :root {
       color-scheme: light;
@@ -180,10 +185,11 @@ export function renderDashboardHtml(): string {
       font-family: inherit;
       font-size: 0.82rem;
       font-weight: 600;
-      padding: 5px 10px;
+      padding: 6px 11px;
       border-radius: 4px;
       cursor: pointer;
       transition: background-color 160ms ease-out, color 160ms ease-out, border-color 160ms ease-out;
+      white-space: nowrap;
     }
 
     .segmented button:hover,
@@ -206,7 +212,8 @@ export function renderDashboardHtml(): string {
 
     .btn:focus-visible,
     .segmented button:focus-visible,
-    .elev-input:focus-visible {
+    .elev-input:focus-visible,
+    .search-input:focus-visible {
       outline: 2px solid var(--snow);
       outline-offset: 2px;
     }
@@ -218,7 +225,7 @@ export function renderDashboardHtml(): string {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 3px 8px;
+      padding: 4px 8px;
       font-size: 0.82rem;
       color: var(--ink-secondary);
     }
@@ -237,6 +244,7 @@ export function renderDashboardHtml(): string {
     /* Alert ribbon */
     .alert-bar {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
@@ -271,6 +279,25 @@ export function renderDashboardHtml(): string {
     .alert-bar.quiet .alert-tag {
       background: var(--surface-subtle);
       color: var(--ink-secondary);
+    }
+
+    .leader-link {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: border-color 150ms ease-out, background-color 150ms ease-out;
+    }
+
+    .leader-link:hover {
+      border-color: var(--snow);
+      background: var(--surface-hover);
     }
 
     /* Home mountain twin panels (Madarao + Tangram) */
@@ -500,11 +527,21 @@ export function renderDashboardHtml(): string {
       gap: 10px;
     }
 
+    .region-pill {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border);
+    }
+
     .model-strip {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       font-size: 0.8rem;
       color: var(--ink-secondary);
     }
@@ -655,10 +692,72 @@ export function renderDashboardHtml(): string {
       line-height: 1.2;
     }
 
-    /* Bottom split: Nearby resorts + Live AMeDAS */
+    /* Resort filter toolbar */
+    .filter-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-subtle);
+    }
+
+    .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-box {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .search-input {
+      width: 190px;
+      padding: 6px 28px 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.84rem;
+    }
+
+    .search-input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 5px;
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 1rem;
+      line-height: 1;
+      padding: 2px 5px;
+      cursor: pointer;
+      display: none;
+    }
+
+    .search-clear.visible {
+      display: inline-block;
+    }
+
+    .search-clear:hover {
+      color: var(--ink);
+    }
+
+    /* Bottom split: Japan resorts + Live AMeDAS */
     .lower-grid {
       display: grid;
-      grid-template-columns: 1.9fr 1fr;
+      grid-template-columns: 2fr 1fr;
       gap: 16px;
       align-items: start;
     }
@@ -687,7 +786,7 @@ export function renderDashboardHtml(): string {
     }
 
     table.area-table td {
-      padding: 10px 12px;
+      padding: 11px 12px;
       border-bottom: 1px solid var(--border);
     }
 
@@ -813,7 +912,7 @@ export function renderDashboardHtml(): string {
       font-weight: 600;
     }
 
-    /* Kiosk mode hides footer and extra controls for clean wall display */
+    /* Kiosk mode hides footer and house-elevation input for clean wall display */
     body.kiosk .footer,
     body.kiosk .elev-control {
       display: none;
@@ -833,6 +932,9 @@ export function renderDashboardHtml(): string {
       .mp-body {
         grid-template-columns: 1fr;
       }
+      .search-input {
+        width: 100%;
+      }
     }
   </style>
 </head>
@@ -840,7 +942,7 @@ export function renderDashboardHtml(): string {
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Madarao &amp; Shinetsu Snow</h1>
+        <h1>Madarao &amp; Japan Snow</h1>
         <div class="brand-sub">
           <span id="status-line"><span class="dot-live"></span>Loading live mountain forecast...</span>
           <span id="model-line">JMA MSM 5 km + ECMWF + GFS</span>
@@ -893,9 +995,39 @@ export function renderDashboardHtml(): string {
     <section class="lower-grid">
       <div class="section-panel">
         <div class="section-head">
-          <h3>Regional Resorts Comparison</h3>
-          <span style="font-size: 0.78rem; color: var(--ink-muted);">Click any resort to view full 6-day forecast</span>
+          <h3>Japan Resorts</h3>
+          <span id="resort-count-label" style="font-size: 0.78rem; color: var(--ink-muted);">Tap any resort to load its 6-day table</span>
         </div>
+
+        <div class="filter-toolbar">
+          <div class="segmented" id="region-tabs" role="group" aria-label="Filter resorts by region">
+            <button type="button" data-region="nearby" aria-pressed="true">Nearby</button>
+            <button type="button" data-region="honshu" aria-pressed="false">Nagano &amp; Niigata</button>
+            <button type="button" data-region="north" aria-pressed="false">Hokkaido &amp; Tohoku</button>
+            <button type="button" data-region="all" aria-pressed="false">All Japan</button>
+          </div>
+
+          <div class="toolbar-right">
+            <div class="segmented" id="sort-controls" role="group" aria-label="Sort resorts">
+              <button type="button" data-sort="default" aria-pressed="true">Default</button>
+              <button type="button" data-sort="24h" aria-pressed="false">Top 24h</button>
+              <button type="button" data-sort="72h" aria-pressed="false">Top 72h</button>
+            </div>
+
+            <div class="search-box">
+              <input
+                id="resort-search"
+                class="search-input"
+                type="search"
+                placeholder="Search resort..."
+                aria-label="Search resorts"
+                autocomplete="off"
+              />
+              <button type="button" id="search-clear" class="search-clear" aria-label="Clear search">&times;</button>
+            </div>
+          </div>
+        </div>
+
         <div class="table-scroll">
           <table class="area-table" id="area-table">
             <thead>
@@ -910,7 +1042,7 @@ export function renderDashboardHtml(): string {
               </tr>
             </thead>
             <tbody id="area-tbody">
-              <tr><td colspan="7" style="color: var(--ink-muted);">Loading regional resorts...</td></tr>
+              <tr><td colspan="7" style="color: var(--ink-muted);">Loading Japan resorts...</td></tr>
             </tbody>
           </table>
         </div>
@@ -919,7 +1051,7 @@ export function renderDashboardHtml(): string {
       <div class="section-panel">
         <div class="section-head">
           <h3>JMA AMeDAS Live</h3>
-          <span id="amedas-time" style="font-size: 0.78rem; color: var(--ink-muted);">Observed ground stations</span>
+          <span id="amedas-time" style="font-size: 0.78rem; color: var(--ink-muted);">Near Madarao</span>
         </div>
         <div class="obs-list" id="obs-list">
           <div class="obs-row" style="color: var(--ink-muted);">Loading live ground stations...</div>
@@ -941,10 +1073,16 @@ export function renderDashboardHtml(): string {
 
   <script>
     const params = new URLSearchParams(window.location.search);
+    const validRegions = ["nearby", "honshu", "north", "all"];
+    const validSorts = ["default", "24h", "72h"];
+
     const state = {
       data: null,
       selectedResortId: params.get("resort") || "madarao",
       selectedBand: params.get("band") || "mid",
+      selectedRegion: validRegions.includes(params.get("region")) ? params.get("region") : "nearby",
+      sortBy: validSorts.includes(params.get("sort")) ? params.get("sort") : "default",
+      searchQuery: "",
       slrMode: params.get("slr") === "conservative" ? "conservative" : "madapow",
       houseElevation: params.get("elevation") ? Number(params.get("elevation")) : null,
       customResortData: null,
@@ -1016,6 +1154,50 @@ export function renderDashboardHtml(): string {
     slrConsBtn.addEventListener("click", () => setSlrMode("conservative"));
     setSlrMode(state.slrMode);
 
+    // Region tabs
+    const regionTabs = document.getElementById("region-tabs");
+    function setRegion(region) {
+      state.selectedRegion = region;
+      regionTabs.querySelectorAll("[data-region]").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.getAttribute("data-region") === region));
+      });
+      renderAreaTable();
+    }
+    regionTabs.querySelectorAll("[data-region]").forEach((btn) => {
+      btn.addEventListener("click", () => setRegion(btn.getAttribute("data-region")));
+    });
+    setRegion(state.selectedRegion);
+
+    // Sort controls
+    const sortControls = document.getElementById("sort-controls");
+    function setSort(sortBy) {
+      state.sortBy = sortBy;
+      sortControls.querySelectorAll("[data-sort]").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.getAttribute("data-sort") === sortBy));
+      });
+      renderAreaTable();
+    }
+    sortControls.querySelectorAll("[data-sort]").forEach((btn) => {
+      btn.addEventListener("click", () => setSort(btn.getAttribute("data-sort")));
+    });
+    setSort(state.sortBy);
+
+    // Search filter (searches across all Japan resorts regardless of active region tab)
+    const searchInput = document.getElementById("resort-search");
+    const searchClear = document.getElementById("search-clear");
+    searchInput.addEventListener("input", () => {
+      state.searchQuery = searchInput.value.trim().toLowerCase();
+      searchClear.classList.toggle("visible", state.searchQuery.length > 0);
+      renderAreaTable();
+    });
+    searchClear.addEventListener("click", () => {
+      searchInput.value = "";
+      state.searchQuery = "";
+      searchClear.classList.remove("visible");
+      renderAreaTable();
+      searchInput.focus();
+    });
+
     document.getElementById("refresh-btn").addEventListener("click", () => {
       fetchForecasts(true);
     });
@@ -1072,6 +1254,33 @@ export function renderDashboardHtml(): string {
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    function matchesRegion(resort, region) {
+      if (region === "all") return true;
+      if (region === "nearby") {
+        return resort.group === "home" || resort.group === "nearby";
+      }
+      if (region === "honshu") {
+        return resort.group === "honshu" || resort.group === "home" || resort.group === "nearby";
+      }
+      if (region === "north") {
+        return resort.group === "hokkaido" || resort.group === "tohoku";
+      }
+      return true;
+    }
+
+    function resortLocationSubtitle(resort) {
+      if (resort.driveMinutesFromMadarao === 0) return "Home mountain";
+      if (resort.group === "home" || resort.group === "nearby") {
+        return resort.driveMinutesFromMadarao + " min drive";
+      }
+      if (resort.driveMinutesFromMadarao !== null) {
+        return resort.prefecture + " (" + resort.driveMinutesFromMadarao + " min)";
+      }
+      return resort.region === resort.prefecture
+        ? resort.prefecture
+        : resort.region + " / " + resort.prefecture;
     }
 
     async function loadCustomElevationIfNeeded() {
@@ -1158,10 +1367,15 @@ export function renderDashboardHtml(): string {
     function renderAlertBanner() {
       const home = state.data.resorts.filter((r) => r.resort.group === "home");
       const madarao = home[0] || state.data.resorts[0];
-      const topSnowResort = [...state.data.resorts].sort(
+      const topJapan24 = [...state.data.resorts].sort(
         (a, b) =>
           snowVal(b.bands.mid.totals, "next24hSnowCm") -
           snowVal(a.bands.mid.totals, "next24hSnowCm")
+      )[0];
+      const topJapan72 = [...state.data.resorts].sort(
+        (a, b) =>
+          snowVal(b.bands.mid.totals, "next72hSnowCm") -
+          snowVal(a.bands.mid.totals, "next72hSnowCm")
       )[0];
 
       const m24 = snowVal(madarao.bands.mid.totals, "next24hSnowCm");
@@ -1177,20 +1391,17 @@ export function renderDashboardHtml(): string {
           ? "Fresh Snow"
           : "Outlook";
 
-      const areaNote =
-        topSnowResort &&
-        topSnowResort.resort.id !== madarao.resort.id &&
-        snowVal(topSnowResort.bands.mid.totals, "next24hSnowCm") >= m24 + 5
-          ? "Highest nearby 24h: " +
-            topSnowResort.resort.shortName +
-            " (" +
-            fmtCm(snowVal(topSnowResort.bands.mid.totals, "next24hSnowCm")) +
-            " cm)"
-          : "Freezing level at Madarao: " +
-            madarao.bands.mid.current.freezingLevelM +
-            " m";
+      const leaderResort =
+        snowVal(topJapan24.bands.mid.totals, "next24hSnowCm") >= 5
+          ? topJapan24
+          : topJapan72;
+      const leaderMetric =
+        snowVal(topJapan24.bands.mid.totals, "next24hSnowCm") >= 5
+          ? fmtCm(snowVal(topJapan24.bands.mid.totals, "next24hSnowCm")) + " cm / 24h"
+          : fmtCm(snowVal(topJapan72.bands.mid.totals, "next72hSnowCm")) + " cm / 72h";
 
-      document.getElementById("alert-container").innerHTML =
+      const container = document.getElementById("alert-container");
+      container.innerHTML =
         '<div class="alert-bar ' +
         (isAlert ? "" : "quiet") +
         '">' +
@@ -1202,10 +1413,21 @@ export function renderDashboardHtml(): string {
         escapeHtml(madarao.powderAlert.headline) +
         "</span>" +
         "</div>" +
-        '<span class="num" style="font-size:0.84rem;color:var(--ink-secondary);font-weight:600;">' +
-        escapeHtml(areaNote) +
-        "</span>" +
+        '<button type="button" class="leader-link num" data-jump-resort="' +
+        leaderResort.resort.id +
+        '">Japan leader: ' +
+        escapeHtml(leaderResort.resort.shortName) +
+        " (" +
+        leaderMetric +
+        ")</button>" +
         "</div>";
+
+      const jumpBtn = container.querySelector("[data-jump-resort]");
+      if (jumpBtn) {
+        jumpBtn.addEventListener("click", () =>
+          selectResort(jumpBtn.getAttribute("data-jump-resort"), true)
+        );
+      }
     }
 
     function renderHomeMountains() {
@@ -1315,7 +1537,7 @@ export function renderDashboardHtml(): string {
       const grid = document.getElementById("home-grid");
       grid.innerHTML = html;
       grid.querySelectorAll("[data-resort]").forEach((el) => {
-        el.addEventListener("click", () => selectResort(el.getAttribute("data-resort")));
+        el.addEventListener("click", () => selectResort(el.getAttribute("data-resort"), false));
       });
     }
 
@@ -1511,7 +1733,6 @@ export function renderDashboardHtml(): string {
 
       const windRow = allPeriods
         .map((p) => {
-          // Meteorological wind direction is where wind comes FROM; arrow points where it blows TO (+180)
           const rot = (p.windDirectionDeg + 180) % 360;
           return (
             '<td class="num ' +
@@ -1545,10 +1766,12 @@ export function renderDashboardHtml(): string {
       const panel = document.getElementById("detail-panel");
       panel.innerHTML =
         '<div class="section-head">' +
-        '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">' +
+        '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
         "<h3>" +
         escapeHtml(rf.resort.name) +
-        "</h3>" +
+        ' <span class="region-pill">' +
+        escapeHtml(rf.resort.prefecture) +
+        "</span></h3>" +
         '<div class="segmented" role="group" aria-label="Elevation band">' +
         bandButtons +
         "</div>" +
@@ -1602,7 +1825,57 @@ export function renderDashboardHtml(): string {
     }
 
     function renderAreaTable() {
-      const rows = state.data.resorts
+      if (!state.data?.resorts) return;
+      const q = state.searchQuery;
+
+      let list = state.data.resorts.filter((rf) => {
+        if (q.length > 0) {
+          const hay = (
+            rf.resort.name +
+            " " +
+            rf.resort.shortName +
+            " " +
+            rf.resort.japaneseName +
+            " " +
+            rf.resort.region +
+            " " +
+            rf.resort.prefecture
+          ).toLowerCase();
+          return hay.includes(q);
+        }
+        return matchesRegion(rf.resort, state.selectedRegion);
+      });
+
+      if (state.sortBy === "24h") {
+        list = [...list].sort(
+          (a, b) =>
+            snowVal(b.bands.mid.totals, "next24hSnowCm") -
+            snowVal(a.bands.mid.totals, "next24hSnowCm")
+        );
+      } else if (state.sortBy === "72h") {
+        list = [...list].sort(
+          (a, b) =>
+            snowVal(b.bands.mid.totals, "next72hSnowCm") -
+            snowVal(a.bands.mid.totals, "next72hSnowCm")
+        );
+      }
+
+      const countLabel = document.getElementById("resort-count-label");
+      countLabel.textContent =
+        q.length > 0
+          ? "Showing " + list.length + ' match' + (list.length === 1 ? "" : "es") + ' across all Japan'
+          : "Showing " + list.length + " resorts · Tap any row for 6-day table";
+
+      const tbody = document.getElementById("area-tbody");
+      if (list.length === 0) {
+        tbody.innerHTML =
+          '<tr><td colspan="7" style="color:var(--ink-muted);padding:16px 12px;">No resorts matched "' +
+          escapeHtml(state.searchQuery) +
+          '". Try Niseko, Hakuba, Shiga, or Zao.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list
         .map((rf) => {
           const mid = rf.bands.mid;
           const top = rf.bands.top;
@@ -1623,9 +1896,7 @@ export function renderDashboardHtml(): string {
             escapeHtml(rf.resort.shortName) +
             "</div>" +
             '<div class="resort-cell-meta">' +
-            (rf.resort.driveMinutesFromMadarao === 0
-              ? "Home mountain"
-              : rf.resort.driveMinutesFromMadarao + " min drive") +
+            escapeHtml(resortLocationSubtitle(rf.resort)) +
             " &middot; " +
             base.elevationM +
             "-" +
@@ -1663,10 +1934,10 @@ export function renderDashboardHtml(): string {
         })
         .join("");
 
-      const tbody = document.getElementById("area-tbody");
-      tbody.innerHTML = rows;
       tbody.querySelectorAll("[data-resort]").forEach((tr) => {
-        tr.addEventListener("click", () => selectResort(tr.getAttribute("data-resort")));
+        tr.addEventListener("click", () =>
+          selectResort(tr.getAttribute("data-resort"), true)
+        );
       });
     }
 
@@ -1739,11 +2010,17 @@ export function renderDashboardHtml(): string {
         .join("");
     }
 
-    async function selectResort(resortId) {
+    async function selectResort(resortId, scrollToDetail = false) {
       if (!resortId) return;
       state.selectedResortId = resortId;
       await loadCustomElevationIfNeeded();
       renderAll();
+      if (scrollToDetail) {
+        document.getElementById("detail-panel").scrollIntoView({
+          behavior: "smooth",
+          block: "nearest",
+        });
+      }
     }
 
     // Initial load + silent 15-minute auto-refresh for wall displays

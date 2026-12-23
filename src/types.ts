@@ -1,4 +1,4 @@
-export type ResortGroup = "home" | "nearby";
+export type ResortGroup = "home" | "nearby" | "honshu" | "hokkaido" | "tohoku";
 
 export type ElevationBandKey = "base" | "mid" | "top" | "custom";
 
@@ -8,6 +8,7 @@ export interface ResortDefinition {
   shortName: string;
   japaneseName: string;
   region: string;
+  prefecture: string;
   group: ResortGroup;
   latitude: number;
   longitude: number;
@@ -18,7 +19,7 @@ export interface ResortDefinition {
   };
   verticalDropM: number;
   aspect: string;
-  driveMinutesFromMadarao: number;
+  driveMinutesFromMadarao: number | null;
   connectedTo?: string[];
   notes: string;
 }

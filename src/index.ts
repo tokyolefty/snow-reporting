@@ -61,6 +61,28 @@ export default {
         });
       }
 
+      // PWA manifest for full-screen Add-to-Home-Screen on wall tablets
+      if (pathname === "/manifest.webmanifest") {
+        return new Response(
+          JSON.stringify({
+            name: "Madarao & Japan Snow Forecast",
+            short_name: "Madarao Snow",
+            start_url: "/?kiosk=1",
+            display: "standalone",
+            orientation: "landscape",
+            background_color: "#f4f6f9",
+            theme_color: "#2b6cb0",
+          }),
+          {
+            status: 200,
+            headers: {
+              "Content-Type": "application/manifest+json; charset=utf-8",
+              "Cache-Control": "public, max-age=86400",
+            },
+          }
+        );
+      }
+
       // List configured resorts & nearby AMeDAS stations
       if (pathname === "/api/resorts") {
         return jsonResponse(

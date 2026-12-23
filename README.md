@@ -1,6 +1,11 @@
-# Madarao & Shinetsu Snow Forecast (Cloudflare Worker)
+# Madarao & Japan Snow Forecast (Cloudflare Worker)
 
-A personal Cloudflare Worker serving a Snow-Forecast-inspired multi-elevation snow forecast API and a wall-display dashboard for **Madarao Mountain Resort**, **Tangram Ski Circus**, and nearby Shinetsu / Myoko resorts (**Nozawa Onsen**, **Myoko Suginohara**, **Akakura**, **Seki Onsen**, **Lotte Arai**, **Togakushi**).
+A personal Cloudflare Worker serving a Snow-Forecast-inspired multi-elevation snow forecast API and a touchscreen wall-display dashboard covering **19 major Japan ski resorts**:
+
+- **Home Mountain:** Madarao Mountain Resort, Tangram Ski Circus
+- **Nearby (<45 min):** Nozawa Onsen, Myoko Suginohara, Akakura Onsen & Kanko, Seki Onsen, Lotte Arai, Togakushi
+- **Nagano & Niigata:** Shiga Kogen, Hakuba Happo-One, Naeba, Kagura (Yuzawa), GALA Yuzawa
+- **Hokkaido & Tohoku:** Niseko United, Rusutsu, Furano, Kiroro, Zao Onsen, Appi Kogen
 
 ## How the Forecast Model Works
 
