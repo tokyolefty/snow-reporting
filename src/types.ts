@@ -105,6 +105,16 @@ export interface ModeledHour {
 
 export type PeriodSlot = "AM" | "PM" | "Night";
 
+export type ThreeHourSlot =
+  | "00h"
+  | "03h"
+  | "06h"
+  | "09h"
+  | "12h"
+  | "15h"
+  | "18h"
+  | "21h";
+
 export type SnowConditionBadge =
   | "Blower Powder"
   | "Dry Powder"
@@ -116,9 +126,9 @@ export type SnowConditionBadge =
   | "Partly Cloudy"
   | "Bluebird";
 
-export interface PeriodForecast {
+export interface PeriodForecast<TSlot extends string = PeriodSlot> {
   date: string; // YYYY-MM-DD (JST)
-  slot: PeriodSlot;
+  slot: TSlot;
   label: string;
   snowCm: number;
   snowCmConservative: number;
@@ -141,6 +151,8 @@ export interface PeriodForecast {
   summary: string;
 }
 
+export type ThreeHourForecast = PeriodForecast<ThreeHourSlot>;
+
 export interface DailyForecast {
   date: string;
   dayOfWeek: string;
@@ -154,6 +166,7 @@ export interface DailyForecast {
   windMaxKmh: number;
   condition: SnowConditionBadge;
   periods: PeriodForecast[];
+  threeHourly: ThreeHourForecast[];
 }
 
 export interface ElevationBandForecast {

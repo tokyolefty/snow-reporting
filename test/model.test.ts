@@ -118,6 +118,10 @@ describe("snow forecast physics model", () => {
       "gfs",
     ]);
     expect(forecast.powderAlert.active).toBe(true);
+    // Every day includes an unlocked 3-hourly breakdown
+    expect(forecast.bands.mid.days.length).toBeGreaterThanOrEqual(5);
+    expect(forecast.bands.mid.days[1].threeHourly.length).toBe(8);
+    expect(forecast.bands.mid.days[4].threeHourly.length).toBe(8);
   });
 
   it("transitions to rain when wet-bulb temperature is well above freezing", () => {

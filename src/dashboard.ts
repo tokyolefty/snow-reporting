@@ -7,7 +7,9 @@ export function renderDashboardHtml(): string {
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="theme-color" content="#f4f6f9" />
+  <meta name="theme-color" content="#2563a6" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/favicon.svg" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <title>Madarao &amp; Japan Snow Conditions</title>
   <style>
@@ -609,6 +611,47 @@ export function renderDashboardHtml(): string {
       font-weight: 700;
       color: var(--ink);
       border-right: 2px solid var(--border-strong) !important;
+      padding: 0 !important;
+    }
+
+    .day-head-btn {
+      appearance: none;
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      padding: 8px 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 140ms ease-out;
+    }
+
+    .day-head-btn:hover {
+      background: var(--surface-hover);
+    }
+
+    .day-head.expanded {
+      background: var(--snow-tint);
+    }
+
+    .day-caret {
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+    }
+
+    .day-head.expanded .day-caret {
+      color: var(--snow-deep);
+    }
+
+    .slot-head.is-3h {
+      background: var(--snow-tint);
+      color: var(--snow-deep);
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
     }
 
     .day-end {
@@ -620,6 +663,25 @@ export function renderDashboardHtml(): string {
       font-weight: 600;
       color: var(--ink-muted);
       background: var(--surface);
+    }
+
+    /* Live weather map panel */
+    .map-frame-wrap {
+      position: relative;
+      width: 100%;
+      height: 420px;
+      background: var(--surface-subtle);
+    }
+
+    .map-frame-wrap.collapsed {
+      display: none;
+    }
+
+    .map-frame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
     }
 
     .snow-bar-wrap {
@@ -1059,6 +1121,34 @@ export function renderDashboardHtml(): string {
       </div>
     </section>
 
+    <section class="section-panel" id="map-panel" aria-label="Live weather and snow radar map">
+      <div class="section-head">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <h3 id="map-title">Live Snow &amp; Radar Map</h3>
+          <span class="region-pill" id="map-resort-pill">Madarao</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div class="segmented" id="map-layers" role="group" aria-label="Weather map layer">
+            <button type="button" data-layer="snowAccu" aria-pressed="true">New Snow</button>
+            <button type="button" data-layer="radar" aria-pressed="false">Live Radar</button>
+            <button type="button" data-layer="rain" aria-pressed="false">Rain / Snow</button>
+            <button type="button" data-layer="wind" aria-pressed="false">Wind</button>
+            <button type="button" data-layer="temp850" aria-pressed="false">Cold Air 850hPa</button>
+          </div>
+          <button type="button" class="btn" id="map-toggle-btn">Hide</button>
+        </div>
+      </div>
+      <div class="map-frame-wrap" id="map-frame-wrap">
+        <iframe
+          id="weather-map-iframe"
+          class="map-frame"
+          title="Live Japan snow and radar map"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+        ></iframe>
+      </div>
+    </section>
+
     <footer class="footer">
       <div>
         Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> (JMA MSM, ECMWF, GFS) and Japan Meteorological Agency AMeDAS. Personal use.
@@ -1075,6 +1165,7 @@ export function renderDashboardHtml(): string {
     const params = new URLSearchParams(window.location.search);
     const validRegions = ["nearby", "honshu", "north", "all"];
     const validSorts = ["default", "24h", "72h"];
+    const validMapLayers = ["snowAccu", "radar", "rain", "wind", "temp850"];
 
     const state = {
       data: null,
@@ -1086,6 +1177,10 @@ export function renderDashboardHtml(): string {
       slrMode: params.get("slr") === "conservative" ? "conservative" : "madapow",
       houseElevation: params.get("elevation") ? Number(params.get("elevation")) : null,
       customResortData: null,
+      expandedDays: new Set(),
+      mapLayer: validMapLayers.includes(params.get("mapLayer")) ? params.get("mapLayer") : "snowAccu",
+      mapVisible: params.get("map") !== "0",
+      lastMapUrl: "",
     };
 
     if (params.get("kiosk") === "1") {
@@ -1201,6 +1296,33 @@ export function renderDashboardHtml(): string {
     document.getElementById("refresh-btn").addEventListener("click", () => {
       fetchForecasts(true);
     });
+
+    // Live weather map controls
+    const mapLayersEl = document.getElementById("map-layers");
+    const mapWrapEl = document.getElementById("map-frame-wrap");
+    const mapToggleBtn = document.getElementById("map-toggle-btn");
+
+    function setMapLayer(layer) {
+      state.mapLayer = layer;
+      mapLayersEl.querySelectorAll("[data-layer]").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.getAttribute("data-layer") === layer));
+      });
+      renderWeatherMap();
+    }
+
+    function setMapVisible(visible) {
+      state.mapVisible = visible;
+      mapWrapEl.classList.toggle("collapsed", !visible);
+      mapToggleBtn.textContent = visible ? "Hide" : "Show Map";
+      if (visible) renderWeatherMap();
+    }
+
+    mapLayersEl.querySelectorAll("[data-layer]").forEach((btn) => {
+      btn.addEventListener("click", () => setMapLayer(btn.getAttribute("data-layer")));
+    });
+    mapToggleBtn.addEventListener("click", () => setMapVisible(!state.mapVisible));
+    setMapLayer(state.mapLayer);
+    setMapVisible(state.mapVisible);
 
     // Live JST clock
     function updateClock() {
@@ -1362,6 +1484,44 @@ export function renderDashboardHtml(): string {
       renderDetailForecast();
       renderAreaTable();
       renderObservations();
+      renderWeatherMap();
+    }
+
+    function buildWindyEmbedUrl(resort, layer) {
+      const overlay = layer === "temp850" ? "temp" : layer;
+      const product = layer === "radar" ? "radar" : "ecmwf";
+      const level = layer === "temp850" ? "850h" : "surface";
+      const zoom = resort.group === "hokkaido" || resort.group === "tohoku" ? 7 : 8;
+      const u = new URL("https://embed.windy.com/embed.html");
+      u.searchParams.set("type", "map");
+      u.searchParams.set("location", "coordinates");
+      u.searchParams.set("metricRain", "mm");
+      u.searchParams.set("metricTemp", "°C");
+      u.searchParams.set("metricWind", "km/h");
+      u.searchParams.set("zoom", String(zoom));
+      u.searchParams.set("overlay", overlay);
+      u.searchParams.set("product", product);
+      u.searchParams.set("level", level);
+      u.searchParams.set("lat", resort.latitude.toFixed(4));
+      u.searchParams.set("lon", resort.longitude.toFixed(4));
+      u.searchParams.set("detailLat", resort.latitude.toFixed(4));
+      u.searchParams.set("detailLon", resort.longitude.toFixed(4));
+      u.searchParams.set("marker", "true");
+      u.searchParams.set("message", "true");
+      return u.toString();
+    }
+
+    function renderWeatherMap() {
+      const rf = getActiveResort();
+      if (!rf) return;
+      document.getElementById("map-resort-pill").textContent =
+        rf.resort.shortName + " · " + rf.resort.prefecture;
+      if (!state.mapVisible) return;
+      const nextUrl = buildWindyEmbedUrl(rf.resort, state.mapLayer);
+      if (nextUrl !== state.lastMapUrl) {
+        state.lastMapUrl = nextUrl;
+        document.getElementById("weather-map-iframe").src = nextUrl;
+      }
     }
 
     function renderAlertBanner() {
@@ -1574,12 +1734,28 @@ export function renderDashboardHtml(): string {
 
       const band = rf.bands[state.selectedBand];
       const days = band.days.slice(0, 6);
-      const allPeriods = days.flatMap((d) =>
-        d.periods.map((p, idx) => ({
-          ...p,
-          isDayEnd: idx === d.periods.length - 1,
-        }))
-      );
+
+      const expandedColsByDay = days.map((d) => {
+        const isExpanded =
+          state.expandedDays.has(d.date) &&
+          Array.isArray(d.threeHourly) &&
+          d.threeHourly.length > 0;
+        const slots = isExpanded ? d.threeHourly : d.periods;
+        return {
+          day: d,
+          isExpanded,
+          slots: slots.map((p, idx) => ({
+            ...p,
+            is3h: isExpanded,
+            displaySlot: isExpanded ? p.label : p.slot,
+            isDayEnd: idx === slots.length - 1,
+          })),
+        };
+      });
+
+      const allPeriods = expandedColsByDay.flatMap((entry) => entry.slots);
+      const anyExpanded = expandedColsByDay.some((e) => e.isExpanded);
+      const allExpanded = expandedColsByDay.every((e) => e.isExpanded);
 
       const maxSnow = Math.max(
         10,
@@ -1625,22 +1801,32 @@ export function renderDashboardHtml(): string {
         })
         .join("");
 
-      const dayHeaders = days
-        .map((d) => {
+      const dayHeaders = expandedColsByDay
+        .map(({ day: d, isExpanded, slots }) => {
           const dSnow = snowVal(d, "snowCm");
           return (
             '<th colspan="' +
-            d.periods.length +
-            '" class="day-head">' +
+            slots.length +
+            '" class="day-head ' +
+            (isExpanded ? "expanded" : "") +
+            '">' +
+            '<button type="button" class="day-head-btn" data-toggle-day="' +
+            d.date +
+            '" title="Tap to toggle 3-hour breakdown">' +
+            "<span>" +
             escapeHtml(d.dayOfWeek) +
             " " +
             d.date.slice(5) +
+            "</span>" +
             (dSnow >= 1
-              ? ' <span class="num" style="color:var(--snow-deep);margin-left:4px;">' +
+              ? '<span class="num" style="color:var(--snow-deep);">' +
                 fmtCm(dSnow) +
                 " cm</span>"
               : "") +
-            "</th>"
+            '<span class="day-caret">' +
+            (isExpanded ? "&#9662; 3h" : "&#9656;") +
+            "</span>" +
+            "</button></th>"
           );
         })
         .join("");
@@ -1649,9 +1835,10 @@ export function renderDashboardHtml(): string {
         .map(
           (p) =>
             '<th class="slot-head ' +
+            (p.is3h ? "is-3h " : "") +
             (p.isDayEnd ? "day-end" : "") +
             '">' +
-            p.slot +
+            escapeHtml(p.displaySlot) +
             "</th>"
         )
         .join("");
@@ -1775,6 +1962,10 @@ export function renderDashboardHtml(): string {
         '<div class="segmented" role="group" aria-label="Elevation band">' +
         bandButtons +
         "</div>" +
+        '<button type="button" class="btn" id="toggle-all-3h-btn" title="Expand or collapse 3-hour view for all 6 days">' +
+        (allExpanded ? "Compact View" : anyExpanded ? "Collapse 3h" : "All 3-Hour View") +
+        "</button>" +
+        '<span style="font-size:0.76rem;color:var(--ink-muted);">Tap any day header for 3-hour detail</span>' +
         "</div>" +
         '<div class="model-strip">' +
         modelChips +
@@ -1822,6 +2013,27 @@ export function renderDashboardHtml(): string {
           renderDetailForecast();
         });
       });
+
+      panel.querySelectorAll("[data-toggle-day]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const date = btn.getAttribute("data-toggle-day");
+          if (state.expandedDays.has(date)) state.expandedDays.delete(date);
+          else state.expandedDays.add(date);
+          renderDetailForecast();
+        });
+      });
+
+      const toggleAllBtn = document.getElementById("toggle-all-3h-btn");
+      if (toggleAllBtn) {
+        toggleAllBtn.addEventListener("click", () => {
+          if (anyExpanded) {
+            state.expandedDays.clear();
+          } else {
+            days.forEach((d) => state.expandedDays.add(d.date));
+          }
+          renderDetailForecast();
+        });
+      }
     }
 
     function renderAreaTable() {

@@ -8,8 +8,8 @@ import type {
   ResortForecast,
 } from "./types.ts";
 
-const PAYLOAD_CACHE_KEY = "snow:all-resorts:v2";
-const RAW_MODELS_CACHE_KEY = "snow:raw-models:v2";
+const PAYLOAD_CACHE_KEY = "snow:all-resorts:v3";
+const RAW_MODELS_CACHE_KEY = "snow:raw-models:v3";
 
 const FRESH_TTL_MS = 45 * 60 * 1000; // 45 minutes
 const KV_EXPIRATION_SECONDS = 6 * 60 * 60; // Keep stale fallback for 6 hours

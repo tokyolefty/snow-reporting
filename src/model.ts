@@ -10,6 +10,8 @@ import type {
   ResortDefinition,
   ResortForecast,
   SnowConditionBadge,
+  ThreeHourForecast,
+  ThreeHourSlot,
   WeatherModelId,
 } from "./types.ts";
 
@@ -423,9 +425,101 @@ function sumRange(
   return round1(sum);
 }
 
+const THREE_HOUR_SLOTS: readonly ThreeHourSlot[] = [
+  "00h",
+  "03h",
+  "06h",
+  "09h",
+  "12h",
+  "15h",
+  "18h",
+  "21h",
+];
+
+function aggregateHourSlice<TSlot extends string>(
+  date: string,
+  slot: TSlot,
+  label: string,
+  slice: ModeledHour[]
+): PeriodForecast<TSlot> {
+  const snowCm = round1(slice.reduce((s, x) => s + x.snowCm, 0));
+  const snowCmConservative = round1(
+    slice.reduce((s, x) => s + x.snowCmConservative, 0)
+  );
+  const rainMm = round1(slice.reduce((s, x) => s + x.rainMm, 0));
+  const precipMm = round1(slice.reduce((s, x) => s + x.precipMm, 0));
+  const tempMinC = round1(Math.min(...slice.map((x) => x.tempC)));
+  const tempMaxC = round1(Math.max(...slice.map((x) => x.tempC)));
+  const tempAvgC = slice.reduce((s, x) => s + x.tempC, 0) / slice.length;
+  const windChillMinC = round1(Math.min(...slice.map((x) => x.windChillC)));
+  const freezingLevelMinM = round0(
+    Math.min(...slice.map((x) => x.freezingLevelM))
+  );
+  const freezingLevelMaxM = round0(
+    Math.max(...slice.map((x) => x.freezingLevelM))
+  );
+  const snowLineMinM = round0(Math.min(...slice.map((x) => x.snowLineM)));
+  const snowLineMaxM = round0(Math.max(...slice.map((x) => x.snowLineM)));
+  const windAvgKmh = round1(
+    slice.reduce((s, x) => s + x.windKmh, 0) / slice.length
+  );
+  const windMaxGustKmh = round1(Math.max(...slice.map((x) => x.windGustKmh)));
+  const cloudCoverPct = round0(
+    slice.reduce((s, x) => s + x.cloudCoverPct, 0) / slice.length
+  );
+  const avgSlr = round1(
+    slice.reduce((s, x) => s + x.slr, 0) / slice.length
+  );
+
+  let sinS = 0;
+  let cosS = 0;
+  for (const x of slice) {
+    const rad = (x.windDirectionDeg * Math.PI) / 180;
+    sinS += Math.sin(rad);
+    cosS += Math.cos(rad);
+  }
+  const windDirectionDeg = round0(
+    ((Math.atan2(sinS, cosS) * 180) / Math.PI + 360) % 360
+  );
+
+  const condition = classifyCondition(
+    snowCm,
+    rainMm,
+    tempAvgC,
+    avgSlr,
+    cloudCoverPct
+  );
+
+  return {
+    date,
+    slot,
+    label,
+    snowCm,
+    snowCmConservative,
+    rainMm,
+    precipMm,
+    tempMinC,
+    tempMaxC,
+    windChillMinC,
+    freezingLevelMinM,
+    freezingLevelMaxM,
+    snowLineMinM,
+    snowLineMaxM,
+    windAvgKmh,
+    windMaxGustKmh,
+    windDirectionDeg,
+    windCardinal: degreesToCardinal(windDirectionDeg),
+    cloudCoverPct,
+    avgSlr,
+    condition,
+    summary: summarizePeriod(snowCm, rainMm, condition),
+  };
+}
+
 /**
  * Aggregate an hourly series into a complete ElevationBandForecast with
- * Snow-Forecast-style AM / PM / Night slots and rolling 12h/24h/48h/72h/7d totals.
+ * Snow-Forecast-style AM / PM / Night slots, expandable 3-hour blocks for all days,
+ * and rolling 12h/24h/48h/72h/7d totals.
  */
 export function buildElevationBandForecast(
   band: ElevationBandKey,
@@ -462,13 +556,25 @@ export function buildElevationBandForecast(
   };
 
   // Group into Snow-Forecast-style AM (06-11), PM (12-17), Night (18-05 next day)
-  // Night of date D covers D 18:00..23:00 and (D+1) 00:00..05:00
+  // and 3-hour slots (00h, 03h, 06h, 09h, 12h, 15h, 18h, 21h) for every day
   const bucketMap = new Map<string, ModeledHour[]>();
+  const threeHourMap = new Map<string, ModeledHour[]>();
   const todayYmd = currentHourIso.slice(0, 10);
+  const currentThreeHourFloor = Math.floor(Number(currentHourIso.slice(11, 13)) / 3) * 3;
 
   for (const h of hours) {
     const datePart = h.time.slice(0, 10);
     const hourNum = Number(h.time.slice(11, 13));
+
+    // 3-hour bucket (calendar JST day; skip elapsed 3h blocks on today)
+    if (datePart > todayYmd || (datePart === todayYmd && hourNum >= currentThreeHourFloor)) {
+      const slotIdx = Math.floor(hourNum / 3);
+      const threeSlot = THREE_HOUR_SLOTS[slotIdx];
+      const tKey = `${datePart}|${threeSlot}`;
+      const tList = threeHourMap.get(tKey);
+      if (tList) tList.push(h);
+      else threeHourMap.set(tKey, [h]);
+    }
 
     let bucketDate = datePart;
     let slot: PeriodSlot;
@@ -502,79 +608,15 @@ export function buildElevationBandForecast(
     for (const slot of ["AM", "PM", "Night"] as const) {
       const slice = bucketMap.get(`${date}|${slot}`);
       if (!slice || slice.length === 0) continue;
+      periods.push(aggregateHourSlice(date, slot, slot, slice));
+    }
 
-      const snowCm = round1(slice.reduce((s, x) => s + x.snowCm, 0));
-      const snowCmConservative = round1(
-        slice.reduce((s, x) => s + x.snowCmConservative, 0)
-      );
-      const rainMm = round1(slice.reduce((s, x) => s + x.rainMm, 0));
-      const precipMm = round1(slice.reduce((s, x) => s + x.precipMm, 0));
-      const tempMinC = round1(Math.min(...slice.map((x) => x.tempC)));
-      const tempMaxC = round1(Math.max(...slice.map((x) => x.tempC)));
-      const tempAvgC = slice.reduce((s, x) => s + x.tempC, 0) / slice.length;
-      const windChillMinC = round1(Math.min(...slice.map((x) => x.windChillC)));
-      const freezingLevelMinM = round0(
-        Math.min(...slice.map((x) => x.freezingLevelM))
-      );
-      const freezingLevelMaxM = round0(
-        Math.max(...slice.map((x) => x.freezingLevelM))
-      );
-      const snowLineMinM = round0(Math.min(...slice.map((x) => x.snowLineM)));
-      const snowLineMaxM = round0(Math.max(...slice.map((x) => x.snowLineM)));
-      const windAvgKmh = round1(
-        slice.reduce((s, x) => s + x.windKmh, 0) / slice.length
-      );
-      const windMaxGustKmh = round1(Math.max(...slice.map((x) => x.windGustKmh)));
-      const cloudCoverPct = round0(
-        slice.reduce((s, x) => s + x.cloudCoverPct, 0) / slice.length
-      );
-      const avgSlr = round1(
-        slice.reduce((s, x) => s + x.slr, 0) / slice.length
-      );
-
-      let sinS = 0;
-      let cosS = 0;
-      for (const x of slice) {
-        const rad = (x.windDirectionDeg * Math.PI) / 180;
-        sinS += Math.sin(rad);
-        cosS += Math.cos(rad);
-      }
-      const windDirectionDeg = round0(
-        ((Math.atan2(sinS, cosS) * 180) / Math.PI + 360) % 360
-      );
-
-      const condition = classifyCondition(
-        snowCm,
-        rainMm,
-        tempAvgC,
-        avgSlr,
-        cloudCoverPct
-      );
-
-      periods.push({
-        date,
-        slot,
-        label: slot,
-        snowCm,
-        snowCmConservative,
-        rainMm,
-        precipMm,
-        tempMinC,
-        tempMaxC,
-        windChillMinC,
-        freezingLevelMinM,
-        freezingLevelMaxM,
-        snowLineMinM,
-        snowLineMaxM,
-        windAvgKmh,
-        windMaxGustKmh,
-        windDirectionDeg,
-        windCardinal: degreesToCardinal(windDirectionDeg),
-        cloudCoverPct,
-        avgSlr,
-        condition,
-        summary: summarizePeriod(snowCm, rainMm, condition),
-      });
+    const threeHourly: ThreeHourForecast[] = [];
+    for (const slot of THREE_HOUR_SLOTS) {
+      const slice = threeHourMap.get(`${date}|${slot}`);
+      if (!slice || slice.length === 0) continue;
+      const label3h = `${slot.slice(0, 2)}:00`;
+      threeHourly.push(aggregateHourSlice(date, slot, label3h, slice));
     }
 
     const daySnow = round1(periods.reduce((s, p) => s + p.snowCm, 0));
@@ -624,6 +666,7 @@ export function buildElevationBandForecast(
         avgCloud
       ),
       periods,
+      threeHourly,
     };
   });
 
