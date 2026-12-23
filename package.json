@@ -1,0 +1,21 @@
+{
+  "name": "madarao-snow-forecast",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "cf dev",
+    "build": "cf build",
+    "deploy": "cf deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "latest",
+    "@cloudflare/workers-types": "latest",
+    "cf": "latest",
+    "typescript": "^5.8.0",
+    "vite": "latest",
+    "vitest": "latest"
+  }
+}

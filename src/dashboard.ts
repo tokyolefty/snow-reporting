@@ -1,0 +1,1755 @@
+export function renderDashboardHtml(): string {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Madarao &amp; Shinetsu Snow Conditions</title>
+  <style>
+    :root {
+      color-scheme: light;
+      /* Alpine Paper (Daylight chalet viewing) */
+      --bg: oklch(0.968 0.006 242);
+      --surface: oklch(0.993 0.002 240);
+      --surface-subtle: oklch(0.945 0.009 242);
+      --surface-hover: oklch(0.925 0.013 242);
+      --border: oklch(0.87 0.012 242);
+      --border-strong: oklch(0.78 0.018 242);
+
+      --ink: oklch(0.21 0.024 252);
+      --ink-secondary: oklch(0.45 0.02 250);
+      --ink-muted: oklch(0.58 0.016 248);
+
+      /* Data-viz & semantic roles */
+      --snow: oklch(0.49 0.16 248);
+      --snow-deep: oklch(0.39 0.18 255);
+      --snow-tint: oklch(0.93 0.032 246);
+      --snow-tint-strong: oklch(0.88 0.055 247);
+
+      --freeze: oklch(0.46 0.10 192);
+      --freeze-tint: oklch(0.93 0.026 192);
+
+      --warn: oklch(0.58 0.14 68);
+      --warn-tint: oklch(0.94 0.038 72);
+
+      --rain: oklch(0.54 0.16 28);
+      --rain-tint: oklch(0.94 0.032 28);
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", system-ui, sans-serif;
+      --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      /* Timber Evening (Low-glare night viewing) */
+      --bg: oklch(0.165 0.016 250);
+      --surface: oklch(0.21 0.018 250);
+      --surface-subtle: oklch(0.25 0.02 248);
+      --surface-hover: oklch(0.285 0.022 248);
+      --border: oklch(0.32 0.02 248);
+      --border-strong: oklch(0.42 0.024 248);
+
+      --ink: oklch(0.94 0.008 240);
+      --ink-secondary: oklch(0.75 0.014 244);
+      --ink-muted: oklch(0.59 0.015 246);
+
+      --snow: oklch(0.72 0.13 242);
+      --snow-deep: oklch(0.79 0.14 238);
+      --snow-tint: oklch(0.28 0.048 248);
+      --snow-tint-strong: oklch(0.34 0.075 248);
+
+      --freeze: oklch(0.72 0.095 190);
+      --freeze-tint: oklch(0.27 0.035 192);
+
+      --warn: oklch(0.77 0.13 74);
+      --warn-tint: oklch(0.29 0.045 72);
+
+      --rain: oklch(0.72 0.14 30);
+      --rain-tint: oklch(0.29 0.045 30);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .shell {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 18px 22px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Top utility bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-sub {
+      font-size: 0.85rem;
+      color: var(--ink-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .dot-live {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--freeze);
+      display: inline-block;
+      margin-right: 5px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .clock-pill {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .segmented button,
+    .btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color 160ms ease-out, color 160ms ease-out, border-color 160ms ease-out;
+    }
+
+    .segmented button:hover,
+    .btn:hover {
+      color: var(--ink);
+      background: var(--surface-hover);
+    }
+
+    .segmented button[aria-pressed="true"] {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+
+    .btn {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--ink);
+    }
+
+    .btn:focus-visible,
+    .segmented button:focus-visible,
+    .elev-input:focus-visible {
+      outline: 2px solid var(--snow);
+      outline-offset: 2px;
+    }
+
+    .elev-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px 8px;
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+    }
+
+    .elev-input {
+      width: 62px;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-align: right;
+    }
+
+    /* Alert ribbon */
+    .alert-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--snow-tint);
+      border: 1px solid var(--snow-tint-strong);
+      color: var(--ink);
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .alert-bar.quiet {
+      background: var(--surface);
+      border-color: var(--border);
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+
+    .alert-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 7px;
+      border-radius: 4px;
+      background: var(--snow);
+      color: oklch(0.99 0.002 240);
+      white-space: nowrap;
+    }
+
+    .alert-bar.quiet .alert-tag {
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+    }
+
+    /* Home mountain twin panels (Madarao + Tangram) */
+    .home-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .mountain-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      cursor: pointer;
+      transition: border-color 160ms ease-out, background-color 160ms ease-out;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .mountain-panel:hover {
+      border-color: var(--border-strong);
+    }
+
+    .mountain-panel.active {
+      border-color: var(--snow);
+      box-shadow: 0 0 0 1px var(--snow);
+    }
+
+    .mp-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .mp-title {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .mp-title h2 {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mp-jp {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .badge.powder {
+      background: var(--snow-tint);
+      color: var(--snow-deep);
+    }
+
+    .badge.warn {
+      background: var(--warn-tint);
+      color: var(--warn);
+    }
+
+    .badge.rain {
+      background: var(--rain-tint);
+      color: var(--rain);
+    }
+
+    .mp-body {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .totals-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .total-cell {
+      padding: 10px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .total-cell.has-snow {
+      background: var(--snow-tint);
+    }
+
+    .total-label {
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-secondary);
+    }
+
+    .total-val {
+      font-size: 1.55rem;
+      font-weight: 750;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+
+    .total-cell.has-snow .total-val {
+      color: var(--snow-deep);
+    }
+
+    .total-sub {
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+    }
+
+    /* Elevation stack table inside home panel */
+    .elev-stack {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      font-size: 0.84rem;
+    }
+
+    .elev-row {
+      display: grid;
+      grid-template-columns: 74px 1fr 52px 62px;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .elev-row:last-child {
+      border-bottom: none;
+    }
+
+    .elev-name {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .elev-m {
+      color: var(--ink-muted);
+      font-size: 0.78rem;
+    }
+
+    .elev-temp {
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .elev-wind {
+      text-align: right;
+      color: var(--ink-secondary);
+      font-size: 0.78rem;
+    }
+
+    .fl-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--freeze-tint);
+      color: var(--freeze);
+      font-size: 0.81rem;
+      font-weight: 600;
+    }
+
+    .fl-strip.high {
+      background: var(--warn-tint);
+      color: var(--warn);
+    }
+
+    /* Detailed Snow-Forecast 6-day section */
+    .section-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .section-head h3 {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .model-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+    }
+
+    .model-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: var(--surface-subtle);
+      font-weight: 500;
+    }
+
+    .model-chip strong {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+    }
+
+    table.sf-grid {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 920px;
+      font-size: 0.82rem;
+    }
+
+    table.sf-grid th,
+    table.sf-grid td {
+      padding: 7px 6px;
+      text-align: center;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    table.sf-grid th:last-child,
+    table.sf-grid td:last-child {
+      border-right: none;
+    }
+
+    table.sf-grid tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.sf-grid th.row-label,
+    table.sf-grid td.row-label {
+      text-align: left;
+      padding-left: 14px;
+      padding-right: 12px;
+      width: 118px;
+      min-width: 118px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background: var(--surface-subtle);
+      position: sticky;
+      left: 0;
+      z-index: 1;
+    }
+
+    .day-head {
+      background: var(--surface-subtle);
+      font-weight: 700;
+      color: var(--ink);
+      border-right: 2px solid var(--border-strong) !important;
+    }
+
+    .day-end {
+      border-right: 2px solid var(--border-strong) !important;
+    }
+
+    .slot-head {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background: var(--surface);
+    }
+
+    .snow-bar-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 54px;
+      gap: 3px;
+    }
+
+    .snow-bar {
+      width: 24px;
+      border-radius: 3px 3px 1px 1px;
+      background: var(--snow);
+      min-height: 2px;
+    }
+
+    .snow-bar.heavy {
+      background: var(--snow-deep);
+    }
+
+    .snow-num {
+      font-weight: 700;
+      font-size: 0.86rem;
+      color: var(--snow-deep);
+    }
+
+    .snow-zero {
+      color: var(--ink-muted);
+      font-size: 0.78rem;
+    }
+
+    .rain-num {
+      font-weight: 700;
+      color: var(--rain);
+    }
+
+    .fl-cell {
+      font-weight: 600;
+    }
+
+    .fl-cell.cold {
+      color: var(--freeze);
+    }
+
+    .fl-cell.warm {
+      color: var(--warn);
+      background: var(--warn-tint);
+    }
+
+    .wind-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      line-height: 1.15;
+    }
+
+    .wind-arrow {
+      display: inline-block;
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
+    }
+
+    .cond-cell {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      line-height: 1.2;
+    }
+
+    /* Bottom split: Nearby resorts + Live AMeDAS */
+    .lower-grid {
+      display: grid;
+      grid-template-columns: 1.9fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    table.area-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+    }
+
+    table.area-table th {
+      text-align: left;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-subtle);
+    }
+
+    table.area-table th.num-col,
+    table.area-table td.num-col {
+      text-align: right;
+    }
+
+    table.area-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    table.area-table tbody tr {
+      cursor: pointer;
+      transition: background-color 140ms ease-out;
+    }
+
+    table.area-table tbody tr:hover {
+      background: var(--surface-hover);
+    }
+
+    table.area-table tbody tr.selected {
+      background: var(--snow-tint);
+    }
+
+    table.area-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .resort-cell-name {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .resort-cell-meta {
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+    }
+
+    .snow-pill {
+      display: inline-block;
+      min-width: 44px;
+      text-align: right;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .snow-pill.strong {
+      color: var(--snow-deep);
+    }
+
+    /* AMeDAS live station rows */
+    .obs-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .obs-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 12px;
+      align-items: center;
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .obs-row:last-child {
+      border-bottom: none;
+    }
+
+    .obs-name {
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .obs-sub {
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+    }
+
+    .obs-metric {
+      text-align: right;
+    }
+
+    .obs-metric-val {
+      font-size: 1.05rem;
+      font-weight: 750;
+      color: var(--ink);
+    }
+
+    .obs-metric-label {
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+    }
+
+    .footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 6px;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .footer a {
+      color: var(--ink-secondary);
+      text-decoration: none;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .footer a:hover {
+      color: var(--ink);
+      border-bottom-color: var(--ink);
+    }
+
+    /* Skeleton loading state */
+    .skeleton-block {
+      height: 180px;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .error-banner {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: var(--rain-tint);
+      border: 1px solid var(--rain);
+      color: var(--rain);
+      font-weight: 600;
+    }
+
+    /* Kiosk mode hides footer and extra controls for clean wall display */
+    body.kiosk .footer,
+    body.kiosk .elev-control {
+      display: none;
+    }
+
+    @media (max-width: 1080px) {
+      .home-grid,
+      .lower-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .shell {
+        padding: 12px 12px 20px;
+      }
+      .mp-body {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Madarao &amp; Shinetsu Snow</h1>
+        <div class="brand-sub">
+          <span id="status-line"><span class="dot-live"></span>Loading live mountain forecast...</span>
+          <span id="model-line">JMA MSM 5 km + ECMWF + GFS</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="clock-pill num" id="jst-clock">--:-- JST</div>
+
+        <label class="elev-control" title="Optional house or custom elevation in meters">
+          <span>House</span>
+          <input
+            id="house-elev-input"
+            class="elev-input num"
+            type="number"
+            min="100"
+            max="2500"
+            step="10"
+            placeholder="1000"
+          />
+          <span>m</span>
+        </label>
+
+        <div class="segmented" role="group" aria-label="Snow-to-liquid ratio mode">
+          <button type="button" id="slr-madapow" aria-pressed="true">Madapow SLR</button>
+          <button type="button" id="slr-conservative" aria-pressed="false">8:1 Base</button>
+        </div>
+
+        <button type="button" class="btn" id="theme-toggle">Night</button>
+        <button type="button" class="btn" id="refresh-btn">Refresh</button>
+      </div>
+    </header>
+
+    <div id="alert-container"></div>
+
+    <section class="home-grid" id="home-grid" aria-label="Madarao and Tangram conditions">
+      <div class="skeleton-block"></div>
+      <div class="skeleton-block"></div>
+    </section>
+
+    <section class="section-panel" id="detail-panel" aria-label="Six-day elevation forecast">
+      <div class="section-head">
+        <h3 id="detail-title">Loading 6-day snow table...</h3>
+      </div>
+      <div style="padding: 20px;">
+        <div class="skeleton-block" style="height: 220px;"></div>
+      </div>
+    </section>
+
+    <section class="lower-grid">
+      <div class="section-panel">
+        <div class="section-head">
+          <h3>Regional Resorts Comparison</h3>
+          <span style="font-size: 0.78rem; color: var(--ink-muted);">Click any resort to view full 6-day forecast</span>
+        </div>
+        <div class="table-scroll">
+          <table class="area-table" id="area-table">
+            <thead>
+              <tr>
+                <th>Resort</th>
+                <th class="num-col">24h Snow</th>
+                <th class="num-col">72h Snow</th>
+                <th class="num-col">7d Snow</th>
+                <th class="num-col">Top / Base</th>
+                <th class="num-col">Snow Line</th>
+                <th>Conditions</th>
+              </tr>
+            </thead>
+            <tbody id="area-tbody">
+              <tr><td colspan="7" style="color: var(--ink-muted);">Loading regional resorts...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section-panel">
+        <div class="section-head">
+          <h3>JMA AMeDAS Live</h3>
+          <span id="amedas-time" style="font-size: 0.78rem; color: var(--ink-muted);">Observed ground stations</span>
+        </div>
+        <div class="obs-list" id="obs-list">
+          <div class="obs-row" style="color: var(--ink-muted);">Loading live ground stations...</div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>
+        Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> (JMA MSM, ECMWF, GFS) and Japan Meteorological Agency AMeDAS. Personal use.
+      </div>
+      <div>
+        API: <a href="/api/forecast/all">/api/forecast/all</a> &middot;
+        <a href="/api/forecast?resort=madarao">/api/forecast?resort=madarao</a> &middot;
+        <a href="/api/observations">/api/observations</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const state = {
+      data: null,
+      selectedResortId: params.get("resort") || "madarao",
+      selectedBand: params.get("band") || "mid",
+      slrMode: params.get("slr") === "conservative" ? "conservative" : "madapow",
+      houseElevation: params.get("elevation") ? Number(params.get("elevation")) : null,
+      customResortData: null,
+    };
+
+    if (params.get("kiosk") === "1") {
+      document.body.classList.add("kiosk");
+    }
+
+    // Theme setup
+    function applyTheme(theme) {
+      if (theme === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+        document.getElementById("theme-toggle").textContent = "Day";
+      } else {
+        document.documentElement.removeAttribute("data-theme");
+        document.getElementById("theme-toggle").textContent = "Night";
+      }
+      localStorage.setItem("madarao-snow-theme", theme);
+    }
+
+    const initialTheme =
+      params.get("theme") ||
+      localStorage.getItem("madarao-snow-theme") ||
+      "light";
+    applyTheme(initialTheme);
+
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      applyTheme(isDark ? "light" : "dark");
+    });
+
+    // House elevation input
+    const elevInput = document.getElementById("house-elev-input");
+    const savedElev = localStorage.getItem("madarao-house-elev");
+    if (!state.houseElevation && savedElev) {
+      state.houseElevation = Number(savedElev);
+    }
+    if (state.houseElevation) {
+      elevInput.value = String(state.houseElevation);
+    }
+
+    elevInput.addEventListener("change", async () => {
+      const val = Number(elevInput.value);
+      if (Number.isFinite(val) && val >= 100 && val <= 2500) {
+        state.houseElevation = Math.round(val);
+        localStorage.setItem("madarao-house-elev", String(state.houseElevation));
+        await loadCustomElevationIfNeeded();
+        renderAll();
+      } else {
+        state.houseElevation = null;
+        state.customResortData = null;
+        localStorage.removeItem("madarao-house-elev");
+        if (state.selectedBand === "custom") state.selectedBand = "mid";
+        renderAll();
+      }
+    });
+
+    // SLR toggle
+    const slrMadapowBtn = document.getElementById("slr-madapow");
+    const slrConsBtn = document.getElementById("slr-conservative");
+    function setSlrMode(mode) {
+      state.slrMode = mode;
+      slrMadapowBtn.setAttribute("aria-pressed", String(mode === "madapow"));
+      slrConsBtn.setAttribute("aria-pressed", String(mode === "conservative"));
+      renderAll();
+    }
+    slrMadapowBtn.addEventListener("click", () => setSlrMode("madapow"));
+    slrConsBtn.addEventListener("click", () => setSlrMode("conservative"));
+    setSlrMode(state.slrMode);
+
+    document.getElementById("refresh-btn").addEventListener("click", () => {
+      fetchForecasts(true);
+    });
+
+    // Live JST clock
+    function updateClock() {
+      const now = new Date();
+      const fmt = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Tokyo",
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      });
+      document.getElementById("jst-clock").textContent = fmt.format(now) + " JST";
+    }
+    updateClock();
+    setInterval(updateClock, 30000);
+
+    function snowVal(obj, key) {
+      if (state.slrMode === "conservative") {
+        const cKey = key + "Conservative";
+        if (typeof obj[cKey] === "number") return obj[cKey];
+      }
+      return obj[key] ?? 0;
+    }
+
+    function fmtCm(val) {
+      if (val < 0.5) return "0";
+      if (val < 10) return val.toFixed(1).replace(/\\.0$/, "");
+      return String(Math.round(val));
+    }
+
+    function fmtTemp(val) {
+      if (val === null || val === undefined) return "n/a";
+      const r = Math.round(val);
+      return (r > 0 ? "+" : "") + r + "°";
+    }
+
+    function badgeClass(condition) {
+      if (condition === "Blower Powder" || condition === "Dry Powder" || condition === "Fresh Snow") {
+        return "badge powder";
+      }
+      if (condition === "Rain") return "badge rain";
+      if (condition === "Mixed / Sleet" || condition === "Heavy Snow") return "badge warn";
+      return "badge";
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function loadCustomElevationIfNeeded() {
+      if (!state.houseElevation) {
+        state.customResortData = null;
+        return;
+      }
+      try {
+        const r = await fetch(
+          "/api/forecast?resort=" +
+            encodeURIComponent(state.selectedResortId) +
+            "&elevation=" +
+            encodeURIComponent(state.houseElevation)
+        );
+        if (r.ok) {
+          const j = await r.json();
+          state.customResortData = j.forecast || null;
+        }
+      } catch {
+        state.customResortData = null;
+      }
+    }
+
+    async function fetchForecasts(forceRefresh = false) {
+      const btn = document.getElementById("refresh-btn");
+      btn.textContent = "Updating...";
+      btn.disabled = true;
+      try {
+        const url = forceRefresh ? "/api/forecast/all?refresh=1" : "/api/forecast/all";
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error("API returned " + resp.status);
+        state.data = await resp.json();
+        await loadCustomElevationIfNeeded();
+        renderAll();
+      } catch (err) {
+        document.getElementById("alert-container").innerHTML =
+          '<div class="error-banner">Could not load snow forecast: ' +
+          escapeHtml(err.message || String(err)) +
+          "</div>";
+      } finally {
+        btn.textContent = "Refresh";
+        btn.disabled = false;
+      }
+    }
+
+    function getActiveResort() {
+      if (!state.data?.resorts?.length) return null;
+      if (
+        state.customResortData &&
+        state.customResortData.resort.id === state.selectedResortId
+      ) {
+        return state.customResortData;
+      }
+      return (
+        state.data.resorts.find((r) => r.resort.id === state.selectedResortId) ||
+        state.data.resorts[0]
+      );
+    }
+
+    function renderAll() {
+      if (!state.data) return;
+
+      const updated = new Date(state.data.generatedAt);
+      const timeStr = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Tokyo",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      }).format(updated);
+
+      document.getElementById("status-line").innerHTML =
+        '<span class="dot-live"></span>Updated ' +
+        timeStr +
+        " JST" +
+        (state.data.stale ? " (refreshing)" : "");
+
+      renderAlertBanner();
+      renderHomeMountains();
+      renderDetailForecast();
+      renderAreaTable();
+      renderObservations();
+    }
+
+    function renderAlertBanner() {
+      const home = state.data.resorts.filter((r) => r.resort.group === "home");
+      const madarao = home[0] || state.data.resorts[0];
+      const topSnowResort = [...state.data.resorts].sort(
+        (a, b) =>
+          snowVal(b.bands.mid.totals, "next24hSnowCm") -
+          snowVal(a.bands.mid.totals, "next24hSnowCm")
+      )[0];
+
+      const m24 = snowVal(madarao.bands.mid.totals, "next24hSnowCm");
+      const m72 = snowVal(madarao.bands.mid.totals, "next72hSnowCm");
+      const isAlert = m24 >= 5 || m72 >= 15;
+
+      const tag =
+        m24 >= 25
+          ? "Madapow Alert"
+          : m24 >= 12
+          ? "Powder Day"
+          : m24 >= 5
+          ? "Fresh Snow"
+          : "Outlook";
+
+      const areaNote =
+        topSnowResort &&
+        topSnowResort.resort.id !== madarao.resort.id &&
+        snowVal(topSnowResort.bands.mid.totals, "next24hSnowCm") >= m24 + 5
+          ? "Highest nearby 24h: " +
+            topSnowResort.resort.shortName +
+            " (" +
+            fmtCm(snowVal(topSnowResort.bands.mid.totals, "next24hSnowCm")) +
+            " cm)"
+          : "Freezing level at Madarao: " +
+            madarao.bands.mid.current.freezingLevelM +
+            " m";
+
+      document.getElementById("alert-container").innerHTML =
+        '<div class="alert-bar ' +
+        (isAlert ? "" : "quiet") +
+        '">' +
+        '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
+        '<span class="alert-tag">' +
+        tag +
+        "</span>" +
+        "<span>" +
+        escapeHtml(madarao.powderAlert.headline) +
+        "</span>" +
+        "</div>" +
+        '<span class="num" style="font-size:0.84rem;color:var(--ink-secondary);font-weight:600;">' +
+        escapeHtml(areaNote) +
+        "</span>" +
+        "</div>";
+    }
+
+    function renderHomeMountains() {
+      const home = state.data.resorts.filter((r) => r.resort.group === "home");
+      const html = home
+        .map((rf) => {
+          const isActive = rf.resort.id === state.selectedResortId;
+          const mid = rf.bands.mid;
+          const top = rf.bands.top;
+          const base = rf.bands.base;
+
+          const s24 = snowVal(mid.totals, "next24hSnowCm");
+          const s72 = snowVal(mid.totals, "next72hSnowCm");
+          const s7d = snowVal(mid.totals, "next7dSnowCm");
+          const top24 = snowVal(top.totals, "next24hSnowCm");
+
+          const fl = mid.current.freezingLevelM;
+          const snowLine = mid.current.snowLineM;
+          const snowToBase = snowLine <= base.elevationM;
+
+          return (
+            '<article class="mountain-panel ' +
+            (isActive ? "active" : "") +
+            '" data-resort="' +
+            rf.resort.id +
+            '">' +
+            '<div class="mp-header">' +
+            '<div class="mp-title">' +
+            "<h2>" +
+            escapeHtml(rf.resort.shortName) +
+            ' <span class="mp-jp">' +
+            escapeHtml(rf.resort.japaneseName) +
+            "</span></h2>" +
+            '<span style="font-size:0.79rem;color:var(--ink-muted);">' +
+            base.elevationM +
+            " m to " +
+            top.elevationM +
+            " m &middot; Aspect " +
+            rf.resort.aspect +
+            "</span>" +
+            "</div>" +
+            '<span class="' +
+            badgeClass(mid.current.condition) +
+            '">' +
+            escapeHtml(mid.current.condition) +
+            "</span>" +
+            "</div>" +
+            '<div class="mp-body">' +
+            '<div style="display:flex;flex-direction:column;gap:10px;justify-content:space-between;">' +
+            '<div class="totals-row">' +
+            '<div class="total-cell ' +
+            (s24 >= 5 ? "has-snow" : "") +
+            '">' +
+            '<span class="total-label">Next 24h</span>' +
+            '<span class="total-val num">' +
+            fmtCm(s24) +
+            '<span style="font-size:0.9rem;font-weight:600;"> cm</span></span>' +
+            '<span class="total-sub num">Top ' +
+            fmtCm(top24) +
+            " cm</span>" +
+            "</div>" +
+            '<div class="total-cell ' +
+            (s72 >= 15 ? "has-snow" : "") +
+            '">' +
+            '<span class="total-label">Next 72h</span>' +
+            '<span class="total-val num">' +
+            fmtCm(s72) +
+            '<span style="font-size:0.9rem;font-weight:600;"> cm</span></span>' +
+            '<span class="total-sub num">Mid ' +
+            mid.elevationM +
+            " m</span>" +
+            "</div>" +
+            '<div class="total-cell">' +
+            '<span class="total-label">7 Days</span>' +
+            '<span class="total-val num">' +
+            fmtCm(s7d) +
+            '<span style="font-size:0.9rem;font-weight:600;"> cm</span></span>' +
+            '<span class="total-sub num">' +
+            (state.slrMode === "madapow" ? "Madapow SLR" : "8:1 Base") +
+            "</span>" +
+            "</div>" +
+            "</div>" +
+            '<div class="fl-strip ' +
+            (snowToBase ? "" : "high") +
+            '">' +
+            "<span>" +
+            (snowToBase ? "Snow all the way to base" : "Snow line above base") +
+            "</span>" +
+            '<span class="num">0°C ' +
+            fl +
+            " m &middot; Snow " +
+            snowLine +
+            " m</span>" +
+            "</div>" +
+            "</div>" +
+            '<div class="elev-stack">' +
+            renderElevRow("Top", top) +
+            renderElevRow("Mid", mid) +
+            renderElevRow("Base", base) +
+            "</div>" +
+            "</div>" +
+            "</article>"
+          );
+        })
+        .join("");
+
+      const grid = document.getElementById("home-grid");
+      grid.innerHTML = html;
+      grid.querySelectorAll("[data-resort]").forEach((el) => {
+        el.addEventListener("click", () => selectResort(el.getAttribute("data-resort")));
+      });
+    }
+
+    function renderElevRow(name, band) {
+      return (
+        '<div class="elev-row">' +
+        '<span class="elev-name">' +
+        name +
+        "</span>" +
+        '<span class="elev-m num">' +
+        band.elevationM +
+        " m</span>" +
+        '<span class="elev-temp num">' +
+        fmtTemp(band.current.tempC) +
+        "</span>" +
+        '<span class="elev-wind num">' +
+        Math.round(band.current.windKmh) +
+        " " +
+        band.current.windCardinal +
+        "</span>" +
+        "</div>"
+      );
+    }
+
+    function renderDetailForecast() {
+      const rf = getActiveResort();
+      if (!rf) return;
+
+      const availableBands = ["top", "mid", "base"];
+      if (rf.bands.custom) availableBands.push("custom");
+      if (!availableBands.includes(state.selectedBand)) {
+        state.selectedBand = "mid";
+      }
+
+      const band = rf.bands[state.selectedBand];
+      const days = band.days.slice(0, 6);
+      const allPeriods = days.flatMap((d) =>
+        d.periods.map((p, idx) => ({
+          ...p,
+          isDayEnd: idx === d.periods.length - 1,
+        }))
+      );
+
+      const maxSnow = Math.max(
+        10,
+        ...allPeriods.map((p) => snowVal(p, "snowCm"))
+      );
+
+      const mc = rf.modelComparison;
+      const modelChips = [
+        mc.byModelMidElevation.jma_msm.available
+          ? '<span class="model-chip num">JMA MSM 5km <strong>' +
+            fmtCm(mc.byModelMidElevation.jma_msm.next24hSnowCm) +
+            " cm</strong> / 24h</span>"
+          : "",
+        mc.byModelMidElevation.ecmwf.available
+          ? '<span class="model-chip num">ECMWF <strong>' +
+            fmtCm(mc.byModelMidElevation.ecmwf.next24hSnowCm) +
+            " cm</strong> / 24h</span>"
+          : "",
+        mc.byModelMidElevation.gfs.available
+          ? '<span class="model-chip num">GFS <strong>' +
+            fmtCm(mc.byModelMidElevation.gfs.next24hSnowCm) +
+            " cm</strong> / 24h</span>"
+          : "",
+        '<span class="model-chip">Agreement: <strong>' +
+          mc.confidence +
+          "</strong></span>",
+      ].join("");
+
+      const bandButtons = availableBands
+        .map((key) => {
+          const b = rf.bands[key];
+          return (
+            '<button type="button" data-band="' +
+            key +
+            '" aria-pressed="' +
+            String(key === state.selectedBand) +
+            '">' +
+            escapeHtml(key === "custom" ? "House" : b.label) +
+            " " +
+            b.elevationM +
+            "m</button>"
+          );
+        })
+        .join("");
+
+      const dayHeaders = days
+        .map((d) => {
+          const dSnow = snowVal(d, "snowCm");
+          return (
+            '<th colspan="' +
+            d.periods.length +
+            '" class="day-head">' +
+            escapeHtml(d.dayOfWeek) +
+            " " +
+            d.date.slice(5) +
+            (dSnow >= 1
+              ? ' <span class="num" style="color:var(--snow-deep);margin-left:4px;">' +
+                fmtCm(dSnow) +
+                " cm</span>"
+              : "") +
+            "</th>"
+          );
+        })
+        .join("");
+
+      const slotHeaders = allPeriods
+        .map(
+          (p) =>
+            '<th class="slot-head ' +
+            (p.isDayEnd ? "day-end" : "") +
+            '">' +
+            p.slot +
+            "</th>"
+        )
+        .join("");
+
+      const snowRow = allPeriods
+        .map((p) => {
+          const s = snowVal(p, "snowCm");
+          const h = s >= 0.5 ? Math.max(5, Math.round((s / maxSnow) * 34)) : 0;
+          return (
+            '<td class="' +
+            (p.isDayEnd ? "day-end" : "") +
+            '">' +
+            '<div class="snow-bar-wrap">' +
+            (s >= 0.5
+              ? '<span class="snow-num num">' +
+                fmtCm(s) +
+                '</span><div class="snow-bar ' +
+                (s >= 10 ? "heavy" : "") +
+                '" style="height:' +
+                h +
+                'px;"></div>'
+              : '<span class="snow-zero num">0</span>') +
+            "</div></td>"
+          );
+        })
+        .join("");
+
+      const rainRow = allPeriods
+        .map(
+          (p) =>
+            '<td class="num ' +
+            (p.isDayEnd ? "day-end" : "") +
+            '">' +
+            (p.rainMm >= 0.5
+              ? '<span class="rain-num">' + p.rainMm.toFixed(1) + "</span>"
+              : '<span class="snow-zero">0</span>') +
+            "</td>"
+        )
+        .join("");
+
+      const tempRow = allPeriods
+        .map(
+          (p) =>
+            '<td class="num ' +
+            (p.isDayEnd ? "day-end" : "") +
+            '"><strong>' +
+            fmtTemp(p.tempMaxC) +
+            '</strong><div style="font-size:0.72rem;color:var(--ink-muted);">' +
+            fmtTemp(p.tempMinC) +
+            "</div></td>"
+        )
+        .join("");
+
+      const chillRow = allPeriods
+        .map(
+          (p) =>
+            '<td class="num ' +
+            (p.isDayEnd ? "day-end" : "") +
+            '" style="color:var(--ink-secondary);">' +
+            fmtTemp(p.windChillMinC) +
+            "</td>"
+        )
+        .join("");
+
+      const flRow = allPeriods
+        .map((p) => {
+          const isWarm = p.snowLineMaxM > band.elevationM;
+          return (
+            '<td class="num fl-cell ' +
+            (isWarm ? "warm" : "cold") +
+            " " +
+            (p.isDayEnd ? "day-end" : "") +
+            '">' +
+            p.freezingLevelMaxM +
+            "</td>"
+          );
+        })
+        .join("");
+
+      const windRow = allPeriods
+        .map((p) => {
+          // Meteorological wind direction is where wind comes FROM; arrow points where it blows TO (+180)
+          const rot = (p.windDirectionDeg + 180) % 360;
+          return (
+            '<td class="num ' +
+            (p.isDayEnd ? "day-end" : "") +
+            '">' +
+            '<div class="wind-cell">' +
+            '<span class="wind-arrow" style="transform:rotate(' +
+            rot +
+            'deg);" title="' +
+            p.windCardinal +
+            '">&uarr;</span>' +
+            "<span>" +
+            Math.round(p.windAvgKmh) +
+            "</span>" +
+            "</div></td>"
+          );
+        })
+        .join("");
+
+      const condRow = allPeriods
+        .map(
+          (p) =>
+            '<td class="cond-cell ' +
+            (p.isDayEnd ? "day-end" : "") +
+            '">' +
+            escapeHtml(p.condition.replace("Partly Cloudy", "Pt Cloudy")) +
+            "</td>"
+        )
+        .join("");
+
+      const panel = document.getElementById("detail-panel");
+      panel.innerHTML =
+        '<div class="section-head">' +
+        '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">' +
+        "<h3>" +
+        escapeHtml(rf.resort.name) +
+        "</h3>" +
+        '<div class="segmented" role="group" aria-label="Elevation band">' +
+        bandButtons +
+        "</div>" +
+        "</div>" +
+        '<div class="model-strip">' +
+        modelChips +
+        "</div>" +
+        "</div>" +
+        '<div class="table-scroll">' +
+        '<table class="sf-grid">' +
+        "<thead>" +
+        '<tr><th class="row-label" rowspan="2">Metric</th>' +
+        dayHeaders +
+        "</tr>" +
+        "<tr>" +
+        slotHeaders +
+        "</tr>" +
+        "</thead>" +
+        "<tbody>" +
+        '<tr><td class="row-label">Snow (cm)</td>' +
+        snowRow +
+        "</tr>" +
+        '<tr><td class="row-label">Rain (mm)</td>' +
+        rainRow +
+        "</tr>" +
+        '<tr><td class="row-label">Temp Max/Min</td>' +
+        tempRow +
+        "</tr>" +
+        '<tr><td class="row-label">Wind Chill</td>' +
+        chillRow +
+        "</tr>" +
+        '<tr><td class="row-label">Freeze Lvl (m)</td>' +
+        flRow +
+        "</tr>" +
+        '<tr><td class="row-label">Wind (km/h)</td>' +
+        windRow +
+        "</tr>" +
+        '<tr><td class="row-label">Conditions</td>' +
+        condRow +
+        "</tr>" +
+        "</tbody>" +
+        "</table>" +
+        "</div>";
+
+      panel.querySelectorAll("[data-band]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.selectedBand = btn.getAttribute("data-band");
+          renderDetailForecast();
+        });
+      });
+    }
+
+    function renderAreaTable() {
+      const rows = state.data.resorts
+        .map((rf) => {
+          const mid = rf.bands.mid;
+          const top = rf.bands.top;
+          const base = rf.bands.base;
+          const s24 = snowVal(mid.totals, "next24hSnowCm");
+          const s72 = snowVal(mid.totals, "next72hSnowCm");
+          const s7d = snowVal(mid.totals, "next7dSnowCm");
+          const selected = rf.resort.id === state.selectedResortId;
+
+          return (
+            '<tr data-resort="' +
+            rf.resort.id +
+            '" class="' +
+            (selected ? "selected" : "") +
+            '">' +
+            "<td>" +
+            '<div class="resort-cell-name">' +
+            escapeHtml(rf.resort.shortName) +
+            "</div>" +
+            '<div class="resort-cell-meta">' +
+            (rf.resort.driveMinutesFromMadarao === 0
+              ? "Home mountain"
+              : rf.resort.driveMinutesFromMadarao + " min drive") +
+            " &middot; " +
+            base.elevationM +
+            "-" +
+            top.elevationM +
+            " m</div>" +
+            "</td>" +
+            '<td class="num-col num"><span class="snow-pill ' +
+            (s24 >= 10 ? "strong" : "") +
+            '">' +
+            fmtCm(s24) +
+            " cm</span></td>" +
+            '<td class="num-col num"><span class="snow-pill ' +
+            (s72 >= 25 ? "strong" : "") +
+            '">' +
+            fmtCm(s72) +
+            " cm</span></td>" +
+            '<td class="num-col num">' +
+            fmtCm(s7d) +
+            " cm</td>" +
+            '<td class="num-col num">' +
+            fmtTemp(top.current.tempC) +
+            " / " +
+            fmtTemp(base.current.tempC) +
+            "</td>" +
+            '<td class="num-col num">' +
+            mid.current.snowLineM +
+            " m</td>" +
+            '<td><span class="' +
+            badgeClass(mid.current.condition) +
+            '">' +
+            escapeHtml(mid.current.condition) +
+            "</span></td>" +
+            "</tr>"
+          );
+        })
+        .join("");
+
+      const tbody = document.getElementById("area-tbody");
+      tbody.innerHTML = rows;
+      tbody.querySelectorAll("[data-resort]").forEach((tr) => {
+        tr.addEventListener("click", () => selectResort(tr.getAttribute("data-resort")));
+      });
+    }
+
+    function renderObservations() {
+      const obs = state.data.observations || [];
+      const list = document.getElementById("obs-list");
+      const timeEl = document.getElementById("amedas-time");
+
+      if (!obs.length) {
+        list.innerHTML =
+          '<div class="obs-row" style="color:var(--ink-muted);">JMA AMeDAS observations currently unavailable.</div>';
+        return;
+      }
+
+      if (obs[0].observedAt) {
+        const dt = new Date(obs[0].observedAt);
+        timeEl.textContent =
+          "Observed " +
+          new Intl.DateTimeFormat("en-GB", {
+            timeZone: "Asia/Tokyo",
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false,
+          }).format(dt) +
+          " JST";
+      }
+
+      list.innerHTML = obs
+        .map((st) => {
+          const depth =
+            st.snowDepthCm !== null ? st.snowDepthCm + " cm" : "n/a";
+          const delta =
+            st.snow24hCm !== null && st.snow24hCm > 0
+              ? "+" + st.snow24hCm + " cm / 24h"
+              : st.snow6hCm !== null && st.snow6hCm > 0
+              ? "+" + st.snow6hCm + " cm / 6h"
+              : "Base depth";
+
+          return (
+            '<div class="obs-row">' +
+            "<div>" +
+            '<div class="obs-name">' +
+            escapeHtml(st.name) +
+            "</div>" +
+            '<div class="obs-sub">' +
+            escapeHtml(st.japaneseName) +
+            " &middot; " +
+            st.elevationM +
+            " m &middot; " +
+            st.distanceKmFromMadarao +
+            " km</div>" +
+            "</div>" +
+            '<div class="obs-metric">' +
+            '<div class="obs-metric-val num">' +
+            fmtTemp(st.tempC) +
+            "</div>" +
+            '<div class="obs-metric-label">Air temp</div>' +
+            "</div>" +
+            '<div class="obs-metric">' +
+            '<div class="obs-metric-val num" style="color:var(--snow-deep);">' +
+            depth +
+            "</div>" +
+            '<div class="obs-metric-label">' +
+            delta +
+            "</div>" +
+            "</div>" +
+            "</div>"
+          );
+        })
+        .join("");
+    }
+
+    async function selectResort(resortId) {
+      if (!resortId) return;
+      state.selectedResortId = resortId;
+      await loadCustomElevationIfNeeded();
+      renderAll();
+    }
+
+    // Initial load + silent 15-minute auto-refresh for wall displays
+    fetchForecasts(false);
+    setInterval(() => fetchForecasts(false), 15 * 60 * 1000);
+  </script>
+</body>
+</html>`;
+}

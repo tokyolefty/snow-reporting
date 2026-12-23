@@ -1,0 +1,198 @@
+import type { Env } from "../cloudflare.config.ts";
+import { fetchNearbyAmedasObservations } from "./amedas.ts";
+import { renderDashboardHtml } from "./dashboard.ts";
+import { AMEDAS_STATIONS, RESORTS } from "./resorts.ts";
+import {
+  getAllForecasts,
+  getSingleResortForecast,
+  refreshAllForecasts,
+} from "./service.ts";
+
+const CORS_HEADERS: Record<string, string> = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type",
+};
+
+function jsonResponse(
+  body: unknown,
+  status = 200,
+  cacheSeconds = 300
+): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control":
+        cacheSeconds > 0
+          ? `public, max-age=${cacheSeconds}, stale-while-revalidate=600`
+          : "no-store",
+      ...CORS_HEADERS,
+    },
+  });
+}
+
+export default {
+  async fetch(
+    request: Request,
+    env: Env,
+    ctx: ExecutionContext
+  ): Promise<Response> {
+    const url = new URL(request.url);
+    const { pathname, searchParams } = url;
+
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: CORS_HEADERS });
+    }
+
+    if (request.method !== "GET" && request.method !== "HEAD") {
+      return jsonResponse({ error: "Method not allowed" }, 405, 0);
+    }
+
+    try {
+      // Wall display UI
+      if (pathname === "/" || pathname === "/index.html") {
+        return new Response(renderDashboardHtml(), {
+          status: 200,
+          headers: {
+            "Content-Type": "text/html; charset=utf-8",
+            "Cache-Control": "public, max-age=300",
+          },
+        });
+      }
+
+      // List configured resorts & nearby AMeDAS stations
+      if (pathname === "/api/resorts") {
+        return jsonResponse(
+          {
+            resorts: RESORTS,
+            amedasStations: AMEDAS_STATIONS,
+          },
+          200,
+          3600
+        );
+      }
+
+      // All resorts forecast + live AMeDAS observations
+      if (pathname === "/api/forecast/all") {
+        const forceRefresh = searchParams.get("refresh") === "1";
+        const payload = await getAllForecasts(env.SNOW_CACHE, ctx, {
+          forceRefresh,
+        });
+        return jsonResponse(payload, 200, forceRefresh ? 0 : 300);
+      }
+
+      // Single resort forecast (+ optional ?elevation=1020 for house/custom band)
+      if (pathname === "/api/forecast") {
+        const resortId = searchParams.get("resort") || "madarao";
+        const rawElev = searchParams.get("elevation");
+        const customElevationM =
+          rawElev !== null && rawElev.trim() !== "" ? Number(rawElev) : undefined;
+        const forceRefresh = searchParams.get("refresh") === "1";
+
+        if (
+          customElevationM !== undefined &&
+          (!Number.isFinite(customElevationM) ||
+            customElevationM < 0 ||
+            customElevationM > 4000)
+        ) {
+          return jsonResponse(
+            {
+              error: "Invalid elevation parameter. Provide meters between 0 and 4000.",
+            },
+            400,
+            0
+          );
+        }
+
+        const result = await getSingleResortForecast(
+          resortId,
+          env.SNOW_CACHE,
+          ctx,
+          { customElevationM, forceRefresh }
+        );
+
+        if (!result) {
+          return jsonResponse(
+            {
+              error: `Unknown resort "${resortId}".`,
+              availableResorts: RESORTS.map((r) => r.id),
+            },
+            404,
+            0
+          );
+        }
+
+        return jsonResponse(result, 200, forceRefresh ? 0 : 300);
+      }
+
+      // Live nearby JMA AMeDAS observations
+      if (pathname === "/api/observations") {
+        const observations = await fetchNearbyAmedasObservations();
+        return jsonResponse(
+          {
+            generatedAt: new Date().toISOString(),
+            source: "Japan Meteorological Agency (JMA AMeDAS)",
+            observations,
+          },
+          200,
+          300
+        );
+      }
+
+      // Health & metadata
+      if (pathname === "/api/health") {
+        return jsonResponse(
+          {
+            ok: true,
+            service: "madarao-snow-forecast",
+            resorts: RESORTS.map((r) => r.id),
+            endpoints: [
+              "/",
+              "/api/resorts",
+              "/api/forecast?resort=madarao&elevation=1000",
+              "/api/forecast/all",
+              "/api/observations",
+              "/api/health",
+            ],
+          },
+          200,
+          60
+        );
+      }
+
+      return jsonResponse({ error: "Not found" }, 404, 0);
+    } catch (err) {
+      console.error(
+        JSON.stringify({
+          message: "worker request failed",
+          path: pathname,
+          error: err instanceof Error ? err.message : String(err),
+        })
+      );
+      return jsonResponse(
+        {
+          error: "Failed to generate snow forecast",
+          detail: err instanceof Error ? err.message : String(err),
+        },
+        502,
+        0
+      );
+    }
+  },
+
+  async scheduled(
+    controller: ScheduledController,
+    env: Env,
+    ctx: ExecutionContext
+  ): Promise<void> {
+    console.log(
+      JSON.stringify({
+        message: "scheduled snow forecast refresh started",
+        cron: controller.cron,
+        scheduledTime: new Date(controller.scheduledTime).toISOString(),
+      })
+    );
+    ctx.waitUntil(refreshAllForecasts(env.SNOW_CACHE));
+  },
+} satisfies ExportedHandler<Env>;
