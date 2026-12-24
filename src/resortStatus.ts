@@ -9,8 +9,8 @@ import type {
 const MADARAO_CONDITIONS_URL = "https://www.madarao.jp/ski/conditions";
 const TANGRAM_LIFT_URL = "https://www.tangram.jp/ski/ski/lift.php";
 
-const STATUS_CACHE_KEY = "snow:resort-status:v2";
-const TRANSLATION_CACHE_PREFIX = "snow:tr:ja2en:v1:";
+const STATUS_CACHE_KEY = "snow:resort-status:v3";
+const TRANSLATION_CACHE_PREFIX = "snow:tr:ja2en:v2:";
 const STATUS_FRESH_TTL_MS = 20 * 60 * 1000; // 20 minutes
 const STATUS_KV_TTL_SECONDS = 2 * 60 * 60; // 2 hours fallback
 const TRANSLATION_KV_TTL_SECONDS = 7 * 24 * 60 * 60; // 7 days
@@ -250,8 +250,20 @@ export async function translateJapaneseNotice(
 
   if (ai) {
     try {
+      // Pre-normalize Japanese weekday parens (e.g. （月）-> (Mon)) so M2M100 doesn't translate 月 as "month"
+      const normalizedForMt = textJa
+        .replace(/[（(]月[）)]/g, " (Mon) ")
+        .replace(/[（(]火[）)]/g, " (Tue) ")
+        .replace(/[（(]水[）)]/g, " (Wed) ")
+        .replace(/[（(]木[）)]/g, " (Thu) ")
+        .replace(/[（(]金[）)]/g, " (Fri) ")
+        .replace(/[（(]土[）)]/g, " (Sat) ")
+        .replace(/[（(]日[）)]/g, " (Sun) ")
+        .replace(/\s+/g, " ")
+        .trim();
+
       const res = await ai.run("@cf/meta/m2m100-1.2b", {
-        text: textJa,
+        text: normalizedForMt,
         source_lang: "ja",
         target_lang: "en",
       });
@@ -416,7 +428,7 @@ export function parseTangramLiftHtml(
   const trails: TrailStatusItem[] = [];
 
   const newsMatch = html.match(
-    /NEWS![\s\S]{0,400}?(<p[^>]*>[\s\S]*?<\/p>|<a[^>]*>[\s\S]*?<\/a>)/i
+    /<dl[^>]*class="[^"]*headerNews[^"]*"[^>]*>[\s\S]*?<dd[^>]*>([\s\S]*?)<\/dd>/i
   );
   const noticeJa = newsMatch ? stripTags(newsMatch[1]).slice(0, 260) : undefined;
 

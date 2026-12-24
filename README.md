@@ -25,9 +25,11 @@ Inspired by [Snow-Forecast.com's methodology](https://www.snow-forecast.com/page
 
 | Endpoint | Description |
 | --- | --- |
-| `/` | Wall-display dashboard (`?theme=dark`, `?kiosk=1`, `?resort=madarao`, `?elevation=1000`, `?slr=conservative`) |
-| `/api/forecast/all` | Full 7-day multi-elevation forecast for all 8 resorts + live AMeDAS observations |
-| `/api/forecast?resort=madarao&elevation=1000` | Single resort forecast with optional custom house elevation in meters |
+| `/` | Bilingual EN / 日本語 wall-display dashboard (`?lang=ja`, `?theme=dark`, `?kiosk=1`, `?resort=madarao`, `?elevation=1000`, `?slr=conservative`, `?map=0`) |
+| `/api/dashboard` | Lean initial payload (~21 KB gzipped): all 19 resort summaries + 6-day/3-hour forecast for the selected resort + live AMeDAS + Madarao/Tangram live lifts & trails |
+| `/api/status` | Live parsed Madarao & Tangram lift, trail, tree-run, and grooming status (with Workers AI EN translation of Japanese notices) |
+| `/api/forecast?resort=madarao&elevation=1000` | Single resort forecast with optional custom house elevation in meters (`&hourly=1` for raw 48h array) |
+| `/api/forecast/all` | Full 7-day multi-elevation forecast for all 19 resorts + live AMeDAS observations |
 | `/api/resorts` | Configured resorts, coordinates, elevations, and AMeDAS stations |
 | `/api/observations` | Live JMA AMeDAS observations around Madarao |
 | `/api/health` | Service status and available endpoints |
