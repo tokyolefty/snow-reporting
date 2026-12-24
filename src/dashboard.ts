@@ -846,12 +846,16 @@ export function renderDashboardHtml(): string {
       background: var(--surface);
     }
 
-    /* Live weather map panel */
+    /* Live weather & trail map panel */
     .map-frame-wrap {
       position: relative;
       width: 100%;
-      height: 420px;
+      height: 440px;
       background: var(--surface-subtle);
+    }
+
+    .map-frame-wrap.trail-mode {
+      height: 520px;
     }
 
     .map-frame-wrap.collapsed {
@@ -863,6 +867,15 @@ export function renderDashboardHtml(): string {
       height: 100%;
       border: 0;
       display: block;
+    }
+
+    .map-frame.hidden {
+      display: none;
+    }
+
+    .map-hint {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
     }
 
     .snow-bar-wrap {
@@ -1317,11 +1330,15 @@ export function renderDashboardHtml(): string {
       </div>
     </section>
 
-    <section class="section-panel" id="map-panel" aria-label="Live weather and snow radar map">
+    <section class="section-panel" id="map-panel" aria-label="Live weather and interactive trail map">
       <div class="section-head">
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
           <h3 id="map-title">Live Snow &amp; Radar Map</h3>
           <span class="region-pill" id="map-resort-pill">Madarao</span>
+          <div class="segmented" id="map-mode-toggle" role="group" aria-label="Map mode">
+            <button type="button" data-map-mode="weather" aria-pressed="true">Snow &amp; Radar</button>
+            <button type="button" data-map-mode="trails" aria-pressed="false">Trail Map</button>
+          </div>
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <div class="segmented" id="map-layers" role="group" aria-label="Weather map layer">
@@ -1331,6 +1348,10 @@ export function renderDashboardHtml(): string {
             <button type="button" data-layer="wind" aria-pressed="false">Wind</button>
             <button type="button" data-layer="temp850" aria-pressed="false">Cold Air 850hPa</button>
           </div>
+          <div id="trail-map-controls" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="map-hint" id="trail-map-hint">Tap any trail or lift for difficulty &amp; elevation</span>
+            <a id="trail-map-open-link" class="status-link-btn" href="https://openskimap.org/" target="_blank" rel="noreferrer">Open Full Map &#8599;</a>
+          </div>
           <button type="button" class="btn" id="map-toggle-btn">Hide</button>
         </div>
       </div>
@@ -1339,6 +1360,13 @@ export function renderDashboardHtml(): string {
           id="weather-map-iframe"
           class="map-frame"
           title="Live Japan snow and radar map"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+        ></iframe>
+        <iframe
+          id="trail-map-iframe"
+          class="map-frame hidden"
+          title="Interactive resort trail and lift map"
           loading="lazy"
           referrerpolicy="no-referrer-when-downgrade"
         ></iframe>
@@ -1471,6 +1499,11 @@ export function renderDashboardHtml(): string {
         noTrailsMatch: "No trails match this filter right now.",
         groom: { groomed: "Groomed", ungroomed: "Ungroomed", "tree-run": "Tree Run", park: "Park" },
         mapTitle: "Live Snow & Radar Map",
+        trailMapTitle: "Interactive Trail Map",
+        mapModeWeather: "Snow & Radar",
+        mapModeTrails: "Trail Map",
+        trailMapHint: "Tap any trail or lift for difficulty, pitch & elevation",
+        openFullMap: "Open Full Map",
         mapSnow: "New Snow",
         mapRadar: "Live Radar",
         mapRain: "Rain / Snow",
@@ -1605,6 +1638,11 @@ export function renderDashboardHtml(): string {
         noTrailsMatch: "該当するコースはありません。",
         groom: { groomed: "圧雪", ungroomed: "非圧雪", "tree-run": "ツリーラン", park: "パーク" },
         mapTitle: "積雪・雨雲レーダーマップ",
+        trailMapTitle: "インタラクティブ・コースマップ",
+        mapModeWeather: "積雪・レーダー",
+        mapModeTrails: "コースマップ",
+        trailMapHint: "コースやリフトをタップで難易度・斜度・標高を表示",
+        openFullMap: "全画面で開く",
         mapSnow: "降雪量",
         mapRadar: "雨雲レーダー",
         mapRain: "降水・雪",
@@ -1652,9 +1690,11 @@ export function renderDashboardHtml(): string {
       houseElevation: params.get("elevation") ? Number(params.get("elevation")) : null,
       expandedDays: new Set(),
       trailFilter: "all",
+      mapMode: params.get("mapMode") === "trails" ? "trails" : "weather",
       mapLayer: validMapLayers.includes(params.get("mapLayer")) ? params.get("mapLayer") : "snowAccu",
       mapVisible: params.get("map") !== "0",
-      lastMapUrl: "",
+      lastWeatherMapUrl: "",
+      lastTrailMapUrl: "",
     };
 
     if (params.get("kiosk") === "1") {
@@ -1725,7 +1765,13 @@ export function renderDashboardHtml(): string {
         "<th>" + t.thCond + "</th>";
 
       document.getElementById("amedas-heading").textContent = t.amedasHeading;
-      document.getElementById("map-title").textContent = t.mapTitle;
+      document.getElementById("map-title").textContent =
+        state.mapMode === "trails" ? t.trailMapTitle : t.mapTitle;
+      document.querySelector('[data-map-mode="weather"]').textContent = t.mapModeWeather;
+      document.querySelector('[data-map-mode="trails"]').textContent = t.mapModeTrails;
+      document.getElementById("trail-map-hint").textContent = t.trailMapHint;
+      document.getElementById("trail-map-open-link").innerHTML =
+        escapeHtml(t.openFullMap) + " &#8599;";
       document.querySelector('[data-layer="snowAccu"]').textContent = t.mapSnow;
       document.querySelector('[data-layer="radar"]').textContent = t.mapRadar;
       document.querySelector('[data-layer="rain"]').textContent = t.mapRain;
@@ -1860,10 +1906,35 @@ export function renderDashboardHtml(): string {
       fetchForecasts(true);
     });
 
-    // Live weather map controls
+    // Live weather & trail map controls
+    const mapModeEl = document.getElementById("map-mode-toggle");
     const mapLayersEl = document.getElementById("map-layers");
+    const trailControlsEl = document.getElementById("trail-map-controls");
     const mapWrapEl = document.getElementById("map-frame-wrap");
     const mapToggleBtn = document.getElementById("map-toggle-btn");
+    const weatherIframeEl = document.getElementById("weather-map-iframe");
+    const trailIframeEl = document.getElementById("trail-map-iframe");
+
+    function setMapMode(mode) {
+      state.mapMode = mode === "trails" ? "trails" : "weather";
+      mapModeEl.querySelectorAll("[data-map-mode]").forEach((btn) => {
+        btn.setAttribute(
+          "aria-pressed",
+          String(btn.getAttribute("data-map-mode") === state.mapMode)
+        );
+      });
+      const isTrails = state.mapMode === "trails";
+      mapLayersEl.style.display = isTrails ? "none" : "inline-flex";
+      trailControlsEl.style.display = isTrails ? "inline-flex" : "none";
+      weatherIframeEl.classList.toggle("hidden", isTrails);
+      trailIframeEl.classList.toggle("hidden", !isTrails);
+      mapWrapEl.classList.toggle("trail-mode", isTrails);
+      document.getElementById("map-title").textContent = isTrails
+        ? tr().trailMapTitle
+        : tr().mapTitle;
+      if (!state.mapVisible) setMapVisible(true);
+      renderWeatherMap();
+    }
 
     function setMapLayer(layer) {
       state.mapLayer = layer;
@@ -1880,12 +1951,16 @@ export function renderDashboardHtml(): string {
       if (visible) renderWeatherMap();
     }
 
+    mapModeEl.querySelectorAll("[data-map-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => setMapMode(btn.getAttribute("data-map-mode")));
+    });
     mapLayersEl.querySelectorAll("[data-layer]").forEach((btn) => {
       btn.addEventListener("click", () => setMapLayer(btn.getAttribute("data-layer")));
     });
     mapToggleBtn.addEventListener("click", () => setMapVisible(!state.mapVisible));
     setMapLayer(state.mapLayer);
     setMapVisible(state.mapVisible);
+    if (state.mapMode === "trails") setMapMode("trails");
 
     // Live JST clock
     function updateClock() {
@@ -2091,6 +2166,33 @@ export function renderDashboardHtml(): string {
       return u.toString();
     }
 
+    function buildOpenSkiMapUrl(resort, includeCacheBust = true) {
+      // Frame Madarao & Tangram together across Mt. Madarao summit ridge
+      let lat = resort.latitude;
+      let lon = resort.longitude;
+      let zoom = 13.6;
+      if (resort.id === "madarao" || resort.id === "tangram") {
+        lat = 36.8515;
+        lon = 138.2775;
+        zoom = 13.4;
+      } else if (resort.id === "shiga") {
+        zoom = 12.2;
+      } else if (resort.id === "niseko" || resort.id === "nozawa" || resort.id === "hakuba") {
+        zoom = 12.9;
+      }
+      const qs = includeCacheBust ? "?r=" + encodeURIComponent(resort.id) : "";
+      return (
+        "https://openskimap.org/" +
+        qs +
+        "#" +
+        zoom +
+        "/" +
+        lat.toFixed(4) +
+        "/" +
+        lon.toFixed(4)
+      );
+    }
+
     function renderWeatherMap() {
       const summary =
         state.data?.summaries?.find((s) => s.resort.id === state.selectedResortId) ||
@@ -2098,11 +2200,23 @@ export function renderDashboardHtml(): string {
       if (!summary) return;
       document.getElementById("map-resort-pill").textContent =
         resortPrimaryName(summary.resort) + " · " + prefLabel(summary.resort.prefecture);
+      document.getElementById("trail-map-open-link").href = buildOpenSkiMapUrl(
+        summary.resort,
+        false
+      );
       if (!state.mapVisible) return;
-      const nextUrl = buildWindyEmbedUrl(summary.resort, state.mapLayer);
-      if (nextUrl !== state.lastMapUrl) {
-        state.lastMapUrl = nextUrl;
-        document.getElementById("weather-map-iframe").src = nextUrl;
+      if (state.mapMode === "trails") {
+        const nextTrailUrl = buildOpenSkiMapUrl(summary.resort, true);
+        if (nextTrailUrl !== state.lastTrailMapUrl) {
+          state.lastTrailMapUrl = nextTrailUrl;
+          trailIframeEl.src = nextTrailUrl;
+        }
+      } else {
+        const nextWeatherUrl = buildWindyEmbedUrl(summary.resort, state.mapLayer);
+        if (nextWeatherUrl !== state.lastWeatherMapUrl) {
+          state.lastWeatherMapUrl = nextWeatherUrl;
+          weatherIframeEl.src = nextWeatherUrl;
+        }
       }
     }
 
