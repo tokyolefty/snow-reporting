@@ -14,8 +14,8 @@ import type {
   ResortSummary,
 } from "./types.ts";
 
-const PAYLOAD_CACHE_KEY = "snow:all-resorts:v4";
-const RAW_MODELS_CACHE_KEY = "snow:raw-models:v4";
+const PAYLOAD_CACHE_KEY = "snow:all-resorts:v5";
+const RAW_MODELS_CACHE_KEY = "snow:raw-models:v5";
 
 const FRESH_TTL_MS = 45 * 60 * 1000; // 45 minutes
 const KV_EXPIRATION_SECONDS = 6 * 60 * 60; // Keep stale fallback for 6 hours
@@ -62,12 +62,13 @@ export function toResortSummary(rf: ResortForecast): ResortSummary {
  */
 export async function refreshAllForecasts(
   kv: KVNamespace | undefined,
+  ai?: Ai,
   now: Date = new Date()
 ): Promise<AllResortsPayload> {
   const [modelsMap, observations] = await Promise.all([
     fetchAllModelsForResorts(RESORTS),
     fetchNearbyAmedasObservations(),
-    refreshResortStatuses(kv).catch(() => ({})),
+    refreshResortStatuses(kv, ai).catch(() => ({})),
   ]);
 
   const resorts: ResortForecast[] = [];
@@ -133,7 +134,7 @@ export async function refreshAllForecasts(
 export async function getAllForecasts(
   kv: KVNamespace | undefined,
   ctx: ExecutionContext,
-  options?: { forceRefresh?: boolean }
+  options?: { forceRefresh?: boolean; ai?: Ai }
 ): Promise<AllResortsPayload> {
   if (!options?.forceRefresh && kv) {
     const cached = await kv.get<CachedPayloadEnvelope>(PAYLOAD_CACHE_KEY, "json");
@@ -145,7 +146,7 @@ export async function getAllForecasts(
 
       // Stale-while-revalidate: serve immediately and refresh in background
       ctx.waitUntil(
-        refreshAllForecasts(kv).catch((err) => {
+        refreshAllForecasts(kv, options?.ai).catch((err) => {
           console.error(
             JSON.stringify({
               message: "background refresh failed",
@@ -158,7 +159,7 @@ export async function getAllForecasts(
     }
   }
 
-  return refreshAllForecasts(kv);
+  return refreshAllForecasts(kv, options?.ai);
 }
 
 /**
@@ -168,6 +169,7 @@ export async function getAllForecasts(
  */
 export async function getDashboardPayload(
   kv: KVNamespace | undefined,
+  ai: Ai | undefined,
   ctx: ExecutionContext,
   options?: {
     resortId?: string;
@@ -176,8 +178,10 @@ export async function getDashboardPayload(
   }
 ): Promise<DashboardPayload> {
   const [all, resortStatuses] = await Promise.all([
-    getAllForecasts(kv, ctx, { forceRefresh: options?.forceRefresh }),
-    getCachedResortStatuses(kv, ctx, { forceRefresh: options?.forceRefresh }),
+    getAllForecasts(kv, ctx, { forceRefresh: options?.forceRefresh, ai }),
+    getCachedResortStatuses(kv, ai, ctx, {
+      forceRefresh: options?.forceRefresh,
+    }),
   ]);
 
   const targetId = options?.resortId || "madarao";

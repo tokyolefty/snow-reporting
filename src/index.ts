@@ -158,7 +158,7 @@ export default {
           );
         }
 
-        const payload = await getDashboardPayload(env.SNOW_CACHE, ctx, {
+        const payload = await getDashboardPayload(env.SNOW_CACHE, env.AI, ctx, {
           resortId,
           customElevationM,
           forceRefresh,
@@ -170,7 +170,7 @@ export default {
       if (pathname === "/api/status") {
         const forceRefresh = searchParams.get("refresh") === "1";
         const resortId = searchParams.get("resort");
-        const statuses = await getCachedResortStatuses(env.SNOW_CACHE, ctx, {
+        const statuses = await getCachedResortStatuses(env.SNOW_CACHE, env.AI, ctx, {
           forceRefresh,
         });
         if (resortId) {
@@ -320,6 +320,6 @@ export default {
         scheduledTime: new Date(controller.scheduledTime).toISOString(),
       })
     );
-    ctx.waitUntil(refreshAllForecasts(env.SNOW_CACHE));
+    ctx.waitUntil(refreshAllForecasts(env.SNOW_CACHE, env.AI));
   },
 } satisfies ExportedHandler<Env>;

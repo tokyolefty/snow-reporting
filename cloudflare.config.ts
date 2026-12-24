@@ -24,6 +24,7 @@ const worker = defineWorker({
   ],
   env: {
     SNOW_CACHE: bindings.kv(),
+    AI: bindings.ai(),
   },
 });
 

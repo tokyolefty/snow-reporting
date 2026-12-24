@@ -761,6 +761,7 @@ function buildPowderAlert(
       active: true,
       level: "epic",
       headline: `Deep storm incoming: ${round0(s24)} cm in 24h (${round0(s72)} cm / 72h) at ${resort.shortName} mid-mountain`,
+      headlineJa: `大雪予報：${resort.japaneseName}中腹で24時間 ${round0(s24)} cm（72時間 ${round0(s72)} cm）の見込み`,
     };
   }
   if (s24 >= 15 || s72 >= 35) {
@@ -768,6 +769,7 @@ function buildPowderAlert(
       active: true,
       level: "powder",
       headline: `Powder day shaping up: ${round0(s24)} cm in 24h (${round0(top24)} cm up top)`,
+      headlineJa: `パウダー予報：24時間で ${round0(s24)} cm（山頂 ${round0(top24)} cm）の降雪見込み`,
     };
   }
   if (s24 >= 5 || s72 >= 15) {
@@ -775,6 +777,7 @@ function buildPowderAlert(
       active: true,
       level: "fresh",
       headline: `Fresh refill expected: ${round0(s24)} cm over the next 24h`,
+      headlineJa: `新雪予報：今後24時間で ${round0(s24)} cm の降雪見込み`,
     };
   }
   return {
@@ -784,6 +787,10 @@ function buildPowderAlert(
       mid.current.condition === "Bluebird"
         ? "Clear skies and groomed cruisers"
         : "Quiet pattern with light flurries possible",
+    headlineJa:
+      mid.current.condition === "Bluebird"
+        ? "晴天で視界良好なゲレンデコンディション"
+        : "落ち着いた天気・軽い雪の可能性あり",
   };
 }
 

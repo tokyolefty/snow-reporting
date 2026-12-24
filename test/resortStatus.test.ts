@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   parseMadaraoConditionsHtml,
   parseTangramLiftHtml,
+  translateShortSkiNote,
 } from "../src/resortStatus.ts";
 
 describe("live resort lift & trail HTML parsers", () => {
@@ -80,6 +81,10 @@ describe("live resort lift & trail HTML parsers", () => {
       name: "Momo Downhill",
       grooming: "tree-run",
       status: "closed",
+      statusLabelJa: "閉鎖中",
     });
+    expect(translateShortSkiNote("2026-27シーズン準備中")).toBe(
+      "Preparing for 2026-27 season"
+    );
   });
 });

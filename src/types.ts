@@ -35,7 +35,10 @@ export interface LiftStatusItem {
   japaneseName: string;
   status: OperationalStatus;
   statusLabel: string;
+  statusLabelJa: string;
   note?: string;
+  noteEn?: string;
+  noteJa?: string;
 }
 
 export interface TrailStatusItem {
@@ -43,21 +46,29 @@ export interface TrailStatusItem {
   japaneseName: string;
   status: OperationalStatus;
   statusLabel: string;
+  statusLabelJa: string;
   grooming: TrailGrooming;
   note?: string;
+  noteEn?: string;
+  noteJa?: string;
 }
 
 export interface LiveResortStatus {
   resortId: "madarao" | "tangram";
   resortName: string;
+  resortNameJa: string;
   sourceUrl: string;
   fetchedAt: string;
   notice?: string;
+  noticeEn?: string;
+  noticeJa?: string;
   reportedSnowDepthCm: number | null;
   reportedNewSnow24hCm: number | null;
   reportedTempC: number | null;
   snowQuality?: string;
+  snowQualityJa?: string;
   crowdForecast?: string;
+  crowdForecastJa?: string;
   lifts: {
     openCount: number;
     totalCount: number;
@@ -307,6 +318,7 @@ export interface ResortForecast {
     active: boolean;
     level: "epic" | "powder" | "fresh" | "none";
     headline: string;
+    headlineJa: string;
   };
   modelComparison: ModelComparison;
   bands: {

@@ -9,9 +9,11 @@ import type {
 const MADARAO_CONDITIONS_URL = "https://www.madarao.jp/ski/conditions";
 const TANGRAM_LIFT_URL = "https://www.tangram.jp/ski/ski/lift.php";
 
-const STATUS_CACHE_KEY = "snow:resort-status:v1";
+const STATUS_CACHE_KEY = "snow:resort-status:v2";
+const TRANSLATION_CACHE_PREFIX = "snow:tr:ja2en:v1:";
 const STATUS_FRESH_TTL_MS = 20 * 60 * 1000; // 20 minutes
 const STATUS_KV_TTL_SECONDS = 2 * 60 * 60; // 2 hours fallback
+const TRANSLATION_KV_TTL_SECONDS = 7 * 24 * 60 * 60; // 7 days
 
 interface CachedStatusEnvelope {
   cachedAt: number;
@@ -88,9 +90,14 @@ function stripTags(html: string): string {
     .trim();
 }
 
-function classifyJapaneseStatus(text: string, rawCell = ""): {
+function classifyJapaneseStatus(
+  text: string,
+  rawCell = "",
+  kind: "lift" | "trail" = "trail"
+): {
   status: OperationalStatus;
   label: string;
+  labelJa: string;
 } {
   const combined = `${text} ${rawCell}`.toLowerCase();
 
@@ -100,15 +107,27 @@ function classifyJapaneseStatus(text: string, rawCell = ""): {
     ) &&
     !/一部|close|終了|運休|見合|待機|準備中/.test(combined)
   ) {
-    return { status: "open", label: "Open" };
+    return {
+      status: "open",
+      label: "Open",
+      labelJa: kind === "lift" ? "運行中" : "滑走可",
+    };
   }
 
   if (/condition_part|一部滑走|一部運行|alt="△"|partial/.test(combined)) {
-    return { status: "partial", label: "Partial" };
+    return {
+      status: "partial",
+      label: "Partial",
+      labelJa: kind === "lift" ? "一部運行" : "一部滑走可",
+    };
   }
 
   if (/待機|調査中|見合わせ|準備中|standby|hold|遅延/.test(combined)) {
-    return { status: "standby", label: "Standby" };
+    return {
+      status: "standby",
+      label: "Standby",
+      labelJa: text && /[\u3040-\u9fff]/.test(text) ? text : "待機中",
+    };
   }
 
   if (
@@ -116,10 +135,19 @@ function classifyJapaneseStatus(text: string, rawCell = ""): {
       combined
     )
   ) {
-    return { status: "closed", label: "Closed" };
+    return {
+      status: "closed",
+      label: "Closed",
+      labelJa:
+        text && /[\u3040-\u9fff]/.test(text)
+          ? text
+          : kind === "lift"
+          ? "運休"
+          : "閉鎖",
+    };
   }
 
-  return { status: "unknown", label: text || "Unknown" };
+  return { status: "unknown", label: text || "Unknown", labelJa: text || "不明" };
 }
 
 function translateSnowQuality(jp: string | undefined): string | undefined {
@@ -137,6 +165,25 @@ function translateCrowd(jp: string | undefined): string | undefined {
   if (/やや混/.test(jp)) return "Moderate";
   if (/混雑/.test(jp)) return "Busy";
   return jp;
+}
+
+/**
+ * Deterministic light translation for common short Japanese lift/trail notes
+ * (saves AI calls for repetitive structured labels like "600m", "2026-27シーズン準備中").
+ */
+export function translateShortSkiNote(jp: string | undefined): string | undefined {
+  if (!jp) return undefined;
+  let out = jp
+    .replace(/ｍ/g, "m")
+    .replace(/（下部含む）/g, " (incl. lower)")
+    .replace(/(\d{4}-\d{2})シーズン準備中/g, "Preparing for $1 season")
+    .replace(/シーズン準備中/g, "Preparing for season")
+    .replace(/野尻湖テラス観光リフトのみ運行/g, "Nojiri Terrace sightseeing lift only")
+    .replace(/オープン/g, " open")
+    .replace(/～/g, "-")
+    .replace(/\s+/g, " ")
+    .trim();
+  return out || undefined;
 }
 
 function parseNumberFromText(text: string | undefined): number | null {
@@ -171,13 +218,75 @@ function summarizeTrails(items: TrailStatusItem[]): LiveResortStatus["trails"] {
 }
 
 /**
+ * Fast deterministic hash for KV translation caching.
+ */
+function hashText(input: string): string {
+  let h = 2166136261;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(36);
+}
+
+/**
+ * Translates a Japanese resort notice into English using Cloudflare Workers AI
+ * (@cf/meta/m2m100-1.2b), cached in KV for 7 days per unique notice string.
+ */
+export async function translateJapaneseNotice(
+  textJa: string | undefined,
+  ai: Ai | undefined,
+  kv: KVNamespace | undefined
+): Promise<string | undefined> {
+  if (!textJa) return undefined;
+  // Already ASCII/English?
+  if (!/[\u3040-\u9fff]/.test(textJa)) return textJa;
+
+  const cacheKey = `${TRANSLATION_CACHE_PREFIX}${hashText(textJa)}`;
+  if (kv) {
+    const cached = await kv.get(cacheKey);
+    if (cached) return cached;
+  }
+
+  if (ai) {
+    try {
+      const res = await ai.run("@cf/meta/m2m100-1.2b", {
+        text: textJa,
+        source_lang: "ja",
+        target_lang: "en",
+      });
+      const translated =
+        res && "translated_text" in res && typeof res.translated_text === "string"
+          ? res.translated_text.trim()
+          : undefined;
+      if (translated) {
+        if (kv) {
+          await kv.put(cacheKey, translated, {
+            expirationTtl: TRANSLATION_KV_TTL_SECONDS,
+          });
+        }
+        return translated;
+      }
+    } catch (err) {
+      console.error(
+        JSON.stringify({
+          message: "workers ai translation failed",
+          error: err instanceof Error ? err.message : String(err),
+        })
+      );
+    }
+  }
+
+  return undefined;
+}
+
+/**
  * Parses Madarao Mountain Resort's official /ski/conditions page.
  */
 export function parseMadaraoConditionsHtml(
   html: string,
   fetchedAt: string
 ): LiveResortStatus {
-  // 1. Parse flex-table summary metrics
   const kvMap = new Map<string, string>();
   const flexPairs = html.matchAll(
     /<div[^>]*class="[^"]*flex-table-head[^"]*"[^>]*>([\s\S]*?)<\/div>\s*<div[^>]*class="[^"]*flex-table-cell[^"]*"[^>]*>([\s\S]*?)<\/div>/gi
@@ -188,14 +297,13 @@ export function parseMadaraoConditionsHtml(
     if (k && !kvMap.has(k)) kvMap.set(k, v);
   }
 
-  // 2. Parse slope notice if present
   const noticeMatch = html.match(
     /ゲレンデインフォメーション[\s\S]{0,120}?<p[^>]*>([\s\S]*?)<\/p>/i
   );
   const noticeRaw = noticeMatch ? stripTags(noticeMatch[1]) : undefined;
-  const notice = noticeRaw && noticeRaw.length > 8 ? noticeRaw.slice(0, 220) : undefined;
+  const noticeJa =
+    noticeRaw && noticeRaw.length > 8 ? noticeRaw.slice(0, 260) : undefined;
 
-  // 3. Parse Lift & Tree-Run/Park table
   const lifts: LiftStatusItem[] = [];
   const trails: TrailStatusItem[] = [];
 
@@ -222,7 +330,11 @@ export function parseMadaraoConditionsHtml(
       const tdText = stripTags(td[1]);
       if (!jpName) continue;
 
-      const parsedStatus = classifyJapaneseStatus(tdText, td[1]);
+      const parsedStatus = classifyJapaneseStatus(
+        tdText,
+        td[1],
+        section === "lifts" ? "lift" : "trail"
+      );
 
       if (section === "lifts") {
         lifts.push({
@@ -230,6 +342,7 @@ export function parseMadaraoConditionsHtml(
           japaneseName: jpName,
           status: parsedStatus.status,
           statusLabel: parsedStatus.label,
+          statusLabelJa: parsedStatus.labelJa,
         });
       } else {
         const meta = MADARAO_TRAIL_EN[jpName];
@@ -238,23 +351,31 @@ export function parseMadaraoConditionsHtml(
           japaneseName: jpName,
           status: parsedStatus.status,
           statusLabel: parsedStatus.label,
+          statusLabelJa: parsedStatus.labelJa,
           grooming: meta?.grooming ?? "tree-run",
         });
       }
     }
   }
 
+  const snowQualityJa = kvMap.get("雪質") || undefined;
+  const crowdForecastJa = kvMap.get("リフト混雑予想") || undefined;
+
   return {
     resortId: "madarao",
     resortName: "Madarao Mountain Resort",
+    resortNameJa: "斑尾高原スキー場",
     sourceUrl: MADARAO_CONDITIONS_URL,
     fetchedAt,
-    notice,
+    notice: noticeJa,
+    noticeJa,
     reportedSnowDepthCm: parseNumberFromText(kvMap.get("積雪")),
     reportedNewSnow24hCm: parseNumberFromText(kvMap.get("降雪(24H)")),
     reportedTempC: parseNumberFromText(kvMap.get("気温")),
-    snowQuality: translateSnowQuality(kvMap.get("雪質")),
-    crowdForecast: translateCrowd(kvMap.get("リフト混雑予想")),
+    snowQuality: translateSnowQuality(snowQualityJa),
+    snowQualityJa,
+    crowdForecast: translateCrowd(crowdForecastJa),
+    crowdForecastJa,
     lifts: {
       openCount: lifts.filter((l) => l.status === "open" || l.status === "partial").length,
       totalCount: lifts.length,
@@ -294,11 +415,11 @@ export function parseTangramLiftHtml(
   const lifts: LiftStatusItem[] = [];
   const trails: TrailStatusItem[] = [];
 
-  // Optional top NEWS banner notice
-  const newsMatch = html.match(/NEWS![\s\S]{0,400}?(<p[^>]*>[\s\S]*?<\/p>|<a[^>]*>[\s\S]*?<\/a>)/i);
-  const notice = newsMatch ? stripTags(newsMatch[1]).slice(0, 220) : undefined;
+  const newsMatch = html.match(
+    /NEWS![\s\S]{0,400}?(<p[^>]*>[\s\S]*?<\/p>|<a[^>]*>[\s\S]*?<\/a>)/i
+  );
+  const noticeJa = newsMatch ? stripTags(newsMatch[1]).slice(0, 260) : undefined;
 
-  // Lift list section
   const liftBlockMatch = html.match(
     /<div class="lift list">([\s\S]*?)<\/div>\s*<\/div>\s*<div>\s*<div class="course list">/i
   );
@@ -310,19 +431,22 @@ export function parseTangramLiftHtml(
       const cls = m[1];
       const jpName = stripTags(m[2]);
       const condText = stripTags(m[3]);
-      const note = stripTags(m[4]);
-      const parsed = classifyJapaneseStatus(condText, cls);
+      const noteJa = stripTags(m[4]) || undefined;
+      const noteEn = translateShortSkiNote(noteJa);
+      const parsed = classifyJapaneseStatus(condText, cls, "lift");
       lifts.push({
         name: translateTangramLift(jpName),
         japaneseName: jpName,
         status: parsed.status,
         statusLabel: parsed.label,
-        note: note || undefined,
+        statusLabelJa: parsed.labelJa,
+        note: noteEn ?? noteJa,
+        noteEn,
+        noteJa,
       });
     }
   }
 
-  // Course list section (includes groomed, ungroomed, and tree-run trails!)
   const courseBlockMatch = html.match(
     /<div class="course list">([\s\S]*?)<\/span>\s*<\/div>/i
   );
@@ -334,16 +458,20 @@ export function parseTangramLiftHtml(
       const cls = m[1];
       const jpName = stripTags(m[2]);
       const condText = stripTags(m[3]);
-      const note = stripTags(m[4]);
-      const parsed = classifyJapaneseStatus(condText, cls);
+      const noteJa = stripTags(m[4]) || undefined;
+      const noteEn = translateShortSkiNote(noteJa);
+      const parsed = classifyJapaneseStatus(condText, cls, "trail");
       const translated = translateTangramTrail(jpName);
       trails.push({
         name: translated.name,
         japaneseName: jpName,
         status: parsed.status,
         statusLabel: parsed.label,
+        statusLabelJa: parsed.labelJa,
         grooming: translated.grooming,
-        note: note || undefined,
+        note: noteEn ?? noteJa,
+        noteEn,
+        noteJa,
       });
     }
   }
@@ -351,9 +479,11 @@ export function parseTangramLiftHtml(
   return {
     resortId: "tangram",
     resortName: "Tangram Ski Circus",
+    resortNameJa: "タングラムスキーサーカス",
     sourceUrl: TANGRAM_LIFT_URL,
     fetchedAt,
-    notice,
+    notice: noticeJa,
+    noticeJa,
     reportedSnowDepthCm: null,
     reportedNewSnow24hCm: null,
     reportedTempC: null,
@@ -367,9 +497,13 @@ export function parseTangramLiftHtml(
 }
 
 export async function fetchLiveHomeResortStatuses(
-  now: Date = new Date()
+  options?: {
+    ai?: Ai;
+    kv?: KVNamespace;
+    now?: Date;
+  }
 ): Promise<Record<string, LiveResortStatus>> {
-  const fetchedAt = now.toISOString();
+  const fetchedAt = (options?.now ?? new Date()).toISOString();
   const headers = {
     "User-Agent": "Mozilla/5.0 (compatible; JapanSnowDisplay/1.0; personal-use)",
     Accept: "text/html,application/xhtml+xml",
@@ -416,11 +550,29 @@ export async function fetchLiveHomeResortStatuses(
     );
   }
 
+  // Translate any Japanese resort notices into English (cached in KV for 7 days)
+  await Promise.all(
+    Object.values(statuses).map(async (st) => {
+      if (st.noticeJa) {
+        const en = await translateJapaneseNotice(
+          st.noticeJa,
+          options?.ai,
+          options?.kv
+        );
+        if (en) {
+          st.noticeEn = en;
+          st.notice = en;
+        }
+      }
+    })
+  );
+
   return statuses;
 }
 
 export async function getCachedResortStatuses(
   kv: KVNamespace | undefined,
+  ai: Ai | undefined,
   ctx: ExecutionContext,
   options?: { forceRefresh?: boolean }
 ): Promise<Record<string, LiveResortStatus>> {
@@ -431,17 +583,18 @@ export async function getCachedResortStatuses(
       if (ageMs < STATUS_FRESH_TTL_MS) {
         return cached.statuses;
       }
-      ctx.waitUntil(refreshResortStatuses(kv).catch(() => {}));
+      ctx.waitUntil(refreshResortStatuses(kv, ai).catch(() => {}));
       return cached.statuses;
     }
   }
-  return refreshResortStatuses(kv);
+  return refreshResortStatuses(kv, ai);
 }
 
 export async function refreshResortStatuses(
-  kv: KVNamespace | undefined
+  kv: KVNamespace | undefined,
+  ai?: Ai
 ): Promise<Record<string, LiveResortStatus>> {
-  const statuses = await fetchLiveHomeResortStatuses();
+  const statuses = await fetchLiveHomeResortStatuses({ ai, kv });
   if (kv && Object.keys(statuses).length > 0) {
     await kv.put(
       STATUS_CACHE_KEY,
