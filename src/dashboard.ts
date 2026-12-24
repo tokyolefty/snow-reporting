@@ -1,80 +1,105 @@
 export function renderDashboardHtml(): string {
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="theme-color" content="#2563a6" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#18222f" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="apple-touch-icon" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/logo.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
-  <title>Japan Snow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Shippori+Mincho:wght@500;600&display=swap" />
+  <title>Shiki 4 · Maison de Kuma — Snowball Family</title>
   <style>
     :root {
       color-scheme: light;
-      /* Alpine Paper (Daylight chalet viewing) */
-      --bg: oklch(0.968 0.006 242);
-      --surface: oklch(0.993 0.002 240);
-      --surface-subtle: oklch(0.945 0.009 242);
-      --surface-hover: oklch(0.925 0.013 242);
-      --border: oklch(0.87 0.012 242);
-      --border-strong: oklch(0.78 0.018 242);
+      /* Maison de Kuma brand palette (maisondekuma.com) */
+      --kuma-navy: #18222f;
+      --kuma-slate: #2b3d52;
+      --powder-white: #f9f8f6;
+      --washi-stone: #efece6;
+      --hinoki-gold: #b89763;
+      --hinoki-gold-bright: #cdae72;
+      --aged-bronze: #9a7b4c;
+      --charcoal-ink: #1e2631;
+      --alpine-slate: #5c6672;
 
-      --ink: oklch(0.21 0.024 252);
-      --ink-secondary: oklch(0.45 0.02 250);
-      --ink-muted: oklch(0.58 0.016 248);
+      /* Day mode: Powder White & Washi Stone */
+      --bg: var(--powder-white);
+      --surface: #ffffff;
+      --surface-subtle: var(--washi-stone);
+      --surface-hover: #e6e1d7;
+      --border: #ded8cc;
+      --border-strong: #c8bca7;
 
-      /* Data-viz & semantic roles */
-      --snow: oklch(0.49 0.16 248);
-      --snow-deep: oklch(0.39 0.18 255);
-      --snow-tint: oklch(0.93 0.032 246);
-      --snow-tint-strong: oklch(0.88 0.055 247);
+      --ink: var(--kuma-navy);
+      --ink-secondary: var(--alpine-slate);
+      --ink-muted: #78808a;
 
-      --freeze: oklch(0.46 0.10 192);
-      --freeze-tint: oklch(0.93 0.026 192);
+      --gold: var(--hinoki-gold);
+      --gold-deep: var(--aged-bronze);
+      --gold-tint: #f5efe3;
+      --gold-tint-strong: #e7d9bf;
 
-      --warn: oklch(0.58 0.14 68);
-      --warn-tint: oklch(0.94 0.038 72);
+      /* Data-viz & semantic roles harmonized with Kuma Navy & Hinoki Gold */
+      --snow: #2b4c73;
+      --snow-deep: #18222f;
+      --snow-tint: #eaeff5;
+      --snow-tint-strong: #d3deec;
 
-      --rain: oklch(0.54 0.16 28);
-      --rain-tint: oklch(0.94 0.032 28);
+      --freeze: #2d6860;
+      --freeze-tint: #e8f1ef;
 
-      --radius-sm: 6px;
-      --radius-md: 10px;
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Noto Sans JP", system-ui, sans-serif;
+      --warn: #9a6b2f;
+      --warn-tint: #f6efe2;
+
+      --rain: #9e473b;
+      --rain-tint: #f6eae8;
+
+      --radius-sm: 3px;
+      --radius-md: 4px;
+      --font-display: "Cormorant Garamond", "Shippori Mincho", Georgia, "Hiragino Mincho ProN", serif;
+      --font-sans: "Plus Jakarta Sans", "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", system-ui, sans-serif;
       --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
     }
 
     :root[data-theme="dark"] {
       color-scheme: dark;
-      /* Timber Evening (Low-glare night viewing) */
-      --bg: oklch(0.165 0.016 250);
-      --surface: oklch(0.21 0.018 250);
-      --surface-subtle: oklch(0.25 0.02 248);
-      --surface-hover: oklch(0.285 0.022 248);
-      --border: oklch(0.32 0.02 248);
-      --border-strong: oklch(0.42 0.024 248);
+      /* Night mode: Kuma Navy & Hinoki Gold (low-glare chalet evening) */
+      --bg: #111822;
+      --surface: #18222f;
+      --surface-subtle: #1f2c3d;
+      --surface-hover: #2b3d52;
+      --border: #2c3b4e;
+      --border-strong: #41556e;
 
-      --ink: oklch(0.94 0.008 240);
-      --ink-secondary: oklch(0.75 0.014 244);
-      --ink-muted: oklch(0.59 0.015 246);
+      --ink: #f9f8f6;
+      --ink-secondary: #cbc5bb;
+      --ink-muted: #8f99a6;
 
-      --snow: oklch(0.72 0.13 242);
-      --snow-deep: oklch(0.79 0.14 238);
-      --snow-tint: oklch(0.28 0.048 248);
-      --snow-tint-strong: oklch(0.34 0.075 248);
+      --gold: #cdae72;
+      --gold-deep: #e0c48b;
+      --gold-tint: rgba(184, 151, 99, 0.16);
+      --gold-tint-strong: rgba(184, 151, 99, 0.34);
 
-      --freeze: oklch(0.72 0.095 190);
-      --freeze-tint: oklch(0.27 0.035 192);
+      --snow: #8bb4dc;
+      --snow-deep: #c4ddf4;
+      --snow-tint: rgba(139, 180, 220, 0.15);
+      --snow-tint-strong: rgba(139, 180, 220, 0.3);
 
-      --warn: oklch(0.77 0.13 74);
-      --warn-tint: oklch(0.29 0.045 72);
+      --freeze: #75b8ae;
+      --freeze-tint: rgba(117, 184, 174, 0.15);
 
-      --rain: oklch(0.72 0.14 30);
-      --rain-tint: oklch(0.29 0.045 30);
+      --warn: #d8a962;
+      --warn-tint: rgba(216, 169, 98, 0.16);
+
+      --rain: #d98276;
+      --rain-tint: rgba(217, 130, 118, 0.16);
     }
 
     * {
@@ -99,56 +124,130 @@ export function renderDashboardHtml(): string {
     .shell {
       max-width: 1480px;
       margin: 0 auto;
-      padding: 18px 22px 28px;
+      padding: 14px 20px 22px;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 14px;
     }
 
-    /* Top utility bar */
+    /* Full-bleed Kuma Navy architectural header bar (matching maisondekuma.com) */
     .topbar {
+      background: var(--kuma-navy);
+      color: var(--powder-white);
+      border-bottom: 2px solid rgba(184, 151, 99, 0.65);
+    }
+
+    .topbar-inner {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 10px 20px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--border);
+      gap: 12px 18px;
     }
 
     .brand {
       display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .brand-logo-link {
+      display: block;
+      flex-shrink: 0;
+      line-height: 0;
+      transition: opacity 150ms ease-out;
+    }
+
+    .brand-logo-link:hover {
+      opacity: 0.92;
+    }
+
+    .brand-logo {
+      display: block;
+      height: 58px;
+      width: auto;
+      border: 2px solid rgba(184, 151, 99, 0.78);
+      background: #1d2733;
+    }
+
+    .brand-text {
+      display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .brand-eyebrow-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--hinoki-gold-bright);
+    }
+
+    .brand-family {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--hinoki-gold-bright);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(205, 174, 114, 0.35);
+      padding-bottom: 1px;
+      white-space: nowrap;
+      transition: color 150ms ease-out, border-color 150ms ease-out;
+    }
+
+    .brand-family:hover {
+      color: var(--powder-white);
+      border-bottom-color: var(--powder-white);
+    }
+
+    .brand-family:focus-visible,
+    .brand-logo-link:focus-visible {
+      outline: 2px solid var(--hinoki-gold-bright);
+      outline-offset: 2px;
     }
 
     .brand h1 {
       margin: 0;
-      font-size: 1.35rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--ink);
-      display: flex;
-      align-items: center;
-      gap: 10px;
+      font-family: var(--font-display);
+      font-size: 1.58rem;
+      font-weight: 600;
+      line-height: 1.08;
+      letter-spacing: 0.005em;
+      color: var(--powder-white);
     }
 
     .brand-sub {
-      font-size: 0.85rem;
-      color: var(--ink-secondary);
+      font-size: 0.78rem;
+      color: rgba(249, 248, 246, 0.72);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 12px;
+      gap: 4px 12px;
+      margin-top: 1px;
     }
 
     .dot-live {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 999px;
-      background: var(--freeze);
+      background: var(--hinoki-gold-bright);
       display: inline-block;
-      margin-right: 5px;
+      margin-right: 6px;
+      vertical-align: middle;
     }
 
     .controls {
@@ -158,15 +257,27 @@ export function renderDashboardHtml(): string {
       gap: 8px;
     }
 
+    .btn-icon {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-svg {
+      display: inline-block;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+
     .clock-pill {
       font-family: var(--font-mono);
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       font-weight: 600;
       padding: 6px 11px;
       border-radius: var(--radius-sm);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--ink);
+      background: rgba(43, 61, 82, 0.65);
+      border: 1px solid rgba(184, 151, 99, 0.45);
+      color: var(--powder-white);
     }
 
     .segmented {
@@ -185,10 +296,10 @@ export function renderDashboardHtml(): string {
       background: transparent;
       color: var(--ink-secondary);
       font-family: inherit;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
       padding: 6px 11px;
-      border-radius: 4px;
+      border-radius: 2px;
       cursor: pointer;
       transition: background-color 160ms ease-out, color 160ms ease-out, border-color 160ms ease-out;
       white-space: nowrap;
@@ -203,7 +314,7 @@ export function renderDashboardHtml(): string {
     .segmented button[aria-pressed="true"] {
       background: var(--surface);
       color: var(--ink);
-      border-color: var(--border);
+      border-color: var(--border-strong);
     }
 
     .btn {
@@ -216,46 +327,79 @@ export function renderDashboardHtml(): string {
     .segmented button:focus-visible,
     .elev-input:focus-visible,
     .search-input:focus-visible {
-      outline: 2px solid var(--snow);
+      outline: 2px solid var(--gold);
       outline-offset: 2px;
+    }
+
+    /* Controls inside the Kuma Navy topbar */
+    .topbar .segmented {
+      background: rgba(15, 22, 31, 0.45);
+      border-color: rgba(184, 151, 99, 0.32);
+    }
+
+    .topbar .segmented button {
+      color: rgba(249, 248, 246, 0.72);
+    }
+
+    .topbar .segmented button:hover {
+      color: var(--powder-white);
+      background: rgba(43, 61, 82, 0.65);
+    }
+
+    .topbar .segmented button[aria-pressed="true"] {
+      background: rgba(184, 151, 99, 0.24);
+      color: var(--powder-white);
+      border-color: rgba(205, 174, 114, 0.65);
+    }
+
+    .topbar .btn {
+      background: rgba(43, 61, 82, 0.55);
+      border-color: rgba(184, 151, 99, 0.38);
+      color: var(--powder-white);
+    }
+
+    .topbar .btn:hover {
+      background: rgba(184, 151, 99, 0.24);
+      border-color: rgba(205, 174, 114, 0.7);
+      color: var(--powder-white);
     }
 
     .elev-control {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: var(--surface);
-      border: 1px solid var(--border);
+      background: rgba(43, 61, 82, 0.55);
+      border: 1px solid rgba(184, 151, 99, 0.38);
       border-radius: var(--radius-sm);
-      padding: 4px 8px;
-      font-size: 0.82rem;
-      color: var(--ink-secondary);
+      padding: 4px 9px;
+      font-size: 0.8rem;
+      color: rgba(249, 248, 246, 0.78);
     }
 
     .elev-input {
-      width: 62px;
+      width: 58px;
       border: none;
       background: transparent;
-      color: var(--ink);
+      color: var(--powder-white);
       font-family: var(--font-mono);
       font-size: 0.84rem;
       font-weight: 600;
       text-align: right;
     }
 
-    /* Alert ribbon */
+    /* Alert & Morning Briefing ribbon */
     .alert-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 10px 14px;
+      gap: 10px 14px;
+      padding: 9px 14px;
       border-radius: var(--radius-md);
-      background: var(--snow-tint);
-      border: 1px solid var(--snow-tint-strong);
+      background: var(--gold-tint);
+      border: 1px solid var(--gold-tint-strong);
       color: var(--ink);
-      font-size: 0.92rem;
+      font-size: 0.88rem;
       font-weight: 600;
     }
 
@@ -266,59 +410,84 @@ export function renderDashboardHtml(): string {
       color: var(--ink-secondary);
     }
 
+    .alert-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .gear-cue {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.79rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+
     .alert-tag {
-      font-size: 0.72rem;
-      font-weight: 700;
+      font-size: 0.68rem;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
-      padding: 3px 7px;
-      border-radius: 4px;
-      background: var(--snow);
-      color: oklch(0.99 0.002 240);
+      letter-spacing: 0.12em;
+      padding: 4px 8px;
+      border-radius: 2px;
+      background: var(--kuma-navy);
+      color: var(--hinoki-gold-bright);
+      border: 1px solid rgba(184, 151, 99, 0.45);
       white-space: nowrap;
     }
 
     .alert-bar.quiet .alert-tag {
       background: var(--surface-subtle);
-      color: var(--ink-secondary);
+      color: var(--gold-deep);
+      border-color: var(--border);
     }
 
     .leader-link {
       appearance: none;
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       background: var(--surface);
       color: var(--ink);
       font-family: inherit;
-      font-size: 0.82rem;
+      font-size: 0.79rem;
       font-weight: 600;
-      padding: 4px 10px;
+      padding: 4px 11px;
       border-radius: 999px;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       transition: border-color 150ms ease-out, background-color 150ms ease-out;
     }
 
     .leader-link:hover {
-      border-color: var(--snow);
+      border-color: var(--gold);
       background: var(--surface-hover);
     }
 
-    /* Home mountain twin panels (Madarao + Tangram) */
+    /* Home mountain twin panels (Tangram + Madarao) */
     .home-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
+      gap: 14px;
     }
 
     .mountain-panel {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 16px 18px;
+      padding: 13px 15px;
       cursor: pointer;
       transition: border-color 160ms ease-out, background-color 160ms ease-out;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 10px;
     }
 
     .mountain-panel:hover {
@@ -326,13 +495,174 @@ export function renderDashboardHtml(): string {
     }
 
     .mountain-panel.active {
-      border-color: var(--snow);
-      box-shadow: 0 0 0 1px var(--snow);
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px var(--gold);
+    }
+
+    .mp-proximity {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-sans);
+      font-size: 0.66rem;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 2px;
+      background: var(--gold-tint);
+      color: var(--gold-deep);
+      border: 1px solid var(--gold-tint-strong);
+    }
+
+    .ops-kpi-clickable {
+      cursor: pointer;
+      transition: border-color 140ms ease-out, transform 140ms ease-out;
+    }
+
+    .ops-kpi-clickable:hover {
+      border-color: var(--gold);
+    }
+
+    /* Tactile Main-Stage Action Buttons for Stand Tablet (clear tap affordance without hover) */
+    .stage-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .stage-tab {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 2px 5px rgba(24, 34, 47, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      transition: background-color 140ms ease-out, color 140ms ease-out, border-color 140ms ease-out, transform 90ms ease-out, box-shadow 140ms ease-out;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root[data-theme="dark"] .stage-tab {
+      background: linear-gradient(180deg, #25364b 0%, #1e2c3e 100%);
+      border-color: #485f7a;
+      color: var(--powder-white);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    }
+
+    .stage-tab .icon-svg {
+      color: var(--gold-deep);
+    }
+
+    :root[data-theme="dark"] .stage-tab .icon-svg {
+      color: var(--hinoki-gold-bright);
+    }
+
+    .stage-tab .tab-chevron {
+      font-size: 0.95rem;
+      line-height: 1;
+      color: var(--ink-muted);
+      margin-left: 2px;
+      opacity: 0.8;
+    }
+
+    .stage-tab:hover {
+      border-color: var(--gold);
+      background: var(--surface-subtle);
+    }
+
+    :root[data-theme="dark"] .stage-tab:hover {
+      border-color: var(--hinoki-gold-bright);
+      background: linear-gradient(180deg, #2c4058 0%, #24354a 100%);
+    }
+
+    .stage-tab:active {
+      transform: translateY(1px);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+    .stage-tab[aria-selected="true"] {
+      background: var(--kuma-navy);
+      color: var(--powder-white);
+      border-color: var(--gold);
+      font-weight: 700;
+      box-shadow: 0 2px 10px rgba(24, 34, 47, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .stage-tab[aria-selected="true"] .icon-svg {
+      color: var(--hinoki-gold-bright);
+    }
+
+    :root[data-theme="dark"] .stage-tab[aria-selected="true"] {
+      background: linear-gradient(180deg, #d3b579 0%, #b89763 100%);
+      color: #141d28;
+      border-color: #e4ca93;
+      box-shadow: 0 3px 12px rgba(184, 151, 99, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    :root[data-theme="dark"] .stage-tab[aria-selected="true"] .icon-svg {
+      color: #141d28;
+    }
+
+    .stage-tab[aria-selected="true"] .tab-chevron {
+      display: none;
+    }
+
+    .stage-tab:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    .tab-pill {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(184, 151, 99, 0.18);
+      border: 1px solid rgba(205, 174, 114, 0.45);
+      color: var(--gold-deep);
+    }
+
+    :root[data-theme="dark"] .tab-pill {
+      color: var(--hinoki-gold-bright);
+    }
+
+    .stage-tab[aria-selected="true"] .tab-pill {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(205, 174, 114, 0.55);
+      color: var(--powder-white);
+    }
+
+    :root[data-theme="dark"] .stage-tab[aria-selected="true"] .tab-pill {
+      background: rgba(20, 29, 40, 0.18);
+      border-color: rgba(20, 29, 40, 0.32);
+      color: #141d28;
+    }
+
+    .stage-pane {
+      display: none;
+    }
+
+    .stage-pane.active {
+      display: block;
+    }
+
+    .stage-pane.lower-grid.active {
+      display: grid;
     }
 
     .mp-header {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
       gap: 12px;
     }
@@ -341,31 +671,142 @@ export function renderDashboardHtml(): string {
       display: flex;
       flex-direction: column;
       gap: 2px;
+      min-width: 0;
     }
 
     .mp-title h2 {
       margin: 0;
-      font-size: 1.18rem;
-      font-weight: 700;
-      letter-spacing: -0.015em;
+      font-family: var(--font-display);
+      font-size: 1.52rem;
+      font-weight: 600;
+      line-height: 1.12;
+      letter-spacing: 0.005em;
       display: flex;
-      align-items: center;
+      align-items: baseline;
       flex-wrap: wrap;
       gap: 8px;
     }
 
     .mp-jp {
-      font-size: 0.8rem;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
       font-weight: 500;
       color: var(--ink-muted);
+    }
+
+    .mp-hero-weather {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .mp-hero-temp-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+    }
+
+    .mp-hero-temp {
+      font-size: 1.6rem;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .mp-hero-cond {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    /* Prominent Live Lifts / Trails / Base strip inside home cards */
+    .ops-hero-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .ops-kpi {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .ops-kpi.is-open {
+      border-color: rgba(117, 184, 174, 0.42);
+      background: var(--freeze-tint);
+    }
+
+    .ops-kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.67rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--ink-secondary);
+    }
+
+    .ops-kpi.is-open .ops-kpi-top {
+      color: var(--freeze);
+    }
+
+    .ops-kpi-val {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      font-size: 1.32rem;
+      font-weight: 750;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+
+    .ops-kpi.is-open .ops-kpi-val {
+      color: var(--freeze);
+    }
+
+    .ops-kpi-sub {
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .ops-progress {
+      height: 4px;
+      width: 100%;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+
+    .ops-progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--freeze);
+      transition: width 240ms ease-out;
     }
 
     .badge {
       display: inline-flex;
       align-items: center;
+      gap: 5px;
       font-size: 0.76rem;
       font-weight: 600;
-      padding: 3px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
       background: var(--surface-subtle);
       color: var(--ink-secondary);
@@ -387,13 +828,6 @@ export function renderDashboardHtml(): string {
       color: var(--rain);
     }
 
-    .mp-body {
-      display: grid;
-      grid-template-columns: 1.25fr 1fr;
-      gap: 16px;
-      align-items: stretch;
-    }
-
     .totals-row {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -401,9 +835,10 @@ export function renderDashboardHtml(): string {
     }
 
     .total-cell {
-      padding: 10px 11px;
+      padding: 8px 11px;
       border-radius: var(--radius-sm);
       background: var(--surface-subtle);
+      border: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       gap: 2px;
@@ -411,18 +846,22 @@ export function renderDashboardHtml(): string {
 
     .total-cell.has-snow {
       background: var(--snow-tint);
+      border-color: var(--snow-tint-strong);
     }
 
     .total-label {
-      font-size: 0.74rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.68rem;
       font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.1em;
       color: var(--ink-secondary);
     }
 
     .total-val {
-      font-size: 1.55rem;
+      font-size: 1.42rem;
       font-weight: 750;
       letter-spacing: -0.025em;
       color: var(--ink);
@@ -434,53 +873,69 @@ export function renderDashboardHtml(): string {
     }
 
     .total-sub {
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       color: var(--ink-muted);
     }
 
-    /* Elevation stack table inside home panel */
-    .elev-stack {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+    /* Compact 3-column elevation glance bar inside home panel */
+    .elev-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       overflow: hidden;
-      font-size: 0.84rem;
+      font-size: 0.8rem;
     }
 
-    .elev-row {
-      display: grid;
-      grid-template-columns: 74px 1fr 52px 62px;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 10px;
-      border-bottom: 1px solid var(--border);
+    .elev-chip {
+      padding: 7px 10px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      background: var(--surface);
     }
 
-    .elev-row:last-child {
-      border-bottom: none;
+    .elev-chip:last-child {
+      border-right: none;
+    }
+
+    .elev-chip-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px;
     }
 
     .elev-name {
-      font-weight: 600;
-      color: var(--ink);
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-secondary);
     }
 
     .elev-m {
       color: var(--ink-muted);
-      font-size: 0.78rem;
+      font-size: 0.72rem;
+    }
+
+    .elev-chip-vals {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
     }
 
     .elev-temp {
+      font-size: 0.96rem;
       font-weight: 700;
-      text-align: right;
+      color: var(--ink);
     }
 
     .elev-wind {
-      text-align: right;
       color: var(--ink-secondary);
-      font-size: 0.78rem;
+      font-size: 0.74rem;
     }
 
     .fl-strip {
@@ -488,12 +943,18 @@ export function renderDashboardHtml(): string {
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 6px 10px;
+      padding: 7px 11px;
       border-radius: var(--radius-sm);
       background: var(--freeze-tint);
       color: var(--freeze);
-      font-size: 0.81rem;
+      font-size: 0.8rem;
       font-weight: 600;
+    }
+
+    .fl-strip-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .fl-strip.high {
@@ -601,11 +1062,11 @@ export function renderDashboardHtml(): string {
 
     .ops-subhead h4 {
       margin: 0;
-      font-size: 0.85rem;
-      font-weight: 700;
+      font-size: 0.74rem;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--ink-secondary);
+      letter-spacing: 0.12em;
+      color: var(--gold-deep);
     }
 
     .ops-list {
@@ -677,7 +1138,7 @@ export function renderDashboardHtml(): string {
 
     .status-link-btn:hover {
       background: var(--surface-hover);
-      border-color: var(--snow);
+      border-color: var(--gold);
     }
 
     /* Detailed Snow-Forecast 6-day section */
@@ -701,9 +1162,11 @@ export function renderDashboardHtml(): string {
 
     .section-head h3 {
       margin: 0;
-      font-size: 1.02rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
+      font-family: var(--font-display);
+      font-size: 1.26rem;
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: 0.005em;
       display: flex;
       align-items: center;
       flex-wrap: wrap;
@@ -711,13 +1174,16 @@ export function renderDashboardHtml(): string {
     }
 
     .region-pill {
-      font-size: 0.74rem;
+      font-family: var(--font-sans);
+      font-size: 0.68rem;
       font-weight: 600;
-      padding: 2px 8px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 9px;
       border-radius: 999px;
-      background: var(--surface-subtle);
-      color: var(--ink-secondary);
-      border: 1px solid var(--border);
+      background: var(--gold-tint);
+      color: var(--gold-deep);
+      border: 1px solid var(--gold-tint-strong);
     }
 
     .model-strip {
@@ -890,12 +1356,12 @@ export function renderDashboardHtml(): string {
     .snow-bar {
       width: 24px;
       border-radius: 3px 3px 1px 1px;
-      background: var(--snow);
+      background: linear-gradient(180deg, var(--snow-deep) 0%, var(--snow) 100%);
       min-height: 2px;
     }
 
     .snow-bar.heavy {
-      background: var(--snow-deep);
+      background: linear-gradient(180deg, var(--gold) 0%, var(--snow-deep) 45%, var(--snow) 100%);
     }
 
     .snow-num {
@@ -910,6 +1376,9 @@ export function renderDashboardHtml(): string {
     }
 
     .rain-num {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
       font-weight: 700;
       color: var(--rain);
     }
@@ -942,10 +1411,25 @@ export function renderDashboardHtml(): string {
     }
 
     .cond-cell {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 600;
       color: var(--ink-secondary);
       line-height: 1.2;
+      padding: 7px 4px !important;
+    }
+
+    .cond-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .row-label-inner {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     /* Resort filter toolbar */
@@ -1026,10 +1510,10 @@ export function renderDashboardHtml(): string {
 
     table.area-table th {
       text-align: left;
-      font-size: 0.74rem;
-      font-weight: 700;
+      font-size: 0.69rem;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.1em;
       color: var(--ink-muted);
       padding: 9px 12px;
       border-bottom: 1px solid var(--border);
@@ -1168,14 +1652,18 @@ export function renderDashboardHtml(): string {
     }
 
     body.kiosk .footer,
-    body.kiosk .elev-control {
-      display: none;
+    body.kiosk .elev-control,
+    body.kiosk .kiosk-hide {
+      display: none !important;
     }
 
     @media (max-width: 1080px) {
       .home-grid,
       .lower-grid {
         grid-template-columns: 1fr;
+      }
+      .stage-tabs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
 
@@ -1190,11 +1678,28 @@ export function renderDashboardHtml(): string {
     }
 
     @media (max-width: 680px) {
+      .topbar-inner {
+        padding: 12px;
+      }
+      .brand-logo {
+        height: 54px;
+      }
+      .brand h1 {
+        font-size: 1.42rem;
+      }
       .shell {
         padding: 12px 12px 20px;
       }
-      .mp-body {
+      .ops-hero-grid,
+      .elev-bar {
         grid-template-columns: 1fr;
+      }
+      .elev-chip {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .elev-chip:last-child {
+        border-bottom: none;
       }
       .search-input {
         width: 100%;
@@ -1203,13 +1708,38 @@ export function renderDashboardHtml(): string {
   </style>
 </head>
 <body>
-  <div class="shell">
-    <header class="topbar">
+  <header class="topbar">
+    <div class="topbar-inner">
       <div class="brand">
-        <h1 id="app-title">Japan Snow</h1>
-        <div class="brand-sub">
-          <span id="status-line"><span class="dot-live"></span>Loading live mountain forecast...</span>
-          <span id="model-line">JMA MSM 5 km + ECMWF + GFS</span>
+        <a
+          class="brand-logo-link"
+          href="https://maisondekuma.com"
+          target="_blank"
+          rel="noreferrer"
+          aria-label="Maison de Kuma"
+        >
+          <img
+            class="brand-logo"
+            src="/logo.png"
+            alt="Maison de Kuma — Madarao, Nagano"
+            width="400"
+            height="350"
+          />
+        </a>
+        <div class="brand-text">
+          <div class="brand-eyebrow-row">
+            <a
+              class="brand-family"
+              id="brand-family"
+              href="https://www.snowballjapan.com/properties"
+              target="_blank"
+              rel="noreferrer"
+            >Part of the Snowball Family</a>
+          </div>
+          <h1 id="app-title">Shiki 4 · Maison de Kuma</h1>
+          <div class="brand-sub">
+            <span id="status-line"><span class="dot-live"></span>Loading live mountain forecast...</span>
+          </div>
         </div>
       </div>
 
@@ -1221,58 +1751,100 @@ export function renderDashboardHtml(): string {
           <button type="button" data-lang="ja" aria-pressed="false">日本語</button>
         </div>
 
-        <label class="elev-control" title="Optional house or custom elevation in meters">
-          <span id="house-label">House</span>
-          <input
-            id="house-elev-input"
-            class="elev-input num"
-            type="number"
-            min="100"
-            max="2500"
-            step="10"
-            placeholder="1000"
-          />
-          <span>m</span>
-        </label>
-
-        <div class="segmented" role="group" aria-label="Snow-to-liquid ratio mode">
-          <button type="button" id="slr-madapow" aria-pressed="true">Madapow SLR</button>
-          <button type="button" id="slr-conservative" aria-pressed="false">8:1 Base</button>
-        </div>
-
-        <button type="button" class="btn" id="theme-toggle">Night</button>
-        <button type="button" class="btn" id="refresh-btn">Refresh</button>
+        <button type="button" class="btn btn-icon" id="theme-toggle">Light</button>
+        <button type="button" class="btn btn-icon" id="refresh-btn">Refresh</button>
       </div>
-    </header>
+    </div>
+  </header>
+
+  <div class="shell">
 
     <div id="alert-container"></div>
 
-    <section class="home-grid" id="home-grid" aria-label="Madarao and Tangram conditions">
+    <section class="home-grid" id="home-grid" aria-label="Tangram and Madarao conditions">
       <div class="skeleton-block"></div>
       <div class="skeleton-block"></div>
     </section>
 
-    <section class="section-panel" id="detail-panel" aria-label="Six-day elevation forecast">
+    <nav class="stage-tabs" id="stage-tabs" role="tablist" aria-label="Dashboard views">
+      <button type="button" class="stage-tab" role="tab" data-tab="forecast" aria-selected="true" id="tab-btn-forecast">
+        <span class="tab-label">6-Day Forecast</span>
+      </button>
+      <button type="button" class="stage-tab" role="tab" data-tab="map" aria-selected="false" id="tab-btn-map">
+        <span class="tab-label">Trail &amp; Radar Map</span>
+      </button>
+      <button type="button" class="stage-tab" role="tab" data-tab="ops" aria-selected="false" id="tab-btn-ops">
+        <span class="tab-label">Lifts &amp; Trails</span>
+        <span class="tab-pill num" id="tab-ops-badge" style="display:none;"></span>
+      </button>
+      <button type="button" class="stage-tab" role="tab" data-tab="trips" aria-selected="false" id="tab-btn-trips">
+        <span class="tab-label">Day Trips &amp; Roads</span>
+      </button>
+    </nav>
+
+    <section class="section-panel stage-pane active" id="detail-panel" data-pane="forecast" role="tabpanel" aria-label="Six-day elevation forecast">
       <div class="section-head">
         <h3 id="detail-title">Loading 6-day snow table...</h3>
       </div>
       <div style="padding: 20px;">
-        <div class="skeleton-block" style="height: 220px;"></div>
+        <div class="skeleton-block" style="height: 200px;"></div>
       </div>
     </section>
 
-    <section class="section-panel" id="ops-panel" aria-label="Live lift and trail status" style="display:none;"></section>
+    <section class="section-panel stage-pane" id="map-panel" data-pane="map" role="tabpanel" aria-label="Live weather and interactive trail map">
+      <div class="section-head">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <h3 id="map-title">Interactive Trail Map</h3>
+          <span class="region-pill" id="map-resort-pill">Tangram</span>
+          <div class="segmented" id="map-mode-toggle" role="group" aria-label="Map mode">
+            <button type="button" data-map-mode="trails" aria-pressed="true">Trail Map</button>
+            <button type="button" data-map-mode="weather" aria-pressed="false">Snow &amp; Radar</button>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div class="segmented" id="map-layers" role="group" aria-label="Weather map layer" style="display:none;">
+            <button type="button" data-layer="rain" aria-pressed="true">Rain / Snow</button>
+            <button type="button" data-layer="snowAccu" aria-pressed="false">New Snow</button>
+            <button type="button" data-layer="radar" aria-pressed="false">Live Radar</button>
+            <button type="button" data-layer="wind" aria-pressed="false">Wind</button>
+            <button type="button" data-layer="temp850" aria-pressed="false">Cold Air 850hPa</button>
+          </div>
+          <div id="trail-map-controls" style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="map-hint" id="trail-map-hint">Tap any trail or lift for difficulty &amp; elevation</span>
+            <a id="trail-map-open-link" class="status-link-btn kiosk-hide" href="https://openskimap.org/" target="_blank" rel="noreferrer">Open Full Map &#8599;</a>
+          </div>
+        </div>
+      </div>
+      <div class="map-frame-wrap trail-mode" id="map-frame-wrap">
+        <iframe
+          id="weather-map-iframe"
+          class="map-frame hidden"
+          title="Live Japan snow and radar map"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+        ></iframe>
+        <iframe
+          id="trail-map-iframe"
+          class="map-frame"
+          title="Interactive resort trail and lift map"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+        ></iframe>
+      </div>
+    </section>
 
-    <section class="lower-grid">
+    <section class="section-panel stage-pane" id="ops-panel" data-pane="ops" role="tabpanel" aria-label="Live lift and trail status"></section>
+
+    <section class="lower-grid stage-pane" id="trips-panel" data-pane="trips" role="tabpanel" aria-label="Nearby day trips and road conditions">
       <div class="section-panel">
         <div class="section-head">
-          <h3 id="resorts-heading">Japan Resorts</h3>
-          <span id="resort-count-label" style="font-size: 0.78rem; color: var(--ink-muted);">Tap any resort to load its 6-day table</span>
+          <h3 id="resorts-heading">Day-Trip Resorts</h3>
+          <span id="resort-count-label" style="font-size: 0.78rem; color: var(--ink-muted);">Tap any resort to load its 6-day forecast</span>
         </div>
 
         <div class="filter-toolbar">
           <div class="segmented" id="region-tabs" role="group" aria-label="Filter resorts by region">
-            <button type="button" data-region="nearby" aria-pressed="true">Nearby</button>
+            <button type="button" data-region="nearby" aria-pressed="true">&lt;45 min</button>
             <button type="button" data-region="honshu" aria-pressed="false">Nagano &amp; Niigata</button>
             <button type="button" data-region="north" aria-pressed="false">Hokkaido &amp; Tohoku</button>
             <button type="button" data-region="all" aria-pressed="false">All Japan</button>
@@ -1313,7 +1885,7 @@ export function renderDashboardHtml(): string {
               </tr>
             </thead>
             <tbody id="area-tbody">
-              <tr><td colspan="7" style="color: var(--ink-muted);">Loading Japan resorts...</td></tr>
+              <tr><td colspan="7" style="color: var(--ink-muted);">Loading resorts...</td></tr>
             </tbody>
           </table>
         </div>
@@ -1321,55 +1893,12 @@ export function renderDashboardHtml(): string {
 
       <div class="section-panel">
         <div class="section-head">
-          <h3 id="amedas-heading">JMA AMeDAS Live</h3>
-          <span id="amedas-time" style="font-size: 0.78rem; color: var(--ink-muted);">Near Madarao</span>
+          <h3 id="amedas-heading">Valley &amp; Road Temps</h3>
+          <span id="amedas-time" style="font-size: 0.78rem; color: var(--ink-muted);">Iiyama &amp; Shinano-machi</span>
         </div>
         <div class="obs-list" id="obs-list">
-          <div class="obs-row" style="color: var(--ink-muted);">Loading live ground stations...</div>
+          <div class="obs-row" style="color: var(--ink-muted);">Loading live valley stations...</div>
         </div>
-      </div>
-    </section>
-
-    <section class="section-panel" id="map-panel" aria-label="Live weather and interactive trail map">
-      <div class="section-head">
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-          <h3 id="map-title">Interactive Trail Map</h3>
-          <span class="region-pill" id="map-resort-pill">Madarao</span>
-          <div class="segmented" id="map-mode-toggle" role="group" aria-label="Map mode">
-            <button type="button" data-map-mode="trails" aria-pressed="true">Trail Map</button>
-            <button type="button" data-map-mode="weather" aria-pressed="false">Snow &amp; Radar</button>
-          </div>
-        </div>
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <div class="segmented" id="map-layers" role="group" aria-label="Weather map layer" style="display:none;">
-            <button type="button" data-layer="rain" aria-pressed="true">Rain / Snow</button>
-            <button type="button" data-layer="snowAccu" aria-pressed="false">New Snow</button>
-            <button type="button" data-layer="radar" aria-pressed="false">Live Radar</button>
-            <button type="button" data-layer="wind" aria-pressed="false">Wind</button>
-            <button type="button" data-layer="temp850" aria-pressed="false">Cold Air 850hPa</button>
-          </div>
-          <div id="trail-map-controls" style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span class="map-hint" id="trail-map-hint">Tap any trail or lift for difficulty &amp; elevation</span>
-            <a id="trail-map-open-link" class="status-link-btn" href="https://openskimap.org/" target="_blank" rel="noreferrer">Open Full Map &#8599;</a>
-          </div>
-          <button type="button" class="btn" id="map-toggle-btn">Hide</button>
-        </div>
-      </div>
-      <div class="map-frame-wrap trail-mode" id="map-frame-wrap">
-        <iframe
-          id="weather-map-iframe"
-          class="map-frame hidden"
-          title="Live Japan snow and radar map"
-          loading="lazy"
-          referrerpolicy="no-referrer-when-downgrade"
-        ></iframe>
-        <iframe
-          id="trail-map-iframe"
-          class="map-frame"
-          title="Interactive resort trail and lift map"
-          loading="lazy"
-          referrerpolicy="no-referrer-when-downgrade"
-        ></iframe>
       </div>
     </section>
 
@@ -1389,18 +1918,22 @@ export function renderDashboardHtml(): string {
   <script>
     const I18N = {
       en: {
-        pageTitle: "Japan Snow",
-        appTitle: "Japan Snow",
+        pageTitle: "Shiki 4 · Maison de Kuma — Snowball Family",
+        appTitle: "Shiki 4 · Maison de Kuma",
+        brandFamily: "Part of the Snowball Family",
         loading: "Loading live mountain forecast...",
         updated: "Updated",
         refreshing: " (refreshing)",
         house: "House",
-        slrMadapow: "Madapow SLR",
-        slrBase: "8:1 Base",
-        night: "Night",
-        day: "Day",
+        slrMadapow: "Powder Est.",
+        slrBase: "Conservative",
+        slrTip: "Powder Est. adjusts for cold fluffy Nagano powder (up to 15:1 snow-to-water). Conservative uses a flat 8:1 ratio.",
+        night: "Dark",
+        day: "Light",
         refresh: "Refresh",
         updating: "Updating...",
+        openSuffix: "open",
+        closedLabel: "Closed",
         alertEpic: "Madapow Alert",
         alertPowder: "Powder Day",
         alertFresh: "Fresh Snow",
@@ -1416,6 +1949,8 @@ export function renderDashboardHtml(): string {
         aspect: "Aspect",
         snowToBase: "Snow all the way to base",
         snowAboveBase: "Snow line above base",
+        snowAboveElev: (m) => "Snow above " + m + " m",
+        confidenceLabel: "Confidence",
         freezeShort: "0°C",
         snowLineShort: "Snow",
         lifts: "Lifts",
@@ -1454,8 +1989,8 @@ export function renderDashboardHtml(): string {
         condShort: {
           "Partly Cloudy": "Pt Cloudy",
         },
-        resortsHeading: "Japan Resorts",
-        regionNearby: "Nearby",
+        resortsHeading: "Day-Trip Resorts",
+        regionNearby: "<45 min",
         regionHonshu: "Nagano & Niigata",
         regionNorth: "Hokkaido & Tohoku",
         regionAll: "All Japan",
@@ -1471,14 +2006,35 @@ export function renderDashboardHtml(): string {
         thSnowLine: "Snow Line",
         thCond: "Conditions",
         homeMountain: "Home mountain",
+        tangramTag: "6 min walk",
+        madaraoTag: "Interconnected · 10 min",
+        tabForecast: "6-Day Forecast",
+        tabMap: "Trail & Radar Map",
+        tabOps: "Lifts & Trails",
+        tabTrips: "Day Trips & Roads",
+        backToTangram: "Tangram",
+        opsSelectPrompt: "Live lift & trail status is tracked for Tangram and Madarao.",
         minDrive: "min drive",
         minShort: "min",
         showingMatches: (n) => "Showing " + n + " match" + (n === 1 ? "" : "es") + " across all Japan",
-        showingCount: (n) => "Showing " + n + " resorts · Tap any row for 6-day table",
+        showingCount: (n) => "Showing " + n + " resorts · Tap any row for 6-day forecast",
         noMatches: (q) => 'No resorts matched "' + q + '". Try Niseko, Hakuba, Shiga, or Zao.',
-        amedasHeading: "JMA AMeDAS Live",
-        amedasNear: "Near Madarao",
-        amedasUnavailable: "JMA AMeDAS observations currently unavailable.",
+        amedasHeading: "Valley & Road Temps",
+        amedasNear: "Iiyama & Shinano-machi",
+        amedasUnavailable: "Live valley observations currently unavailable.",
+        stationNotes: {
+          "48066": "22 min · Shinkansen & 4WD",
+          "48061": "Nearest village · Route 18",
+          "48031": "35 min · Village base",
+          "54816": "25 min · Myoko approach",
+        },
+        gearDeepPowder: "Deep powder · Low-light goggles",
+        gearFreshSnow: "Fresh snow · Low-light lens",
+        gearBluebird: "Bluebird · Sunglasses",
+        gearWindy: "Breezy ridge · Warm shell",
+        gearCold: "Crisp cold · Extra mid-layer",
+        gearWet: "Warm base · Waterproof shell",
+        gearStandard: "Groomers · All-conditions lens",
         observed: "Observed",
         airTemp: "Air temp",
         baseDepth: "Base depth",
@@ -1512,7 +2068,7 @@ export function renderDashboardHtml(): string {
         hideMap: "Hide",
         showMap: "Show Map",
         footerCredit:
-          'Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> (JMA MSM, ECMWF, GFS) and Japan Meteorological Agency AMeDAS. Personal use.',
+          '<a href="https://maisondekuma.com" target="_blank" rel="noreferrer">Maison de Kuma</a> · <a href="https://www.snowballjapan.com/properties" target="_blank" rel="noreferrer">Snowball Japan</a> &middot; Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> (JMA MSM, ECMWF, GFS) and JMA AMeDAS.',
         pref: {
           Nagano: "Nagano",
           Niigata: "Niigata",
@@ -1526,18 +2082,22 @@ export function renderDashboardHtml(): string {
         },
       },
       ja: {
-        pageTitle: "日本の雪・スキー場予報",
-        appTitle: "日本の雪・スキー場予報",
+        pageTitle: "四季 Shiki 4 · メゾン・ド・クマ — Snowball Japan",
+        appTitle: "四季 Shiki 4 · メゾン・ド・クマ",
+        brandFamily: "Snowball Japan ファミリー",
         loading: "最新の雪予報を読み込み中...",
         updated: "更新",
         refreshing: "（更新中）",
         house: "自宅標高",
-        slrMadapow: "マダパウ換算",
-        slrBase: "標準 8:1",
+        slrMadapow: "パウダー換算",
+        slrBase: "控えめ (8:1)",
+        slrTip: "パウダー換算は冷涼な斑尾の軽い新雪（最大15:1）を考慮。控えめは標準の8:1換算。",
         night: "ダーク",
         day: "ライト",
         refresh: "更新",
         updating: "更新中...",
+        openSuffix: "運行",
+        closedLabel: "運休",
         alertEpic: "大雪アラート",
         alertPowder: "パウダー日和",
         alertFresh: "新雪予報",
@@ -1553,6 +2113,8 @@ export function renderDashboardHtml(): string {
         aspect: "斜面",
         snowToBase: "山麓まで雪（全面雪）",
         snowAboveBase: "雪線は山麓より上",
+        snowAboveElev: (m) => "雪線 " + m + " m 以上",
+        confidenceLabel: "予報信頼度",
         freezeShort: "0℃",
         snowLineShort: "雪線",
         lifts: "リフト",
@@ -1593,8 +2155,8 @@ export function renderDashboardHtml(): string {
           "Dry Powder": "パウダー",
           "Blower Powder": "極上パウ",
         },
-        resortsHeading: "全国主要スキー場",
-        regionNearby: "周辺エリア",
+        resortsHeading: "周辺・日帰りスキー場",
+        regionNearby: "45分圏内",
         regionHonshu: "長野・新潟",
         regionNorth: "北海道・東北",
         regionAll: "全国",
@@ -1610,14 +2172,35 @@ export function renderDashboardHtml(): string {
         thSnowLine: "雪線",
         thCond: "コンディション",
         homeMountain: "ホームゲレンデ",
+        tangramTag: "徒歩6分",
+        madaraoTag: "連絡コース・車10分",
+        tabForecast: "6日間予報",
+        tabMap: "コース・レーダー地図",
+        tabOps: "リフト・コース",
+        tabTrips: "周辺リゾート・道路",
+        backToTangram: "タングラム",
+        opsSelectPrompt: "リフト・コース実況はタングラムと斑尾高原に対応しています。",
         minDrive: "分（車）",
         minShort: "分",
         showingMatches: (n) => "全国から " + n + " 件ヒット",
         showingCount: (n) => n + " ゲレンデ表示中・タップで6日間予報を表示",
         noMatches: (q) => '「' + q + '」に一致するスキー場がありません（例：ニセコ、白馬、志賀、蔵王）',
-        amedasHeading: "気象庁アメダス実況",
-        amedasNear: "斑尾周辺",
-        amedasUnavailable: "気象庁アメダスデータを取得できませんでした。",
+        amedasHeading: "周辺エリア・道路気温",
+        amedasNear: "飯山・信濃町",
+        amedasUnavailable: "周辺の気温実況データを取得できませんでした。",
+        stationNotes: {
+          "48066": "車22分・飯山駅（新幹線）",
+          "48061": "最寄り・信濃町エリア",
+          "48031": "車35分・温泉街ベース",
+          "54816": "車25分・妙高アクセス",
+        },
+        gearDeepPowder: "極上パウダー・悪天候レンズ推奨",
+        gearFreshSnow: "新雪日和・視界重視ゴーグル",
+        gearBluebird: "快晴・サングラス日和",
+        gearWindy: "稜線強風・防風シェル推奨",
+        gearCold: "厳冬冷え込み・保温レイヤー推奨",
+        gearWet: "山麓やや暖か・防水ウェア推奨",
+        gearStandard: "圧雪良好・オールラウンドレンズ",
         observed: "観測",
         airTemp: "気温",
         baseDepth: "積雪深",
@@ -1651,7 +2234,7 @@ export function renderDashboardHtml(): string {
         hideMap: "隠す",
         showMap: "マップを表示",
         footerCredit:
-          '気象データ：<a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>（気象庁MSM・ECMWF・GFS）および気象庁アメダス・各スキー場公式情報（個人利用）',
+          '<a href="https://maisondekuma.com/ja" target="_blank" rel="noreferrer">メゾン・ド・クマ</a> · <a href="https://www.snowballjapan.com/properties" target="_blank" rel="noreferrer">Snowball Japan</a>・気象データ：<a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>（気象庁MSM・ECMWF・GFS）および気象庁アメダス・各スキー場公式情報',
         pref: {
           Nagano: "長野",
           Niigata: "新潟",
@@ -1667,6 +2250,7 @@ export function renderDashboardHtml(): string {
     };
 
     const params = new URLSearchParams(window.location.search);
+    const validTabs = ["forecast", "map", "ops", "trips"];
     const validRegions = ["nearby", "honshu", "north", "all"];
     const validSorts = ["default", "24h", "72h"];
     const validMapLayers = ["snowAccu", "radar", "rain", "wind", "temp850"];
@@ -1677,11 +2261,15 @@ export function renderDashboardHtml(): string {
         ? "ja"
         : "en";
 
+    const DEFAULT_RESORT_ID = params.get("resort") || "tangram";
+    const isKiosk = params.get("kiosk") === "1";
+
     const state = {
       lang: initialLang,
       data: null,
       forecastCache: new Map(),
-      selectedResortId: params.get("resort") || "madarao",
+      activeTab: validTabs.includes(params.get("tab")) ? params.get("tab") : "forecast",
+      selectedResortId: DEFAULT_RESORT_ID,
       selectedBand: params.get("band") || "mid",
       selectedRegion: validRegions.includes(params.get("region")) ? params.get("region") : "nearby",
       sortBy: validSorts.includes(params.get("sort")) ? params.get("sort") : "default",
@@ -1692,13 +2280,16 @@ export function renderDashboardHtml(): string {
       trailFilter: "all",
       mapMode: params.get("mapMode") === "weather" ? "weather" : "trails",
       mapLayer: validMapLayers.includes(params.get("mapLayer")) ? params.get("mapLayer") : "rain",
-      mapVisible: params.get("map") !== "0",
       lastWeatherMapUrl: "",
       lastTrailMapUrl: "",
     };
 
-    if (params.get("kiosk") === "1") {
+    if (isKiosk) {
       document.body.classList.add("kiosk");
+      document.addEventListener("click", (e) => {
+        const a = e.target && e.target.closest ? e.target.closest("a[target='_blank']") : null;
+        if (a) e.preventDefault();
+      });
     }
 
     function tr() {
@@ -1729,20 +2320,188 @@ export function renderDashboardHtml(): string {
       return tr().cardinals[card] || card;
     }
 
+    function uiIcon(name, size = 15) {
+      const s = 'width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="icon-svg" aria-hidden="true"';
+      switch (name) {
+        case "snowflake":
+          return "<svg " + s + '><line x1="12" y1="2.5" x2="12" y2="21.5"/><polyline points="8.5,6 12,9.5 15.5,6"/><polyline points="8.5,18 12,14.5 15.5,18"/><line x1="3.8" y1="7.2" x2="20.2" y2="16.8"/><polyline points="6.2,11.2 9.4,10.5 8.2,7.5"/><polyline points="17.8,12.8 14.6,13.5 15.8,16.5"/><line x1="20.2" y1="7.2" x2="3.8" y2="16.8"/><polyline points="15.8,7.5 14.6,10.5 17.8,11.2"/><polyline points="8.2,16.5 9.4,13.5 6.2,12.8"/></svg>';
+        case "raindrop":
+          return "<svg " + s + '><path d="M12 3.2C12 3.2 6.5 10 6.5 14.3a5.5 5.5 0 0 0 11 0C17.5 10 12 3.2 12 3.2z" fill="currentColor" fill-opacity="0.22"/></svg>';
+        case "lift":
+          return "<svg " + s + '><line x1="3" y1="7" x2="21" y2="3.5"/><line x1="12" y1="5.2" x2="12" y2="12"/><rect x="7.5" y="12" width="9" height="6.5" rx="1.6" fill="currentColor" fill-opacity="0.16"/><line x1="7.5" y1="15.5" x2="16.5" y2="15.5"/><line x1="9.5" y1="18.5" x2="8.5" y2="21"/><line x1="14.5" y1="18.5" x2="15.5" y2="21"/></svg>';
+        case "trails":
+          return "<svg " + s + '><path d="M3 19l6.5-11 4.2 6.5 2.8-3.8L21 19H3z" fill="currentColor" fill-opacity="0.15"/><path d="M9.5 8l-1.5 3 2 .8 1.4-1.2"/></svg>';
+        case "depth":
+          return "<svg " + s + '><path d="M4 17c2.5-1.6 5.5-1.6 8 0s5.5 1.6 8 0"/><path d="M4 20.5h16"/><line x1="12" y1="4" x2="12" y2="14"/><polyline points="9,7 12,4 15,7"/><polyline points="9,11 12,14 15,11"/></svg>';
+        case "temp":
+          return "<svg " + s + '><path d="M14 14.8V5.5a2 2 0 1 0-4 0v9.3a4 4 0 1 0 4 0z"/><circle cx="12" cy="17.5" r="1.4" fill="currentColor"/></svg>';
+        case "freeze":
+          return "<svg " + s + '><line x1="3" y1="12" x2="21" y2="12" stroke-dasharray="3 2.5"/><polyline points="8,7 12,3 16,7"/><polyline points="8,17 12,21 16,17"/></svg>';
+        case "wind":
+          return "<svg " + s + '><path d="M3 9h11.5a2.5 2.5 0 1 0-2.3-3.5"/><path d="M3 13.5h15a2.5 2.5 0 1 1-2.2 3.6"/><path d="M3 18h7.5"/></svg>';
+        case "sun":
+          return "<svg " + s + '><circle cx="12" cy="12" r="4.2" fill="currentColor" fill-opacity="0.2"/><line x1="12" y1="2.5" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="21.5"/><line x1="4.8" y1="4.8" x2="6.6" y2="6.6"/><line x1="17.4" y1="17.4" x2="19.2" y2="19.2"/><line x1="2.5" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="21.5" y2="12"/><line x1="4.8" y1="19.2" x2="6.6" y2="17.4"/><line x1="17.4" y1="6.6" x2="19.2" y2="4.8"/></svg>';
+        case "moon":
+          return "<svg " + s + '><path d="M20 14.5A8.2 8.2 0 0 1 9.5 4a8.2 8.2 0 1 0 10.5 10.5z" fill="currentColor" fill-opacity="0.18"/></svg>';
+        case "refresh":
+          return "<svg " + s + '><path d="M20 11a8 8 0 1 0 2 5.3"/><polyline points="20 4 20 11 13 11"/></svg>';
+        case "map":
+          return "<svg " + s + '><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21 3 6" fill="currentColor" fill-opacity="0.12"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>';
+        case "car":
+          return "<svg " + s + '><path d="M5 17H3v-5l2.2-5h13.6L21 12v5h-2"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/><line x1="9.5" y1="17" x2="14.5" y2="17"/><line x1="4" y1="12" x2="20" y2="12"/></svg>';
+        case "calendar":
+          return "<svg " + s + '><rect x="3" y="5" width="18" height="16" rx="2" fill="currentColor" fill-opacity="0.1"/><line x1="16" y1="3" x2="16" y2="7"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
+        default:
+          return "";
+      }
+    }
+
+    function weatherIcon(condition, size = 28) {
+      const wrap = (inner) =>
+        '<svg width="' +
+        size +
+        '" height="' +
+        size +
+        '" viewBox="0 0 32 32" fill="none" class="icon-svg" aria-hidden="true">' +
+        inner +
+        "</svg>";
+      const cloudPath =
+        '<path d="M9.5 20.5h13.5a4.5 4.5 0 0 0 .8-8.9A6.5 6.5 0 0 0 11.2 9.4 4.8 4.8 0 0 0 9.5 20.5z" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>';
+      const flake = (cx, cy, r, col) =>
+        '<g stroke="' + col + '" stroke-width="1.45" stroke-linecap="round">' +
+        '<line x1="' + cx + '" y1="' + (cy - r) + '" x2="' + cx + '" y2="' + (cy + r) + '"/>' +
+        '<line x1="' + (cx - r * 0.86) + '" y1="' + (cy - r * 0.5) + '" x2="' + (cx + r * 0.86) + '" y2="' + (cy + r * 0.5) + '"/>' +
+        '<line x1="' + (cx + r * 0.86) + '" y1="' + (cy - r * 0.5) + '" x2="' + (cx - r * 0.86) + '" y2="' + (cy + r * 0.5) + '"/>' +
+        "</g>";
+
+      switch (condition) {
+        case "Blower Powder":
+          return wrap(
+            '<g stroke="var(--snow-deep)" stroke-width="1.9" stroke-linecap="round">' +
+              '<line x1="16" y1="4.5" x2="16" y2="27.5"/>' +
+              '<line x1="6" y1="10.2" x2="26" y2="21.8"/>' +
+              '<line x1="26" y1="10.2" x2="6" y2="21.8"/>' +
+              '<polyline points="12.8,7.4 16,10.2 19.2,7.4" fill="none"/>' +
+              '<polyline points="12.8,24.6 16,21.8 19.2,24.6" fill="none"/>' +
+            "</g>" +
+            '<circle cx="16" cy="16" r="2.6" fill="var(--gold)"/>' +
+            '<path d="M25.5 5.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="var(--gold)"/>' +
+            '<path d="M6.5 22.5l.6 1.5 1.5.6-1.5.6-.6 1.5-.6-1.5-1.5-.6 1.5-.6z" fill="var(--gold)"/>'
+          );
+        case "Dry Powder":
+          return wrap(
+            '<g stroke="var(--snow-deep)" stroke-width="1.85" stroke-linecap="round">' +
+              '<line x1="16" y1="5" x2="16" y2="27"/>' +
+              '<line x1="6.5" y1="10.5" x2="25.5" y2="21.5"/>' +
+              '<line x1="25.5" y1="10.5" x2="6.5" y2="21.5"/>' +
+              '<polyline points="13,8 16,10.6 19,8" fill="none"/>' +
+              '<polyline points="13,24 16,21.4 19,24" fill="none"/>' +
+              '<polyline points="8.6,14.3 11.4,13.4 10.6,10.6" fill="none"/>' +
+              '<polyline points="23.4,17.7 20.6,18.6 21.4,21.4" fill="none"/>' +
+            "</g>" +
+            '<circle cx="16" cy="16" r="2.2" fill="var(--snow)"/>'
+          );
+        case "Fresh Snow":
+        case "Heavy Snow":
+          return wrap(
+            '<g color="var(--ink-secondary)">' + cloudPath + "</g>" +
+            flake(10.5, 25.5, 2.3, "var(--snow-deep)") +
+            flake(16.5, 27.2, 2.5, "var(--snow-deep)") +
+            flake(22.5, 25.5, 2.3, "var(--snow-deep)") +
+            (condition === "Heavy Snow" ? '<circle cx="13.5" cy="23.5" r="1.1" fill="var(--snow)"/><circle cx="19.5" cy="23.5" r="1.1" fill="var(--snow)"/>' : "")
+          );
+        case "Mixed / Sleet":
+          return wrap(
+            '<g color="var(--ink-secondary)">' + cloudPath + "</g>" +
+            flake(11.5, 25.8, 2.4, "var(--snow-deep)") +
+            '<path d="M18.5 23.2c0 0-2 2.5-2 3.8a2 2 0 0 0 4 0c0-1.3-2-3.8-2-3.8z" fill="var(--rain)"/>' +
+            '<path d="M23.5 22.5c0 0-1.6 2-1.6 3.1a1.6 1.6 0 0 0 3.2 0c0-1.1-1.6-3.1-1.6-3.1z" fill="var(--rain)" opacity="0.82"/>'
+          );
+        case "Rain":
+          return wrap(
+            '<g color="var(--ink-secondary)">' + cloudPath + "</g>" +
+            '<path d="M11 23c0 0-2 2.6-2 4a2 2 0 0 0 4 0c0-1.4-2-4-2-4z" fill="var(--rain)"/>' +
+            '<path d="M16.5 24c0 0-2 2.6-2 4a2 2 0 0 0 4 0c0-1.4-2-4-2-4z" fill="var(--rain)"/>' +
+            '<path d="M22 23c0 0-2 2.6-2 4a2 2 0 0 0 4 0c0-1.4-2-4-2-4z" fill="var(--rain)"/>'
+          );
+        case "Partly Cloudy":
+          return wrap(
+            '<circle cx="11.5" cy="11.5" r="4.6" fill="var(--gold)" fill-opacity="0.28" stroke="var(--gold)" stroke-width="1.6"/>' +
+            '<g stroke="var(--gold)" stroke-width="1.5" stroke-linecap="round">' +
+              '<line x1="11.5" y1="3.8" x2="11.5" y2="5.4"/>' +
+              '<line x1="4.8" y1="11.5" x2="6.4" y2="11.5"/>' +
+              '<line x1="6.4" y1="6.4" x2="7.5" y2="7.5"/>' +
+              '<line x1="16.6" y1="6.4" x2="15.5" y2="7.5"/>' +
+            "</g>" +
+            '<path d="M11 23.5h13a4.2 4.2 0 0 0 .7-8.3 5.8 5.8 0 0 0-11-1.7 4.4 4.4 0 0 0-2.7 10z" fill="var(--surface)" stroke="var(--ink-secondary)" stroke-width="1.6" stroke-linejoin="round"/>'
+          );
+        case "Bluebird":
+          return wrap(
+            '<circle cx="16" cy="16" r="5.6" fill="var(--gold)" fill-opacity="0.26" stroke="var(--gold)" stroke-width="1.8"/>' +
+            '<g stroke="var(--gold)" stroke-width="1.8" stroke-linecap="round">' +
+              '<line x1="16" y1="4.5" x2="16" y2="7.5"/>' +
+              '<line x1="16" y1="24.5" x2="16" y2="27.5"/>' +
+              '<line x1="4.5" y1="16" x2="7.5" y2="16"/>' +
+              '<line x1="24.5" y1="16" x2="27.5" y2="16"/>' +
+              '<line x1="7.9" y1="7.9" x2="10" y2="10"/>' +
+              '<line x1="22" y1="22" x2="24.1" y2="24.1"/>' +
+              '<line x1="24.1" y1="7.9" x2="22" y2="10"/>' +
+              '<line x1="10" y1="22" x2="7.9" y2="24.1"/>' +
+            "</g>"
+          );
+        default:
+          return wrap(
+            '<path d="M12.5 16h10.8a3.6 3.6 0 0 0 .6-7.1A5.2 5.2 0 0 0 13.8 7.3 3.9 3.9 0 0 0 12.5 16z" fill="var(--ink-muted)" fill-opacity="0.18" stroke="var(--ink-muted)" stroke-width="1.4" stroke-linejoin="round"/>' +
+            '<path d="M8.5 23h13a4.3 4.3 0 0 0 .7-8.5 6 6 0 0 0-11.4-2A4.5 4.5 0 0 0 8.5 23z" fill="var(--surface)" stroke="var(--ink-secondary)" stroke-width="1.65" stroke-linejoin="round"/>'
+          );
+      }
+    }
+
     function applyStaticTranslations() {
       const t = tr();
       document.documentElement.lang = state.lang;
       document.title = t.pageTitle;
       document.getElementById("app-title").textContent = t.appTitle;
-      document.getElementById("house-label").textContent = t.house;
-      document.getElementById("slr-madapow").textContent = t.slrMadapow;
-      document.getElementById("slr-conservative").textContent = t.slrBase;
+      document.getElementById("brand-family").textContent = t.brandFamily;
 
       const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-      document.getElementById("theme-toggle").textContent = isDark ? t.day : t.night;
+      document.getElementById("theme-toggle").innerHTML =
+        uiIcon(isDark ? "sun" : "moon", 14) +
+        "<span>" +
+        escapeHtml(isDark ? t.day : t.night) +
+        "</span>";
 
       const refreshBtn = document.getElementById("refresh-btn");
-      if (!refreshBtn.disabled) refreshBtn.textContent = t.refresh;
+      if (!refreshBtn.disabled) {
+        refreshBtn.innerHTML =
+          uiIcon("refresh", 14) + "<span>" + escapeHtml(t.refresh) + "</span>";
+      }
+
+      document.getElementById("tab-btn-forecast").innerHTML =
+        uiIcon("calendar", 16) +
+        '<span class="tab-label">' +
+        escapeHtml(t.tabForecast) +
+        '</span><span class="tab-chevron" aria-hidden="true">&#8250;</span>';
+      document.getElementById("tab-btn-map").innerHTML =
+        uiIcon("map", 16) +
+        '<span class="tab-label">' +
+        escapeHtml(t.tabMap) +
+        '</span><span class="tab-chevron" aria-hidden="true">&#8250;</span>';
+      const existingOpsBadge = document.getElementById("tab-ops-badge")?.textContent || "";
+      document.getElementById("tab-btn-ops").innerHTML =
+        uiIcon("lift", 16) +
+        '<span class="tab-label">' +
+        escapeHtml(t.tabOps) +
+        '</span><span class="tab-pill num" id="tab-ops-badge"' +
+        (existingOpsBadge ? "" : ' style="display:none;"') +
+        ">" +
+        escapeHtml(existingOpsBadge) +
+        '</span><span class="tab-chevron" aria-hidden="true">&#8250;</span>';
+      document.getElementById("tab-btn-trips").innerHTML =
+        uiIcon("car", 16) +
+        '<span class="tab-label">' +
+        escapeHtml(t.tabTrips) +
+        '</span><span class="tab-chevron" aria-hidden="true">&#8250;</span>';
 
       document.getElementById("resorts-heading").textContent = t.resortsHeading;
       document.querySelector('[data-region="nearby"]').textContent = t.regionNearby;
@@ -1777,7 +2536,6 @@ export function renderDashboardHtml(): string {
       document.querySelector('[data-layer="rain"]').textContent = t.mapRain;
       document.querySelector('[data-layer="wind"]').textContent = t.mapWind;
       document.querySelector('[data-layer="temp850"]').textContent = t.mapTemp850;
-      document.getElementById("map-toggle-btn").textContent = state.mapVisible ? t.hideMap : t.showMap;
       document.getElementById("footer-credit").innerHTML = t.footerCredit;
 
       document.querySelectorAll("#lang-toggle [data-lang]").forEach((btn) => {
@@ -1797,21 +2555,21 @@ export function renderDashboardHtml(): string {
       btn.addEventListener("click", () => setLanguage(btn.getAttribute("data-lang")));
     });
 
-    // Theme setup
+    // Theme setup (defaults to dark Kuma Navy chalet theme)
     function applyTheme(theme) {
       if (theme === "dark") {
         document.documentElement.setAttribute("data-theme", "dark");
       } else {
         document.documentElement.removeAttribute("data-theme");
       }
-      localStorage.setItem("madarao-snow-theme", theme);
+      localStorage.setItem("mdk-snow-theme", theme);
       applyStaticTranslations();
     }
 
     const initialTheme =
       params.get("theme") ||
-      localStorage.getItem("madarao-snow-theme") ||
-      "light";
+      localStorage.getItem("mdk-snow-theme") ||
+      "dark";
     applyTheme(initialTheme);
 
     document.getElementById("theme-toggle").addEventListener("click", () => {
@@ -1819,44 +2577,10 @@ export function renderDashboardHtml(): string {
       applyTheme(isDark ? "light" : "dark");
     });
 
-    // House elevation input
-    const elevInput = document.getElementById("house-elev-input");
-    const savedElev = localStorage.getItem("madarao-house-elev");
-    if (!state.houseElevation && savedElev) {
-      state.houseElevation = Number(savedElev);
-    }
-    if (state.houseElevation) {
-      elevInput.value = String(state.houseElevation);
-    }
-
-    elevInput.addEventListener("change", async () => {
-      const val = Number(elevInput.value);
-      if (Number.isFinite(val) && val >= 100 && val <= 2500) {
-        state.houseElevation = Math.round(val);
-        localStorage.setItem("madarao-house-elev", String(state.houseElevation));
-        await ensureForecastLoaded(state.selectedResortId);
-        renderAll();
-      } else {
-        state.houseElevation = null;
-        localStorage.removeItem("madarao-house-elev");
-        if (state.selectedBand === "custom") state.selectedBand = "mid";
-        await ensureForecastLoaded(state.selectedResortId);
-        renderAll();
-      }
-    });
-
-    // SLR toggle
-    const slrMadapowBtn = document.getElementById("slr-madapow");
-    const slrConsBtn = document.getElementById("slr-conservative");
     function setSlrMode(mode) {
-      state.slrMode = mode;
-      slrMadapowBtn.setAttribute("aria-pressed", String(mode === "madapow"));
-      slrConsBtn.setAttribute("aria-pressed", String(mode === "conservative"));
+      state.slrMode = mode === "conservative" ? "conservative" : "madapow";
       renderAll();
     }
-    slrMadapowBtn.addEventListener("click", () => setSlrMode("madapow"));
-    slrConsBtn.addEventListener("click", () => setSlrMode("conservative"));
-    setSlrMode(state.slrMode);
 
     // Region tabs
     const regionTabs = document.getElementById("region-tabs");
@@ -1906,12 +2630,30 @@ export function renderDashboardHtml(): string {
       fetchForecasts(true);
     });
 
-    // Live weather & trail map controls
+    // Main-stage tab switcher
+    const stageTabsEl = document.getElementById("stage-tabs");
+    function setActiveTab(tab) {
+      if (!validTabs.includes(tab)) tab = "forecast";
+      state.activeTab = tab;
+      stageTabsEl.querySelectorAll("[data-tab]").forEach((btn) => {
+        btn.setAttribute("aria-selected", String(btn.getAttribute("data-tab") === tab));
+      });
+      document.querySelectorAll("[data-pane]").forEach((pane) => {
+        pane.classList.toggle("active", pane.getAttribute("data-pane") === tab);
+      });
+      if (tab === "map") {
+        renderWeatherMap();
+      }
+    }
+    stageTabsEl.querySelectorAll("[data-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => setActiveTab(btn.getAttribute("data-tab")));
+    });
+
+    // Live weather & trail map controls (iframe lazy-loads only when Map tab is active)
     const mapModeEl = document.getElementById("map-mode-toggle");
     const mapLayersEl = document.getElementById("map-layers");
     const trailControlsEl = document.getElementById("trail-map-controls");
     const mapWrapEl = document.getElementById("map-frame-wrap");
-    const mapToggleBtn = document.getElementById("map-toggle-btn");
     const weatherIframeEl = document.getElementById("weather-map-iframe");
     const trailIframeEl = document.getElementById("trail-map-iframe");
 
@@ -1932,7 +2674,6 @@ export function renderDashboardHtml(): string {
       document.getElementById("map-title").textContent = isTrails
         ? tr().trailMapTitle
         : tr().mapTitle;
-      if (!state.mapVisible) setMapVisible(true);
       renderWeatherMap();
     }
 
@@ -1944,23 +2685,15 @@ export function renderDashboardHtml(): string {
       renderWeatherMap();
     }
 
-    function setMapVisible(visible) {
-      state.mapVisible = visible;
-      mapWrapEl.classList.toggle("collapsed", !visible);
-      mapToggleBtn.textContent = visible ? tr().hideMap : tr().showMap;
-      if (visible) renderWeatherMap();
-    }
-
     mapModeEl.querySelectorAll("[data-map-mode]").forEach((btn) => {
       btn.addEventListener("click", () => setMapMode(btn.getAttribute("data-map-mode")));
     });
     mapLayersEl.querySelectorAll("[data-layer]").forEach((btn) => {
       btn.addEventListener("click", () => setMapLayer(btn.getAttribute("data-layer")));
     });
-    mapToggleBtn.addEventListener("click", () => setMapVisible(!state.mapVisible));
     setMapLayer(state.mapLayer);
     setMapMode(state.mapMode);
-    setMapVisible(state.mapVisible);
+    setActiveTab(state.activeTab);
 
     // Live JST clock
     function updateClock() {
@@ -2073,7 +2806,7 @@ export function renderDashboardHtml(): string {
 
     async function fetchForecasts(forceRefresh = false) {
       const btn = document.getElementById("refresh-btn");
-      btn.textContent = tr().updating;
+      btn.innerHTML = uiIcon("refresh", 14) + "<span>" + escapeHtml(tr().updating) + "</span>";
       btn.disabled = true;
       try {
         if (forceRefresh) state.forecastCache.clear();
@@ -2100,7 +2833,7 @@ export function renderDashboardHtml(): string {
           escapeHtml(err.message || String(err)) +
           "</div>";
       } finally {
-        btn.textContent = tr().refresh;
+        btn.innerHTML = uiIcon("refresh", 14) + "<span>" + escapeHtml(tr().refresh) + "</span>";
         btn.disabled = false;
       }
     }
@@ -2204,7 +2937,7 @@ export function renderDashboardHtml(): string {
         summary.resort,
         false
       );
-      if (!state.mapVisible) return;
+      if (state.activeTab !== "map") return;
       if (state.mapMode === "trails") {
         const nextTrailUrl = buildOpenSkiMapUrl(summary.resort, true);
         if (nextTrailUrl !== state.lastTrailMapUrl) {
@@ -2220,12 +2953,46 @@ export function renderDashboardHtml(): string {
       }
     }
 
+    function buildGearCue(rf) {
+      const t = tr();
+      const mid = rf.bands.mid;
+      const top = rf.bands.top;
+      const base = rf.bands.base;
+      const s24 = snowVal(mid.totals, "next24hSnowCm");
+      const cond = mid.current.condition;
+      const wind = top.current.windKmh;
+      const tempTop = top.current.tempC;
+      const snowAboveBase = mid.current.snowLineM > base.elevationM;
+
+      if (cond === "Rain" || cond === "Mixed / Sleet" || (snowAboveBase && s24 >= 2)) {
+        return { icon: "raindrop", text: t.gearWet };
+      }
+      if (s24 >= 18 || cond === "Blower Powder" || cond === "Dry Powder") {
+        return { icon: "snowflake", text: t.gearDeepPowder };
+      }
+      if (s24 >= 5 || cond === "Fresh Snow" || cond === "Heavy Snow") {
+        return { icon: "snowflake", text: t.gearFreshSnow };
+      }
+      if (wind >= 32) {
+        return { icon: "wind", text: t.gearWindy };
+      }
+      if (cond === "Bluebird" || cond === "Partly Cloudy") {
+        return { icon: "sun", text: t.gearBluebird };
+      }
+      if (tempTop <= -9) {
+        return { icon: "temp", text: t.gearCold };
+      }
+      return { icon: "trails", text: t.gearStandard };
+    }
+
     function renderAlertBanner() {
       const t = tr();
       const summaries = state.data.summaries || [];
-      const home = summaries.filter((r) => r.resort.group === "home");
-      const madarao = home[0] || summaries[0];
-      if (!madarao) return;
+      const tangram =
+        summaries.find((r) => r.resort.id === "tangram") ||
+        summaries.find((r) => r.resort.group === "home") ||
+        summaries[0];
+      if (!tangram) return;
       const topJapan24 = [...summaries].sort(
         (a, b) =>
           snowVal(b.bands.mid.totals, "next24hSnowCm") -
@@ -2237,8 +3004,8 @@ export function renderDashboardHtml(): string {
           snowVal(a.bands.mid.totals, "next72hSnowCm")
       )[0];
 
-      const m24 = snowVal(madarao.bands.mid.totals, "next24hSnowCm");
-      const m72 = snowVal(madarao.bands.mid.totals, "next72hSnowCm");
+      const m24 = snowVal(tangram.bands.mid.totals, "next24hSnowCm");
+      const m72 = snowVal(tangram.bands.mid.totals, "next72hSnowCm");
       const isAlert = m24 >= 5 || m72 >= 15;
 
       const tag =
@@ -2260,9 +3027,11 @@ export function renderDashboardHtml(): string {
           : fmtCm(snowVal(topJapan72.bands.mid.totals, "next72hSnowCm")) + " cm / 72h";
 
       const headline =
-        state.lang === "ja" && madarao.powderAlert.headlineJa
-          ? madarao.powderAlert.headlineJa
-          : madarao.powderAlert.headline;
+        state.lang === "ja" && tangram.powderAlert.headlineJa
+          ? tangram.powderAlert.headlineJa
+          : tangram.powderAlert.headline;
+
+      const gear = buildGearCue(tangram);
 
       const container = document.getElementById("alert-container");
       container.innerHTML =
@@ -2270,6 +3039,7 @@ export function renderDashboardHtml(): string {
         (isAlert ? "" : "quiet") +
         '">' +
         '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
+        weatherIcon(tangram.bands.mid.current.condition, 24) +
         '<span class="alert-tag">' +
         escapeHtml(tag) +
         "</span>" +
@@ -2277,30 +3047,56 @@ export function renderDashboardHtml(): string {
         escapeHtml(headline) +
         "</span>" +
         "</div>" +
+        '<div class="alert-right">' +
+        '<span class="gear-cue">' +
+        uiIcon(gear.icon, 13) +
+        " " +
+        escapeHtml(gear.text) +
+        "</span>" +
         '<button type="button" class="leader-link num" data-jump-resort="' +
         leaderResort.resort.id +
         '">' +
+        uiIcon("snowflake", 13) +
+        " " +
         escapeHtml(t.japanLeader) +
         ": " +
         escapeHtml(resortPrimaryName(leaderResort.resort)) +
         " (" +
         leaderMetric +
         ")</button>" +
+        "</div>" +
         "</div>";
 
       const jumpBtn = container.querySelector("[data-jump-resort]");
       if (jumpBtn) {
-        jumpBtn.addEventListener("click", () =>
-          selectResort(jumpBtn.getAttribute("data-jump-resort"), true)
-        );
+        jumpBtn.addEventListener("click", () => {
+          selectResort(jumpBtn.getAttribute("data-jump-resort"), false);
+          setActiveTab("forecast");
+        });
       }
     }
 
     function renderHomeMountains() {
       const t = tr();
       const summaries = state.data.summaries || [];
-      const home = summaries.filter((r) => r.resort.group === "home");
+      // Put Tangram first (6-min walk from Shiki 4), then interconnected Madarao
+      const home = summaries
+        .filter((r) => r.resort.group === "home")
+        .sort((a, b) => (a.resort.id === "tangram" ? -1 : b.resort.id === "tangram" ? 1 : 0));
       const statuses = state.data.resortStatuses || {};
+
+      // Update live lifts badge on the Lifts & Trails tab
+      const activeOps = statuses[state.selectedResortId] || statuses.tangram || statuses.madarao;
+      const opsBadge = document.getElementById("tab-ops-badge");
+      if (opsBadge) {
+        if (activeOps) {
+          opsBadge.textContent = activeOps.lifts.openCount + "/" + activeOps.lifts.totalCount;
+          opsBadge.style.display = "inline-block";
+        } else {
+          opsBadge.style.display = "none";
+        }
+      }
+
       const html = home
         .map((rf) => {
           const isActive = rf.resort.id === state.selectedResortId;
@@ -2314,50 +3110,79 @@ export function renderDashboardHtml(): string {
           const s7d = snowVal(mid.totals, "next7dSnowCm");
           const top24 = snowVal(top.totals, "next24hSnowCm");
 
-          const fl = mid.current.freezingLevelM;
           const snowLine = mid.current.snowLineM;
           const snowToBase = snowLine <= base.elevationM;
 
           const snowQualText =
             state.lang === "ja" ? ops?.snowQualityJa || ops?.snowQuality : ops?.snowQuality;
+          const proxTag = rf.resort.id === "tangram" ? t.tangramTag : t.madaraoTag;
 
-          const opsStrip = ops
-            ? '<div class="ops-mini">' +
-              '<div class="ops-mini-pills">' +
-              '<span class="status-pill ' +
-              (ops.lifts.openCount > 0 ? "open" : "closed") +
-              ' num">' +
+          const liftsPct =
+            ops && ops.lifts.totalCount > 0
+              ? Math.round((ops.lifts.openCount / ops.lifts.totalCount) * 100)
+              : 0;
+          const trailsPct =
+            ops && ops.trails.totalCount > 0
+              ? Math.round((ops.trails.openCount / ops.trails.totalCount) * 100)
+              : 0;
+
+          const opsHero = ops
+            ? '<div class="ops-hero-grid">' +
+              '<div class="ops-kpi ops-kpi-clickable ' +
+              (ops.lifts.openCount > 0 ? "is-open" : "") +
+              '" data-open-ops="' +
+              rf.resort.id +
+              '">' +
+              '<div class="ops-kpi-top"><span>' +
               escapeHtml(t.lifts) +
-              " " +
+              "</span>" +
+              uiIcon("lift", 15) +
+              "</div>" +
+              '<div class="ops-kpi-val num">' +
               ops.lifts.openCount +
               "/" +
               ops.lifts.totalCount +
-              "</span>" +
-              '<span class="status-pill ' +
-              (ops.trails.openCount > 0 ? "open" : "closed") +
-              ' num">' +
+              ' <span class="ops-kpi-sub">' +
+              escapeHtml(ops.lifts.openCount > 0 ? t.openSuffix : t.closedLabel) +
+              "</span></div>" +
+              '<div class="ops-progress"><div class="ops-progress-fill" style="width:' +
+              liftsPct +
+              '%;"></div></div>' +
+              "</div>" +
+              '<div class="ops-kpi ops-kpi-clickable ' +
+              (ops.trails.openCount > 0 ? "is-open" : "") +
+              '" data-open-ops="' +
+              rf.resort.id +
+              '">' +
+              '<div class="ops-kpi-top"><span>' +
               escapeHtml(rf.resort.id === "madarao" ? t.treeParks : t.trails) +
-              " " +
+              "</span>" +
+              uiIcon("trails", 15) +
+              "</div>" +
+              '<div class="ops-kpi-val num">' +
               ops.trails.openCount +
               "/" +
               ops.trails.totalCount +
-              "</span>" +
-              (ops.reportedSnowDepthCm !== null
-                ? '<span class="status-pill num">' +
-                  escapeHtml(t.baseLabel) +
-                  " " +
-                  ops.reportedSnowDepthCm +
-                  " cm</span>"
-                : "") +
-              (snowQualText
-                ? '<span class="status-pill">' +
-                  escapeHtml(snowQualText) +
-                  "</span>"
-                : "") +
+              ' <span class="ops-kpi-sub">' +
+              escapeHtml(ops.trails.openCount > 0 ? t.openSuffix : t.closedLabel) +
+              "</span></div>" +
+              '<div class="ops-progress"><div class="ops-progress-fill" style="width:' +
+              trailsPct +
+              '%;"></div></div>' +
               "</div>" +
-              '<span style="font-size:0.74rem;color:var(--ink-muted);">' +
-              escapeHtml(t.liveOps) +
+              '<div class="ops-kpi">' +
+              '<div class="ops-kpi-top"><span>' +
+              escapeHtml(t.baseLabel) +
               "</span>" +
+              uiIcon("depth", 15) +
+              "</div>" +
+              '<div class="ops-kpi-val num">' +
+              (ops.reportedSnowDepthCm !== null ? ops.reportedSnowDepthCm + " cm" : "—") +
+              "</div>" +
+              '<div class="ops-kpi-sub">' +
+              escapeHtml(snowQualText || t.liveOps) +
+              "</div>" +
+              "</div>" +
               "</div>"
             : "";
 
@@ -2371,37 +3196,41 @@ export function renderDashboardHtml(): string {
             '<div class="mp-title">' +
             "<h2>" +
             escapeHtml(resortPrimaryName(rf.resort)) +
-            ' <span class="mp-jp">' +
-            escapeHtml(resortSecondaryName(rf.resort)) +
+            ' <span class="mp-proximity">' +
+            escapeHtml(proxTag) +
             "</span></h2>" +
-            '<span style="font-size:0.79rem;color:var(--ink-muted);">' +
+            '<span style="font-size:0.76rem;color:var(--ink-muted);">' +
+            escapeHtml(resortSecondaryName(rf.resort)) +
+            " &middot; " +
             base.elevationM +
-            "m-" +
+            "–" +
             top.elevationM +
-            "m &middot; " +
-            escapeHtml(t.aspect) +
-            " " +
-            escapeHtml(cardinalLabel(rf.resort.aspect)) +
-            "</span>" +
+            " m</span>" +
             "</div>" +
-            '<span class="' +
-            badgeClass(mid.current.condition) +
-            '">' +
+            '<div class="mp-hero-weather">' +
+            weatherIcon(mid.current.condition, 40) +
+            '<div class="mp-hero-temp-col">' +
+            '<span class="mp-hero-temp num">' +
+            fmtTemp(mid.current.tempC) +
+            "</span>" +
+            '<span class="mp-hero-cond">' +
             escapeHtml(condLabel(mid.current.condition)) +
             "</span>" +
             "</div>" +
-            '<div class="mp-body">' +
-            '<div style="display:flex;flex-direction:column;gap:10px;justify-content:space-between;">' +
+            "</div>" +
+            "</div>" +
+            opsHero +
             '<div class="totals-row">' +
             '<div class="total-cell ' +
             (s24 >= 5 ? "has-snow" : "") +
             '">' +
             '<span class="total-label">' +
+            uiIcon("snowflake", 13) +
             escapeHtml(t.next24h) +
             "</span>" +
             '<span class="total-val num">' +
             fmtCm(s24) +
-            '<span style="font-size:0.9rem;font-weight:600;"> cm</span></span>' +
+            '<span style="font-size:0.86rem;font-weight:600;"> cm</span></span>' +
             '<span class="total-sub num">' +
             escapeHtml(t.top) +
             " " +
@@ -2412,11 +3241,12 @@ export function renderDashboardHtml(): string {
             (s72 >= 15 ? "has-snow" : "") +
             '">' +
             '<span class="total-label">' +
+            uiIcon("snowflake", 13) +
             escapeHtml(t.next72h) +
             "</span>" +
             '<span class="total-val num">' +
             fmtCm(s72) +
-            '<span style="font-size:0.9rem;font-weight:600;"> cm</span></span>' +
+            '<span style="font-size:0.86rem;font-weight:600;"> cm</span></span>' +
             '<span class="total-sub num">' +
             escapeHtml(t.mid) +
             " " +
@@ -2425,40 +3255,37 @@ export function renderDashboardHtml(): string {
             "</div>" +
             '<div class="total-cell">' +
             '<span class="total-label">' +
+            uiIcon("snowflake", 13) +
             escapeHtml(t.next7d) +
             "</span>" +
             '<span class="total-val num">' +
             fmtCm(s7d) +
-            '<span style="font-size:0.9rem;font-weight:600;"> cm</span></span>' +
+            '<span style="font-size:0.86rem;font-weight:600;"> cm</span></span>' +
             '<span class="total-sub num">' +
             escapeHtml(state.slrMode === "madapow" ? t.slrMadapow : t.slrBase) +
             "</span>" +
             "</div>" +
             "</div>" +
+            '<div class="elev-bar">' +
+            renderElevChip(t.top, top) +
+            renderElevChip(t.mid, mid) +
+            renderElevChip(t.base, base) +
+            "</div>" +
             '<div class="fl-strip ' +
             (snowToBase ? "" : "high") +
             '">' +
-            "<span>" +
-            escapeHtml(snowToBase ? t.snowToBase : t.snowAboveBase) +
+            '<span class="fl-strip-left">' +
+            uiIcon(snowToBase ? "snowflake" : "raindrop", 14) +
+            escapeHtml(snowToBase ? t.snowToBase : t.snowAboveElev(snowLine)) +
             "</span>" +
-            '<span class="num">' +
-            escapeHtml(t.freezeShort) +
-            " " +
-            fl +
-            "m &middot; " +
-            escapeHtml(t.snowLineShort) +
-            " " +
-            snowLine +
-            "m</span>" +
+            (snowToBase
+              ? ""
+              : '<span class="num">' +
+                escapeHtml(t.base) +
+                " " +
+                base.elevationM +
+                " m</span>") +
             "</div>" +
-            "</div>" +
-            '<div class="elev-stack">' +
-            renderElevRow(t.top, top) +
-            renderElevRow(t.mid, mid) +
-            renderElevRow(t.base, base) +
-            "</div>" +
-            "</div>" +
-            opsStrip +
             "</article>"
           );
         })
@@ -2469,25 +3296,36 @@ export function renderDashboardHtml(): string {
       grid.querySelectorAll("[data-resort]").forEach((el) => {
         el.addEventListener("click", () => selectResort(el.getAttribute("data-resort"), false));
       });
+      grid.querySelectorAll("[data-open-ops]").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          selectResort(el.getAttribute("data-open-ops"), false);
+          setActiveTab("ops");
+        });
+      });
     }
 
-    function renderElevRow(name, band) {
+    function renderElevChip(name, band) {
       return (
-        '<div class="elev-row">' +
+        '<div class="elev-chip">' +
+        '<div class="elev-chip-top">' +
         '<span class="elev-name">' +
         escapeHtml(name) +
         "</span>" +
         '<span class="elev-m num">' +
         band.elevationM +
         " m</span>" +
+        "</div>" +
+        '<div class="elev-chip-vals">' +
         '<span class="elev-temp num">' +
         fmtTemp(band.current.tempC) +
         "</span>" +
         '<span class="elev-wind num">' +
         Math.round(band.current.windKmh) +
-        " " +
+        " km/h " +
         escapeHtml(cardinalLabel(band.current.windCardinal)) +
         "</span>" +
+        "</div>" +
         "</div>"
       );
     }
@@ -2534,28 +3372,27 @@ export function renderDashboardHtml(): string {
       );
 
       const mc = rf.modelComparison;
-      const modelChips = [
+      const modelBreakdown = [
         mc.byModelMidElevation.jma_msm.available
-          ? '<span class="model-chip num">JMA MSM 5km <strong>' +
-            fmtCm(mc.byModelMidElevation.jma_msm.next24hSnowCm) +
-            " cm</strong> / 24h</span>"
+          ? "JMA MSM 5km: " + fmtCm(mc.byModelMidElevation.jma_msm.next24hSnowCm) + " cm"
           : "",
         mc.byModelMidElevation.ecmwf.available
-          ? '<span class="model-chip num">ECMWF <strong>' +
-            fmtCm(mc.byModelMidElevation.ecmwf.next24hSnowCm) +
-            " cm</strong> / 24h</span>"
+          ? "ECMWF: " + fmtCm(mc.byModelMidElevation.ecmwf.next24hSnowCm) + " cm"
           : "",
         mc.byModelMidElevation.gfs.available
-          ? '<span class="model-chip num">GFS <strong>' +
-            fmtCm(mc.byModelMidElevation.gfs.next24hSnowCm) +
-            " cm</strong> / 24h</span>"
+          ? "GFS: " + fmtCm(mc.byModelMidElevation.gfs.next24hSnowCm) + " cm"
           : "",
-        '<span class="model-chip">' +
-          escapeHtml(t.agreement) +
-          ": <strong>" +
-          escapeHtml(t.conf[mc.confidence] || mc.confidence) +
-          "</strong></span>",
-      ].join("");
+      ]
+        .filter(Boolean)
+        .join(" · ");
+      const modelChips =
+        '<span class="model-chip" title="' +
+        escapeHtml(modelBreakdown) +
+        '">' +
+        escapeHtml(t.confidenceLabel) +
+        ": <strong>" +
+        escapeHtml(t.conf[mc.confidence] || mc.confidence) +
+        "</strong></span>";
 
       const bandLabelMap = { top: t.top, mid: t.mid, base: t.base, custom: t.custom };
       const bandButtons = availableBands
@@ -2643,18 +3480,26 @@ export function renderDashboardHtml(): string {
         })
         .join("");
 
-      const rainRow = allPeriods
-        .map(
-          (p) =>
-            '<td class="num ' +
-            (p.isDayEnd ? "day-end" : "") +
-            '">' +
-            (p.rainMm >= 0.5
-              ? '<span class="rain-num">' + p.rainMm.toFixed(1) + "</span>"
-              : '<span class="snow-zero">0</span>') +
-            "</td>"
-        )
-        .join("");
+      const hasAnyRain = allPeriods.some((p) => p.rainMm >= 0.5);
+      const rainRow = hasAnyRain
+        ? '<tr><td class="row-label"><span class="row-label-inner">' +
+          uiIcon("raindrop", 14) +
+          escapeHtml(t.rowRain) +
+          "</span></td>" +
+          allPeriods
+            .map(
+              (p) =>
+                '<td class="num ' +
+                (p.isDayEnd ? "day-end" : "") +
+                '">' +
+                (p.rainMm >= 0.5
+                  ? '<span class="rain-num">' + uiIcon("raindrop", 12) + p.rainMm.toFixed(1) + "</span>"
+                  : '<span class="snow-zero">0</span>') +
+                "</td>"
+            )
+            .join("") +
+          "</tr>"
+        : "";
 
       const tempRow = allPeriods
         .map(
@@ -2667,32 +3512,6 @@ export function renderDashboardHtml(): string {
             fmtTemp(p.tempMinC) +
             "</div></td>"
         )
-        .join("");
-
-      const chillRow = allPeriods
-        .map(
-          (p) =>
-            '<td class="num ' +
-            (p.isDayEnd ? "day-end" : "") +
-            '" style="color:var(--ink-secondary);">' +
-            fmtTemp(p.windChillMinC) +
-            "</td>"
-        )
-        .join("");
-
-      const flRow = allPeriods
-        .map((p) => {
-          const isWarm = p.snowLineMaxM > band.elevationM;
-          return (
-            '<td class="num fl-cell ' +
-            (isWarm ? "warm" : "cold") +
-            " " +
-            (p.isDayEnd ? "day-end" : "") +
-            '">' +
-            p.freezingLevelMaxM +
-            "</td>"
-          );
-        })
         .join("");
 
       const windRow = allPeriods
@@ -2722,15 +3541,41 @@ export function renderDashboardHtml(): string {
             '<td class="cond-cell ' +
             (p.isDayEnd ? "day-end" : "") +
             '">' +
+            '<div class="cond-stack">' +
+            weatherIcon(p.condition, 24) +
+            "<span>" +
             escapeHtml(condLabel(p.condition, true)) +
-            "</td>"
+            "</span>" +
+            "</div></td>"
         )
         .join("");
 
+      const slrToggleHtml =
+        '<div class="segmented" role="group" aria-label="Snow estimate curve" title="' +
+        escapeHtml(t.slrTip) +
+        '">' +
+        '<button type="button" data-slr="madapow" aria-pressed="' +
+        String(state.slrMode === "madapow") +
+        '">' +
+        escapeHtml(t.slrMadapow) +
+        "</button>" +
+        '<button type="button" data-slr="conservative" aria-pressed="' +
+        String(state.slrMode === "conservative") +
+        '">' +
+        escapeHtml(t.slrBase) +
+        "</button>" +
+        "</div>";
+
       const panel = document.getElementById("detail-panel");
+      const isNonHome = rf.resort.group !== "home";
       panel.innerHTML =
         '<div class="section-head">' +
         '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
+        (isNonHome
+          ? '<button type="button" class="btn" id="back-tangram-btn">&larr; ' +
+            escapeHtml(t.backToTangram) +
+            "</button>"
+          : "") +
         "<h3>" +
         escapeHtml(resortPrimaryName(rf.resort, true)) +
         ' <span class="region-pill">' +
@@ -2739,21 +3584,12 @@ export function renderDashboardHtml(): string {
         '<div class="segmented" role="group" aria-label="Elevation band">' +
         bandButtons +
         "</div>" +
-        '<button type="button" class="btn" id="toggle-all-3h-btn">' +
-        escapeHtml(allExpanded ? t.compactView : anyExpanded ? t.collapse3h : t.all3h) +
-        "</button>" +
-        (rf.resort.officialStatusUrl
-          ? '<a class="status-link-btn" href="' +
-            escapeHtml(rf.resort.officialStatusUrl) +
-            '" target="_blank" rel="noreferrer">' +
-            escapeHtml(t.officialBtn) +
-            " &#8599;</a>"
-          : "") +
-        '<span style="font-size:0.76rem;color:var(--ink-muted);">' +
+        '<span style="font-size:0.75rem;color:var(--ink-muted);">' +
         escapeHtml(t.tapDayHint) +
         "</span>" +
         "</div>" +
         '<div class="model-strip">' +
+        slrToggleHtml +
         modelChips +
         "</div>" +
         "</div>" +
@@ -2770,21 +3606,30 @@ export function renderDashboardHtml(): string {
         "</tr>" +
         "</thead>" +
         "<tbody>" +
-        '<tr><td class="row-label">' + escapeHtml(t.rowSnow) + "</td>" + snowRow + "</tr>" +
-        '<tr><td class="row-label">' + escapeHtml(t.rowRain) + "</td>" + rainRow + "</tr>" +
-        '<tr><td class="row-label">' + escapeHtml(t.rowTemp) + "</td>" + tempRow + "</tr>" +
-        '<tr><td class="row-label">' + escapeHtml(t.rowChill) + "</td>" + chillRow + "</tr>" +
-        '<tr><td class="row-label">' + escapeHtml(t.rowFl) + "</td>" + flRow + "</tr>" +
-        '<tr><td class="row-label">' + escapeHtml(t.rowWind) + "</td>" + windRow + "</tr>" +
-        '<tr><td class="row-label">' + escapeHtml(t.rowCond) + "</td>" + condRow + "</tr>" +
+        '<tr><td class="row-label"><span class="row-label-inner">' + uiIcon("sun", 14) + escapeHtml(t.rowCond) + "</span></td>" + condRow + "</tr>" +
+        '<tr><td class="row-label"><span class="row-label-inner">' + uiIcon("snowflake", 14) + escapeHtml(t.rowSnow) + "</span></td>" + snowRow + "</tr>" +
+        rainRow +
+        '<tr><td class="row-label"><span class="row-label-inner">' + uiIcon("temp", 14) + escapeHtml(t.rowTemp) + "</span></td>" + tempRow + "</tr>" +
+        '<tr><td class="row-label"><span class="row-label-inner">' + uiIcon("wind", 14) + escapeHtml(t.rowWind) + "</span></td>" + windRow + "</tr>" +
         "</tbody>" +
         "</table>" +
         "</div>";
+
+      const backBtn = document.getElementById("back-tangram-btn");
+      if (backBtn) {
+        backBtn.addEventListener("click", () => selectResort("tangram", false));
+      }
 
       panel.querySelectorAll("[data-band]").forEach((btn) => {
         btn.addEventListener("click", () => {
           state.selectedBand = btn.getAttribute("data-band");
           renderDetailForecast();
+        });
+      });
+
+      panel.querySelectorAll("[data-slr]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setSlrMode(btn.getAttribute("data-slr"));
         });
       });
 
@@ -2796,31 +3641,24 @@ export function renderDashboardHtml(): string {
           renderDetailForecast();
         });
       });
-
-      const toggleAllBtn = document.getElementById("toggle-all-3h-btn");
-      if (toggleAllBtn) {
-        toggleAllBtn.addEventListener("click", () => {
-          if (anyExpanded) {
-            state.expandedDays.clear();
-          } else {
-            days.forEach((d) => state.expandedDays.add(d.date));
-          }
-          renderDetailForecast();
-        });
-      }
     }
 
     function renderOpsPanel() {
       const panel = document.getElementById("ops-panel");
-      const ops = state.data?.resortStatuses?.[state.selectedResortId];
+      const t = tr();
+      const isJa = state.lang === "ja";
+      const statuses = state.data?.resortStatuses || {};
+      const ops = statuses[state.selectedResortId] || statuses.tangram || statuses.madarao;
       if (!ops) {
-        panel.style.display = "none";
+        panel.innerHTML =
+          '<div class="section-head"><h3>' +
+          escapeHtml(t.tabOps) +
+          '</h3></div><div class="ops-body" style="color:var(--ink-muted);">' +
+          escapeHtml(t.opsSelectPrompt) +
+          "</div>";
         return;
       }
 
-      const t = tr();
-      const isJa = state.lang === "ja";
-      panel.style.display = "block";
       const isTangram = ops.resortId === "tangram";
       const trailHeading = isTangram ? t.tangramTrailsHead : t.madaraoTrailsHead;
 
@@ -2984,13 +3822,25 @@ export function renderDashboardHtml(): string {
             "</span>"
           : "") +
         "</div>" +
-        '<div style="display:flex;align-items:center;gap:10px;">' +
+        '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
+        '<div class="segmented" role="group" aria-label="Switch mountain">' +
+        '<button type="button" data-ops-resort="tangram" aria-pressed="' +
+        String(isTangram) +
+        '">' +
+        escapeHtml(isJa ? "タングラム" : "Tangram") +
+        "</button>" +
+        '<button type="button" data-ops-resort="madarao" aria-pressed="' +
+        String(!isTangram) +
+        '">' +
+        escapeHtml(isJa ? "斑尾高原" : "Madarao") +
+        "</button>" +
+        "</div>" +
         '<span style="font-size:0.76rem;color:var(--ink-muted);">' +
         escapeHtml(t.synced) +
         " " +
         fetchedFmt +
         " JST</span>" +
-        '<a class="status-link-btn" href="' +
+        '<a class="status-link-btn kiosk-hide" href="' +
         escapeHtml(ops.sourceUrl) +
         '" target="_blank" rel="noreferrer">' +
         escapeHtml(t.officialBoard) +
@@ -3030,6 +3880,12 @@ export function renderDashboardHtml(): string {
         btn.addEventListener("click", () => {
           state.trailFilter = btn.getAttribute("data-trail-filter");
           renderOpsPanel();
+        });
+      });
+
+      panel.querySelectorAll("[data-ops-resort]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectResort(btn.getAttribute("data-ops-resort"), false);
         });
       });
     }
@@ -3138,6 +3994,7 @@ export function renderDashboardHtml(): string {
             '<td><span class="' +
             badgeClass(mid.current.condition) +
             '">' +
+            weatherIcon(mid.current.condition, 18) +
             escapeHtml(condLabel(mid.current.condition)) +
             "</span></td>" +
             "</tr>"
@@ -3146,9 +4003,10 @@ export function renderDashboardHtml(): string {
         .join("");
 
       tbody.querySelectorAll("[data-resort]").forEach((tr) => {
-        tr.addEventListener("click", () =>
-          selectResort(tr.getAttribute("data-resort"), true)
-        );
+        tr.addEventListener("click", () => {
+          selectResort(tr.getAttribute("data-resort"), false);
+          setActiveTab("forecast");
+        });
       });
     }
 
@@ -3182,7 +4040,13 @@ export function renderDashboardHtml(): string {
           " JST";
       }
 
-      list.innerHTML = obs
+      // Put Iiyama Station (4WD/Shinkansen) & Shinano-machi first for driving utility
+      const stationOrder = { "48066": 0, "48061": 1, "48031": 2, "54816": 3 };
+      const sortedObs = [...obs].sort(
+        (a, b) => (stationOrder[a.stationId] ?? 9) - (stationOrder[b.stationId] ?? 9)
+      );
+
+      list.innerHTML = sortedObs
         .map((st) => {
           const depth =
             st.snowDepthCm !== null ? st.snowDepthCm + " cm" : "n/a";
@@ -3192,6 +4056,7 @@ export function renderDashboardHtml(): string {
               : st.snow6hCm !== null && st.snow6hCm > 0
               ? "+" + st.snow6hCm + " cm / 6h"
               : t.baseDepth;
+          const note = t.stationNotes?.[st.stationId];
 
           return (
             '<div class="obs-row">' +
@@ -3200,12 +4065,9 @@ export function renderDashboardHtml(): string {
             escapeHtml(isJa ? st.japaneseName : st.name) +
             "</div>" +
             '<div class="obs-sub">' +
-            escapeHtml(isJa ? st.name : st.japaneseName) +
-            " &middot; " +
+            (note ? escapeHtml(note) + " &middot; " : "") +
             st.elevationM +
-            " m &middot; " +
-            st.distanceKmFromMadarao +
-            " km</div>" +
+            " m</div>" +
             "</div>" +
             '<div class="obs-metric">' +
             '<div class="obs-metric-val num">' +
@@ -3247,12 +4109,36 @@ export function renderDashboardHtml(): string {
           "</div>";
       }
       if (scrollToDetail) {
-        document.getElementById("detail-panel").scrollIntoView({
+        document.getElementById("stage-tabs").scrollIntoView({
           behavior: "smooth",
           block: "nearest",
         });
       }
     }
+
+    // 5-minute idle auto-reset for stand tablet: quietly returns to Tangram 6-Day Forecast
+    let idleTimer = null;
+    function resetIdleTimer() {
+      if (idleTimer) clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => {
+        const needsReset =
+          state.activeTab !== "forecast" ||
+          state.selectedResortId !== DEFAULT_RESORT_ID ||
+          state.selectedBand !== "mid" ||
+          state.expandedDays.size > 0;
+        if (needsReset) {
+          state.expandedDays.clear();
+          state.selectedBand = "mid";
+          setActiveTab("forecast");
+          selectResort(DEFAULT_RESORT_ID, false);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      }, 5 * 60 * 1000);
+    }
+    ["pointerdown", "touchstart", "keydown", "wheel"].forEach((evt) => {
+      window.addEventListener(evt, resetIdleTimer, { passive: true });
+    });
+    resetIdleTimer();
 
     applyStaticTranslations();
     fetchForecasts(false);

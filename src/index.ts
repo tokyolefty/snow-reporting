@@ -1,5 +1,6 @@
 import type { Env } from "../cloudflare.config.ts";
 import { fetchNearbyAmedasObservations } from "./amedas.ts";
+import { getBrandLogoPng } from "./brandAssets.ts";
 import { renderDashboardHtml } from "./dashboard.ts";
 import { renderCommercialEmbedHtml } from "./embed.ts";
 import { getCommercialForecast } from "./metNorway.ts";
@@ -76,25 +77,38 @@ export default {
         });
       }
 
-      // Crisp geometric 6-branch snowflake SVG favicon
+      // Maison de Kuma brand logo PNG (used in wall display header & iPad home screen icon)
+      if (pathname === "/logo.png") {
+        const png = getBrandLogoPng();
+        return new Response(png, {
+          status: 200,
+          headers: {
+            "Content-Type": "image/png",
+            "Cache-Control": "public, max-age=604800",
+          },
+        });
+      }
+
+      // Crisp geometric 6-branch snowflake SVG favicon in Kuma Navy & Hinoki Gold
       if (pathname === "/favicon.svg" || pathname === "/favicon.ico") {
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#2563a6"/>
-  <g stroke="#f6f9fc" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
-    <line x1="32" y1="10" x2="32" y2="54"/>
-    <polyline points="25.5,16.5 32,22 38.5,16.5"/>
-    <polyline points="25.5,47.5 32,42 38.5,47.5"/>
+  <rect width="64" height="64" rx="10" fill="#18222f"/>
+  <rect x="3" y="3" width="58" height="58" rx="7" fill="none" stroke="#b89763" stroke-width="2.2"/>
+  <g stroke="#f9f8f6" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <line x1="32" y1="12" x2="32" y2="52"/>
+    <polyline points="26,18 32,23 38,18"/>
+    <polyline points="26,46 32,41 38,46"/>
     <g transform="rotate(60 32 32)">
-      <line x1="32" y1="10" x2="32" y2="54"/>
-      <polyline points="25.5,16.5 32,22 38.5,16.5"/>
-      <polyline points="25.5,47.5 32,42 38.5,47.5"/>
+      <line x1="32" y1="12" x2="32" y2="52"/>
+      <polyline points="26,18 32,23 38,18"/>
+      <polyline points="26,46 32,41 38,46"/>
     </g>
     <g transform="rotate(120 32 32)">
-      <line x1="32" y1="10" x2="32" y2="54"/>
-      <polyline points="25.5,16.5 32,22 38.5,16.5"/>
-      <polyline points="25.5,47.5 32,42 38.5,47.5"/>
+      <line x1="32" y1="12" x2="32" y2="52"/>
+      <polyline points="26,18 32,23 38,18"/>
+      <polyline points="26,46 32,41 38,46"/>
     </g>
-    <circle cx="32" cy="32" r="3.5" fill="#f6f9fc"/>
+    <circle cx="32" cy="32" r="3.4" fill="#cdae72" stroke="none"/>
   </g>
 </svg>`;
         return new Response(svg, {
@@ -110,14 +124,20 @@ export default {
       if (pathname === "/manifest.webmanifest") {
         return new Response(
           JSON.stringify({
-            name: "Japan Snow",
-            short_name: "Japan Snow",
+            name: "Shiki 4 · Maison de Kuma — Snowball Family",
+            short_name: "Maison de Kuma",
             start_url: "/?kiosk=1",
             display: "standalone",
             orientation: "landscape",
-            background_color: "#f4f6f9",
-            theme_color: "#2563a6",
+            background_color: "#18222f",
+            theme_color: "#18222f",
             icons: [
+              {
+                src: "/logo.png",
+                sizes: "400x350",
+                type: "image/png",
+                purpose: "any",
+              },
               {
                 src: "/favicon.svg",
                 sizes: "any",
