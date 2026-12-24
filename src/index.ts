@@ -1,6 +1,8 @@
 import type { Env } from "../cloudflare.config.ts";
 import { fetchNearbyAmedasObservations } from "./amedas.ts";
 import { renderDashboardHtml } from "./dashboard.ts";
+import { renderCommercialEmbedHtml } from "./embed.ts";
+import { getCommercialForecast } from "./metNorway.ts";
 import { getCachedResortStatuses } from "./resortStatus.ts";
 import { AMEDAS_STATIONS, RESORTS } from "./resorts.ts";
 import {
@@ -55,6 +57,17 @@ export default {
       // Wall display UI
       if (pathname === "/" || pathname === "/index.html") {
         return new Response(renderDashboardHtml(), {
+          status: 200,
+          headers: {
+            "Content-Type": "text/html; charset=utf-8",
+            "Cache-Control": "public, max-age=300",
+          },
+        });
+      }
+
+      // Commercial-safe embeddable widget for accommodation sites (MET Norway CC BY 4.0 + JMA)
+      if (pathname === "/embed/madarao" || pathname === "/embed") {
+        return new Response(renderCommercialEmbedHtml(), {
           status: 200,
           headers: {
             "Content-Type": "text/html; charset=utf-8",
@@ -133,6 +146,40 @@ export default {
           200,
           3600
         );
+      }
+
+      // Commercial-safe forecast API (MET Norway CC BY 4.0 + JMA AMeDAS, zero Open-Meteo)
+      if (pathname === "/api/commercial/forecast") {
+        const resortsParam =
+          searchParams.get("resorts") ||
+          searchParams.get("resort") ||
+          "madarao,tangram";
+        const resortIds = resortsParam.split(",").map((s) => s.trim()).filter(Boolean);
+        const rawElev = searchParams.get("elevation");
+        const customElevationM =
+          rawElev !== null && rawElev.trim() !== "" ? Number(rawElev) : undefined;
+        const forceRefresh = searchParams.get("refresh") === "1";
+
+        if (
+          customElevationM !== undefined &&
+          (!Number.isFinite(customElevationM) ||
+            customElevationM < 0 ||
+            customElevationM > 4000)
+        ) {
+          return jsonResponse(
+            {
+              error: "Invalid elevation parameter. Provide meters between 0 and 4000.",
+            },
+            400,
+            0
+          );
+        }
+
+        const payload = await getCommercialForecast(resortIds, env.SNOW_CACHE, ctx, {
+          customElevationM,
+          forceRefresh,
+        });
+        return jsonResponse(payload, 200, forceRefresh ? 0 : 600);
       }
 
       // Lean dashboard payload: summaries for all 19 resorts + 6-day detail for selected resort + live status
@@ -274,6 +321,8 @@ export default {
             resorts: RESORTS.map((r) => r.id),
             endpoints: [
               "/",
+              "/embed/madarao",
+              "/api/commercial/forecast?resorts=madarao,tangram",
               "/api/dashboard?resort=madarao&elevation=1000",
               "/api/status",
               "/api/resorts",
