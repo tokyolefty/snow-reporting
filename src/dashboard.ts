@@ -1333,39 +1333,39 @@ export function renderDashboardHtml(): string {
     <section class="section-panel" id="map-panel" aria-label="Live weather and interactive trail map">
       <div class="section-head">
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-          <h3 id="map-title">Live Snow &amp; Radar Map</h3>
+          <h3 id="map-title">Interactive Trail Map</h3>
           <span class="region-pill" id="map-resort-pill">Madarao</span>
           <div class="segmented" id="map-mode-toggle" role="group" aria-label="Map mode">
-            <button type="button" data-map-mode="weather" aria-pressed="true">Snow &amp; Radar</button>
-            <button type="button" data-map-mode="trails" aria-pressed="false">Trail Map</button>
+            <button type="button" data-map-mode="trails" aria-pressed="true">Trail Map</button>
+            <button type="button" data-map-mode="weather" aria-pressed="false">Snow &amp; Radar</button>
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <div class="segmented" id="map-layers" role="group" aria-label="Weather map layer">
-            <button type="button" data-layer="snowAccu" aria-pressed="true">New Snow</button>
+          <div class="segmented" id="map-layers" role="group" aria-label="Weather map layer" style="display:none;">
+            <button type="button" data-layer="rain" aria-pressed="true">Rain / Snow</button>
+            <button type="button" data-layer="snowAccu" aria-pressed="false">New Snow</button>
             <button type="button" data-layer="radar" aria-pressed="false">Live Radar</button>
-            <button type="button" data-layer="rain" aria-pressed="false">Rain / Snow</button>
             <button type="button" data-layer="wind" aria-pressed="false">Wind</button>
             <button type="button" data-layer="temp850" aria-pressed="false">Cold Air 850hPa</button>
           </div>
-          <div id="trail-map-controls" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div id="trail-map-controls" style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <span class="map-hint" id="trail-map-hint">Tap any trail or lift for difficulty &amp; elevation</span>
             <a id="trail-map-open-link" class="status-link-btn" href="https://openskimap.org/" target="_blank" rel="noreferrer">Open Full Map &#8599;</a>
           </div>
           <button type="button" class="btn" id="map-toggle-btn">Hide</button>
         </div>
       </div>
-      <div class="map-frame-wrap" id="map-frame-wrap">
+      <div class="map-frame-wrap trail-mode" id="map-frame-wrap">
         <iframe
           id="weather-map-iframe"
-          class="map-frame"
+          class="map-frame hidden"
           title="Live Japan snow and radar map"
           loading="lazy"
           referrerpolicy="no-referrer-when-downgrade"
         ></iframe>
         <iframe
           id="trail-map-iframe"
-          class="map-frame hidden"
+          class="map-frame"
           title="Interactive resort trail and lift map"
           loading="lazy"
           referrerpolicy="no-referrer-when-downgrade"
@@ -1690,8 +1690,8 @@ export function renderDashboardHtml(): string {
       houseElevation: params.get("elevation") ? Number(params.get("elevation")) : null,
       expandedDays: new Set(),
       trailFilter: "all",
-      mapMode: params.get("mapMode") === "trails" ? "trails" : "weather",
-      mapLayer: validMapLayers.includes(params.get("mapLayer")) ? params.get("mapLayer") : "snowAccu",
+      mapMode: params.get("mapMode") === "weather" ? "weather" : "trails",
+      mapLayer: validMapLayers.includes(params.get("mapLayer")) ? params.get("mapLayer") : "rain",
       mapVisible: params.get("map") !== "0",
       lastWeatherMapUrl: "",
       lastTrailMapUrl: "",
@@ -1959,8 +1959,8 @@ export function renderDashboardHtml(): string {
     });
     mapToggleBtn.addEventListener("click", () => setMapVisible(!state.mapVisible));
     setMapLayer(state.mapLayer);
+    setMapMode(state.mapMode);
     setMapVisible(state.mapVisible);
-    if (state.mapMode === "trails") setMapMode("trails");
 
     // Live JST clock
     function updateClock() {
