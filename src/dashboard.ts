@@ -1,3 +1,5 @@
+import { serializeTrailMapBundle } from "./trailMap.ts";
+
 export function renderDashboardHtml(): string {
   return `<!DOCTYPE html>
 <html lang="en" data-theme="dark">
@@ -1321,11 +1323,340 @@ export function renderDashboardHtml(): string {
     }
 
     .map-frame-wrap.trail-mode {
-      height: 520px;
+      height: 540px;
     }
 
     .map-frame-wrap.collapsed {
       display: none;
+    }
+
+    /* Classic Illustrated Mt. Madarao & Tangram Interactive Trail Map */
+    .link-status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+      padding: 9px 16px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.79rem;
+    }
+
+    .link-status-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .link-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 140ms ease-out;
+    }
+
+    .link-badge:hover {
+      border-color: var(--gold);
+    }
+
+    .link-badge.selected {
+      border-color: #e4ca93;
+      box-shadow: 0 0 0 2px rgba(205, 174, 114, 0.45);
+    }
+
+    .link-badge .link-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #94a3b8;
+      flex-shrink: 0;
+    }
+
+    .link-badge.open {
+      border-color: rgba(22, 163, 74, 0.55);
+      background: rgba(22, 163, 74, 0.14);
+    }
+
+    .link-badge.open .link-dot {
+      background: #22c55e;
+      box-shadow: 0 0 6px rgba(34, 197, 94, 0.75);
+    }
+
+    .link-badge.partial,
+    .link-badge.standby {
+      border-color: rgba(217, 119, 6, 0.55);
+      background: rgba(217, 119, 6, 0.14);
+    }
+
+    .link-badge.partial .link-dot,
+    .link-badge.standby .link-dot {
+      background: #f59e0b;
+    }
+
+    .link-badge.closed .link-dot {
+      background: #ef4444;
+    }
+
+    .custom-trail-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1600 / 960;
+      max-height: 760px;
+      background: #122742;
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .custom-trail-stage svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+
+    .custom-trail-stage.dragging svg {
+      cursor: grabbing;
+    }
+
+    .map-interactive {
+      cursor: pointer;
+      transition: opacity 150ms ease-out;
+    }
+
+    .map-interactive.dimmed {
+      opacity: 0.16;
+    }
+
+    .map-trail-label {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 700;
+      fill: #142234;
+      paint-order: stroke;
+      stroke: rgba(255, 255, 255, 0.92);
+      stroke-width: 3.4px;
+      stroke-linejoin: round;
+      cursor: pointer;
+      pointer-events: auto;
+    }
+
+    .map-trail-label.selected {
+      fill: #141d28;
+      stroke: #e4ca93;
+      stroke-width: 4.4px;
+    }
+
+    .map-trail-label.tree {
+      fill: #0f3b26;
+      font-size: 10.5px;
+    }
+
+    .map-trail-label.dimmed {
+      opacity: 0.18;
+    }
+
+    .map-lift-pill {
+      cursor: pointer;
+      transition: transform 120ms ease-out;
+    }
+
+    .map-zoom-controls {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 4;
+    }
+
+    .map-zoom-btn {
+      appearance: none;
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(205, 174, 114, 0.55);
+      background: rgba(24, 34, 47, 0.9);
+      color: #f9f8f6;
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(4px);
+    }
+
+    .map-zoom-btn:hover {
+      background: rgba(43, 61, 82, 0.95);
+      border-color: #e4ca93;
+    }
+
+    .map-zoom-btn.reset-btn {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .map-inspector {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      max-width: 350px;
+      min-width: 240px;
+      background: rgba(24, 34, 47, 0.95);
+      color: #f9f8f6;
+      border: 1px solid rgba(205, 174, 114, 0.72);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
+      z-index: 5;
+      display: none;
+    }
+
+    .map-inspector.visible {
+      display: block;
+    }
+
+    .map-inspector-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .map-inspector-title {
+      font-family: var(--font-display);
+      font-size: 1.24rem;
+      font-weight: 600;
+      line-height: 1.12;
+      color: #f9f8f6;
+    }
+
+    .map-inspector-sub {
+      font-size: 0.74rem;
+      color: #c9c4ba;
+      margin-top: 2px;
+    }
+
+    .map-inspector-close {
+      appearance: none;
+      border: 1px solid rgba(205, 174, 114, 0.4);
+      background: rgba(43, 61, 82, 0.7);
+      color: #f9f8f6;
+      width: 28px;
+      height: 28px;
+      border-radius: 3px;
+      font-size: 1rem;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .map-inspector-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 0.76rem;
+    }
+
+    .map-inspector-note {
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px solid rgba(205, 174, 114, 0.25);
+      font-size: 0.76rem;
+      color: #e2c994;
+      line-height: 1.4;
+    }
+
+    .map-legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 16px;
+      padding: 8px 16px;
+      background: var(--surface-subtle);
+      border-top: 1px solid var(--border);
+      font-size: 0.74rem;
+      color: var(--ink-secondary);
+    }
+
+    .map-legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 14px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .legend-swatch {
+      display: inline-block;
+      width: 14px;
+      height: 4px;
+      border-radius: 2px;
+    }
+
+    .legend-swatch.tree {
+      height: 10px;
+      background: rgba(34, 132, 82, 0.38);
+      border: 1px dashed #1e6e44;
+    }
+
+    .legend-swatch.border {
+      height: 0;
+      border-top: 2px dashed #c84b89;
+    }
+
+    .legend-swatch.shiki {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: #c8332b;
+      border: 2px solid #e4ca93;
+    }
+
+    @keyframes shikiPulse {
+      0% { transform: scale(1); opacity: 0.78; }
+      70% { transform: scale(2.15); opacity: 0; }
+      100% { transform: scale(2.15); opacity: 0; }
+    }
+
+    .shiki-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: shikiPulse 2.4s ease-out infinite;
+    }
+
+    @media (max-width: 780px) {
+      .custom-trail-stage {
+        max-height: 460px;
+      }
+      .map-inspector {
+        max-width: calc(100% - 70px);
+      }
     }
 
     .map-frame {
@@ -1794,7 +2125,7 @@ export function renderDashboardHtml(): string {
     <section class="section-panel stage-pane" id="map-panel" data-pane="map" role="tabpanel" aria-label="Live weather and interactive trail map">
       <div class="section-head">
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-          <h3 id="map-title">Interactive Trail Map</h3>
+          <h3 id="map-title">Mt. Madarao &amp; Tangram Trail Map</h3>
           <span class="region-pill" id="map-resort-pill">Tangram</span>
           <div class="segmented" id="map-mode-toggle" role="group" aria-label="Map mode">
             <button type="button" data-map-mode="trails" aria-pressed="true">Trail Map</button>
@@ -1809,13 +2140,43 @@ export function renderDashboardHtml(): string {
             <button type="button" data-layer="wind" aria-pressed="false">Wind</button>
             <button type="button" data-layer="temp850" aria-pressed="false">Cold Air 850hPa</button>
           </div>
-          <div id="trail-map-controls" style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div id="custom-map-controls" style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div class="segmented" id="map-view-presets" role="group" aria-label="Map area zoom">
+              <button type="button" data-map-view="full" aria-pressed="true">Full Mountain</button>
+              <button type="button" data-map-view="tangram" aria-pressed="false">Tangram</button>
+              <button type="button" data-map-view="madarao" aria-pressed="false">Madarao</button>
+              <button type="button" data-map-view="trees" aria-pressed="false">Tree Runs</button>
+            </div>
+            <div class="segmented" id="map-trail-filters" role="group" aria-label="Filter trails">
+              <button type="button" data-map-filter="all" aria-pressed="true">All</button>
+              <button type="button" data-map-filter="open" aria-pressed="false">Open</button>
+              <button type="button" data-map-filter="tree" aria-pressed="false">Tree Runs</button>
+              <button type="button" data-map-filter="groomed" aria-pressed="false">Groomed</button>
+            </div>
+          </div>
+          <div id="trail-map-controls" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn" id="back-home-map-btn">&larr; Mt. Madarao Map</button>
             <span class="map-hint" id="trail-map-hint">Tap any trail or lift for difficulty &amp; elevation</span>
             <a id="trail-map-open-link" class="status-link-btn kiosk-hide" href="https://openskimap.org/" target="_blank" rel="noreferrer">Open Full Map &#8599;</a>
           </div>
         </div>
       </div>
-      <div class="map-frame-wrap trail-mode" id="map-frame-wrap">
+
+      <div id="custom-trail-wrap">
+        <div class="link-status-bar" id="link-status-bar"></div>
+        <div class="custom-trail-stage" id="custom-trail-stage">
+          <svg id="madarao-trail-svg" viewBox="0 0 1600 960" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mt. Madarao and Tangram Interactive Trail Map"></svg>
+          <div class="map-inspector" id="map-inspector" role="dialog" aria-live="polite"></div>
+          <div class="map-zoom-controls">
+            <button type="button" class="map-zoom-btn" id="map-zoom-in" aria-label="Zoom in">+</button>
+            <button type="button" class="map-zoom-btn" id="map-zoom-out" aria-label="Zoom out">&minus;</button>
+            <button type="button" class="map-zoom-btn reset-btn" id="map-zoom-reset" aria-label="Reset view">FIT</button>
+          </div>
+        </div>
+        <div class="map-legend-bar" id="map-legend-bar"></div>
+      </div>
+
+      <div class="map-frame-wrap trail-mode hidden" id="map-frame-wrap" style="display:none;">
         <iframe
           id="weather-map-iframe"
           class="map-frame hidden"
@@ -1916,6 +2277,8 @@ export function renderDashboardHtml(): string {
   </div>
 
   <script>
+    const TRAIL_MAP_DATA = ${serializeTrailMapBundle()};
+
     const I18N = {
       en: {
         pageTitle: "Shiki 4 · Maison de Kuma — Snowball Family",
@@ -2055,9 +2418,34 @@ export function renderDashboardHtml(): string {
         noTrailsMatch: "No trails match this filter right now.",
         groom: { groomed: "Groomed", ungroomed: "Ungroomed", "tree-run": "Tree Run", park: "Park" },
         mapTitle: "Live Snow & Radar Map",
-        trailMapTitle: "Interactive Trail Map",
+        trailMapTitle: "Mt. Madarao & Tangram Trail Map",
+        dayTripMapTitle: "Interactive Trail Map",
         mapModeWeather: "Snow & Radar",
         mapModeTrails: "Trail Map",
+        mapViewFull: "Full Mountain",
+        mapViewTangram: "Tangram",
+        mapViewMadarao: "Madarao",
+        mapViewTrees: "Tree Runs",
+        mapFilterAll: "All",
+        mapFilterOpen: "Open",
+        mapFilterTree: "Tree Runs",
+        mapFilterGroomed: "Groomed",
+        backHomeMap: "Mt. Madarao Map",
+        summitLinksTitle: "Summit Connections",
+        linkToMadarao: "Tangram → Madarao (Lift #1)",
+        linkToTangram: "Madarao → Tangram (Lift #15)",
+        tapMapHint: "Tap any lift or trail for live status · Drag to pan",
+        diffLabels: {
+          beginner: "Beginner",
+          intermediate: "Intermediate",
+          advanced: "Advanced",
+          tree: "Tree Run / Powder",
+          park: "Terrain Park",
+        },
+        legendOpenLift: "Open Lift",
+        legendClosedLift: "Closed Lift",
+        legendBorder: "Resort Border",
+        legendShiki: "Shiki Enclave",
         trailMapHint: "Tap any trail or lift for difficulty, pitch & elevation",
         openFullMap: "Open Full Map",
         mapSnow: "New Snow",
@@ -2221,9 +2609,34 @@ export function renderDashboardHtml(): string {
         noTrailsMatch: "該当するコースはありません。",
         groom: { groomed: "圧雪", ungroomed: "非圧雪", "tree-run": "ツリーラン", park: "パーク" },
         mapTitle: "積雪・雨雲レーダーマップ",
-        trailMapTitle: "インタラクティブ・コースマップ",
+        trailMapTitle: "斑尾高原・タングラム ゲレンデマップ",
+        dayTripMapTitle: "インタラクティブ・コースマップ",
         mapModeWeather: "積雪・レーダー",
-        mapModeTrails: "コースマップ",
+        mapModeTrails: "ゲレンデマップ",
+        mapViewFull: "全山",
+        mapViewTangram: "タングラム",
+        mapViewMadarao: "斑尾高原",
+        mapViewTrees: "ツリーラン",
+        mapFilterAll: "すべて",
+        mapFilterOpen: "滑走可",
+        mapFilterTree: "ツリーラン",
+        mapFilterGroomed: "圧雪",
+        backHomeMap: "斑尾全山マップへ",
+        summitLinksTitle: "連絡リフト状況",
+        linkToMadarao: "タングラム → 斑尾（第1リフト）",
+        linkToTangram: "斑尾 → タングラム（第15リフト）",
+        tapMapHint: "リフト・コースをタップで詳細表示・ドラッグで移動",
+        diffLabels: {
+          beginner: "初級",
+          intermediate: "中級",
+          advanced: "上級",
+          tree: "ツリーラン・パウダー",
+          park: "スノーパーク",
+        },
+        legendOpenLift: "運行リフト",
+        legendClosedLift: "運休リフト",
+        legendBorder: "ゲレンデ境界",
+        legendShiki: "Shiki Enclave（四季）",
         trailMapHint: "コースやリフトをタップで難易度・斜度・標高を表示",
         openFullMap: "全画面で開く",
         mapSnow: "降雪量",
@@ -2280,6 +2693,10 @@ export function renderDashboardHtml(): string {
       trailFilter: "all",
       mapMode: params.get("mapMode") === "weather" ? "weather" : "trails",
       mapLayer: validMapLayers.includes(params.get("mapLayer")) ? params.get("mapLayer") : "rain",
+      mapViewPreset: "full",
+      mapTrailFilter: "all",
+      mapViewBox: [0, 0, 1600, 960],
+      selectedMapFeature: null,
       lastWeatherMapUrl: "",
       lastTrailMapUrl: "",
     };
@@ -2524,10 +2941,17 @@ export function renderDashboardHtml(): string {
         "<th>" + t.thCond + "</th>";
 
       document.getElementById("amedas-heading").textContent = t.amedasHeading;
-      document.getElementById("map-title").textContent =
-        state.mapMode === "trails" ? t.trailMapTitle : t.mapTitle;
       document.querySelector('[data-map-mode="weather"]').textContent = t.mapModeWeather;
       document.querySelector('[data-map-mode="trails"]').textContent = t.mapModeTrails;
+      document.querySelector('[data-map-view="full"]').textContent = t.mapViewFull;
+      document.querySelector('[data-map-view="tangram"]').textContent = t.mapViewTangram;
+      document.querySelector('[data-map-view="madarao"]').textContent = t.mapViewMadarao;
+      document.querySelector('[data-map-view="trees"]').textContent = t.mapViewTrees;
+      document.querySelector('[data-map-filter="all"]').textContent = t.mapFilterAll;
+      document.querySelector('[data-map-filter="open"]').textContent = t.mapFilterOpen;
+      document.querySelector('[data-map-filter="tree"]').textContent = t.mapFilterTree;
+      document.querySelector('[data-map-filter="groomed"]').textContent = t.mapFilterGroomed;
+      document.getElementById("back-home-map-btn").innerHTML = "&larr; " + escapeHtml(t.backHomeMap);
       document.getElementById("trail-map-hint").textContent = t.trailMapHint;
       document.getElementById("trail-map-open-link").innerHTML =
         escapeHtml(t.openFullMap) + " &#8599;";
@@ -2649,13 +3073,81 @@ export function renderDashboardHtml(): string {
       btn.addEventListener("click", () => setActiveTab(btn.getAttribute("data-tab")));
     });
 
-    // Live weather & trail map controls (iframe lazy-loads only when Map tab is active)
+    // Live weather & trail map controls
     const mapModeEl = document.getElementById("map-mode-toggle");
     const mapLayersEl = document.getElementById("map-layers");
+    const customMapControlsEl = document.getElementById("custom-map-controls");
+    const customTrailWrapEl = document.getElementById("custom-trail-wrap");
+    const customTrailStageEl = document.getElementById("custom-trail-stage");
+    const trailSvgEl = document.getElementById("madarao-trail-svg");
+    const mapInspectorEl = document.getElementById("map-inspector");
+    const mapViewPresetsEl = document.getElementById("map-view-presets");
+    const mapTrailFiltersEl = document.getElementById("map-trail-filters");
     const trailControlsEl = document.getElementById("trail-map-controls");
     const mapWrapEl = document.getElementById("map-frame-wrap");
     const weatherIframeEl = document.getElementById("weather-map-iframe");
     const trailIframeEl = document.getElementById("trail-map-iframe");
+
+    function isHomeMountainSelected() {
+      return state.selectedResortId === "tangram" || state.selectedResortId === "madarao";
+    }
+
+    function applyMapViewBox() {
+      const [x, y, w, h] = state.mapViewBox;
+      trailSvgEl.setAttribute("viewBox", x.toFixed(1) + " " + y.toFixed(1) + " " + w.toFixed(1) + " " + h.toFixed(1));
+    }
+
+    function clampViewBox(x, y, w, h) {
+      const cw = Math.max(480, Math.min(1600, w));
+      const ch = cw * (960 / 1600);
+      const cx = Math.max(0, Math.min(1600 - cw, x));
+      const cy = Math.max(0, Math.min(960 - ch, y));
+      return [cx, cy, cw, ch];
+    }
+
+    function setMapViewPreset(presetId) {
+      const found =
+        TRAIL_MAP_DATA.presets.find((p) => p.id === presetId) || TRAIL_MAP_DATA.presets[0];
+      state.mapViewPreset = found.id;
+      state.mapViewBox = clampViewBox(
+        found.viewBox[0],
+        found.viewBox[1],
+        found.viewBox[2],
+        found.viewBox[3]
+      );
+      mapViewPresetsEl.querySelectorAll("[data-map-view]").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.getAttribute("data-map-view") === found.id));
+      });
+      applyMapViewBox();
+    }
+
+    function zoomCustomMap(factor, clientX = null, clientY = null) {
+      const [x, y, w, h] = state.mapViewBox;
+      const clampedFactor = Math.max(0.75, Math.min(1.33, factor));
+      const nw = Math.max(520, Math.min(1600, w * clampedFactor));
+      const nh = nw * (960 / 1600);
+      let anchorFracX = 0.5;
+      let anchorFracY = 0.5;
+      if (clientX !== null && clientY !== null) {
+        const rect = trailSvgEl.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          anchorFracX = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+          anchorFracY = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+        }
+      }
+      const nx = x + (w - nw) * anchorFracX;
+      const ny = y + (h - nh) * anchorFracY;
+      state.mapViewBox = clampViewBox(nx, ny, nw, nh);
+      applyMapViewBox();
+    }
+
+    function setMapTrailFilter(filter) {
+      state.mapTrailFilter = filter;
+      mapTrailFiltersEl.querySelectorAll("[data-map-filter]").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.getAttribute("data-map-filter") === filter));
+      });
+      renderCustomTrailMap();
+    }
 
     function setMapMode(mode) {
       state.mapMode = mode === "trails" ? "trails" : "weather";
@@ -2665,15 +3157,6 @@ export function renderDashboardHtml(): string {
           String(btn.getAttribute("data-map-mode") === state.mapMode)
         );
       });
-      const isTrails = state.mapMode === "trails";
-      mapLayersEl.style.display = isTrails ? "none" : "inline-flex";
-      trailControlsEl.style.display = isTrails ? "inline-flex" : "none";
-      weatherIframeEl.classList.toggle("hidden", isTrails);
-      trailIframeEl.classList.toggle("hidden", !isTrails);
-      mapWrapEl.classList.toggle("trail-mode", isTrails);
-      document.getElementById("map-title").textContent = isTrails
-        ? tr().trailMapTitle
-        : tr().mapTitle;
       renderWeatherMap();
     }
 
@@ -2691,6 +3174,146 @@ export function renderDashboardHtml(): string {
     mapLayersEl.querySelectorAll("[data-layer]").forEach((btn) => {
       btn.addEventListener("click", () => setMapLayer(btn.getAttribute("data-layer")));
     });
+    mapViewPresetsEl.querySelectorAll("[data-map-view]").forEach((btn) => {
+      btn.addEventListener("click", () => setMapViewPreset(btn.getAttribute("data-map-view")));
+    });
+    mapTrailFiltersEl.querySelectorAll("[data-map-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => setMapTrailFilter(btn.getAttribute("data-map-filter")));
+    });
+    document.getElementById("map-zoom-in").addEventListener("click", () => zoomCustomMap(0.82));
+    document.getElementById("map-zoom-out").addEventListener("click", () => zoomCustomMap(1.22));
+    document.getElementById("map-zoom-reset").addEventListener("click", () => setMapViewPreset("full"));
+    document.getElementById("back-home-map-btn").addEventListener("click", () => {
+      selectResort("tangram", false);
+      setMapMode("trails");
+    });
+
+    // Multi-touch pinch-to-zoom + 1- or 2-finger pan/scroll on tablet & trackpad
+    const activePointers = new Map();
+    let singleDrag = null;
+    let pinchState = null;
+
+    function svgScalePerPixel() {
+      const rect = trailSvgEl.getBoundingClientRect();
+      if (!rect.width || !rect.height) return 1;
+      const [, , ow, oh] = state.mapViewBox;
+      return Math.max(ow / rect.width, oh / rect.height);
+    }
+
+    function markJustDragged() {
+      customTrailStageEl.dataset.justDragged = "1";
+      setTimeout(() => { delete customTrailStageEl.dataset.justDragged; }, 90);
+    }
+
+    customTrailStageEl.addEventListener("pointerdown", (e) => {
+      if (e.target.closest(".map-zoom-controls") || e.target.closest(".map-inspector")) return;
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (activePointers.size === 1) {
+        pinchState = null;
+        singleDrag = {
+          id: e.pointerId,
+          startX: e.clientX,
+          startY: e.clientY,
+          origBox: [...state.mapViewBox],
+          moved: false,
+        };
+      } else if (activePointers.size === 2) {
+        singleDrag = null;
+        const pts = [...activePointers.values()];
+        pinchState = {
+          dist: Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1,
+          midX: (pts[0].x + pts[1].x) / 2,
+          midY: (pts[0].y + pts[1].y) / 2,
+          moved: false,
+        };
+      }
+    });
+
+    customTrailStageEl.addEventListener("pointermove", (e) => {
+      if (!activePointers.has(e.pointerId)) return;
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (activePointers.size === 2 && pinchState) {
+        const pts = [...activePointers.values()];
+        const newDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+        const newMidX = (pts[0].x + pts[1].x) / 2;
+        const newMidY = (pts[0].y + pts[1].y) / 2;
+
+        const dMidX = newMidX - pinchState.midX;
+        const dMidY = newMidY - pinchState.midY;
+        const distRatio = pinchState.dist / newDist;
+
+        // Pan with two-finger midpoint movement
+        if (Math.abs(dMidX) > 0.5 || Math.abs(dMidY) > 0.5) {
+          const scale = svgScalePerPixel();
+          const [ox, oy, ow, oh] = state.mapViewBox;
+          state.mapViewBox = clampViewBox(ox - dMidX * scale, oy - dMidY * scale, ow, oh);
+          applyMapViewBox();
+          pinchState.moved = true;
+        }
+        // Pinch zoom gently anchored at finger midpoint
+        if (Math.abs(distRatio - 1) > 0.004) {
+          zoomCustomMap(distRatio, newMidX, newMidY);
+          pinchState.moved = true;
+        }
+
+        pinchState.dist = newDist;
+        pinchState.midX = newMidX;
+        pinchState.midY = newMidY;
+        return;
+      }
+
+      if (singleDrag && e.pointerId === singleDrag.id) {
+        const dxPx = e.clientX - singleDrag.startX;
+        const dyPx = e.clientY - singleDrag.startY;
+        if (!singleDrag.moved && Math.hypot(dxPx, dyPx) < 7) return;
+        singleDrag.moved = true;
+        customTrailStageEl.classList.add("dragging");
+        const rect = trailSvgEl.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const [ox, oy, ow, oh] = singleDrag.origBox;
+        const scale = Math.max(ow / rect.width, oh / rect.height);
+        state.mapViewBox = clampViewBox(ox - dxPx * scale, oy - dyPx * scale, ow, oh);
+        applyMapViewBox();
+      }
+    });
+
+    function endPointer(e) {
+      activePointers.delete(e.pointerId);
+      if (singleDrag && e.pointerId === singleDrag.id) {
+        if (singleDrag.moved) markJustDragged();
+        singleDrag = null;
+        customTrailStageEl.classList.remove("dragging");
+      }
+      if (activePointers.size < 2 && pinchState) {
+        if (pinchState.moved) markJustDragged();
+        pinchState = null;
+      }
+    }
+    customTrailStageEl.addEventListener("pointerup", endPointer);
+    customTrailStageEl.addEventListener("pointercancel", endPointer);
+
+    // Trackpad pinch (ctrlKey=true) zooms smoothly; two-finger scroll (ctrlKey=false) pans the map
+    customTrailStageEl.addEventListener("wheel", (e) => {
+      if (state.activeTab !== "map" || state.mapMode !== "trails" || !isHomeMountainSelected()) return;
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        const clampedDelta = Math.max(-45, Math.min(45, e.deltaY));
+        const factor = Math.exp(clampedDelta * 0.0055);
+        zoomCustomMap(factor, e.clientX, e.clientY);
+        return;
+      }
+      // Two-finger scroll pans the map smoothly when zoomed in
+      const [ox, oy, ow, oh] = state.mapViewBox;
+      if (ow < 1598 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+        e.preventDefault();
+        const scale = svgScalePerPixel();
+        state.mapViewBox = clampViewBox(ox + e.deltaX * scale, oy + e.deltaY * scale, ow, oh);
+        applyMapViewBox();
+      }
+    }, { passive: false });
+
     setMapLayer(state.mapLayer);
     setMapMode(state.mapMode);
     setActiveTab(state.activeTab);
@@ -2926,19 +3549,1296 @@ export function renderDashboardHtml(): string {
       );
     }
 
+    function resolveLiveLift(liftDef) {
+      const ops = state.data?.resortStatuses?.[liftDef.resort];
+      if (!ops?.lifts?.items) return null;
+      return (
+        ops.lifts.items.find((l) => l.japaneseName.includes(liftDef.statusMatchJa)) ||
+        null
+      );
+    }
+
+    function resolveLiveTrail(trailDef) {
+      if (!trailDef.statusMatchJa) return null;
+      const ops = state.data?.resortStatuses?.[trailDef.resort];
+      if (!ops?.trails?.items) return null;
+      const matches = ops.trails.items.filter((it) =>
+        it.japaneseName.includes(trailDef.statusMatchJa)
+      );
+      if (!matches.length) return null;
+      // Prefer open/partial if a multi-segment course (e.g. Upper/Lower) has one open
+      return (
+        matches.find((m) => m.status === "open") ||
+        matches.find((m) => m.status === "partial") ||
+        matches[0]
+      );
+    }
+
+    function statusColor(status) {
+      if (status === "open") return "#16a34a";
+      if (status === "partial" || status === "standby") return "#d97706";
+      if (status === "closed") return "#64748b";
+      return "#c89d4c";
+    }
+
+    function trailStrokeColor(diff) {
+      if (diff === "beginner") return "#1f9d55";
+      if (diff === "intermediate") return "#d93829";
+      if (diff === "advanced") return "#18222f";
+      if (diff === "park") return "#2563eb";
+      return "#1e6e44";
+    }
+
+    function renderMapInspector() {
+      const feat = state.selectedMapFeature;
+      if (!feat) {
+        mapInspectorEl.classList.remove("visible");
+        return;
+      }
+      const t = tr();
+      const isJa = state.lang === "ja";
+
+      if (feat.kind === "boat") {
+        mapInspectorEl.innerHTML =
+          '<div class="map-inspector-head">' +
+          "<div>" +
+          '<div class="map-inspector-title">' +
+          escapeHtml(isJa ? "野尻湖・わかさぎ釣り船" : "Lake Nojiri · Winter Fishing") +
+          "</div>" +
+          '<div class="map-inspector-sub">' +
+          escapeHtml(isJa ? "四季 Shiki 4 から車で約15分" : "Scenic alpine lake · ~15 min drive from Shiki 4") +
+          "</div>" +
+          "</div>" +
+          '<button type="button" class="map-inspector-close" id="close-map-inspector">&times;</button>' +
+          "</div>" +
+          '<div class="map-inspector-note">' +
+          escapeHtml(
+            isJa
+              ? "冬の野尻湖は暖かいドーム船でのわかさぎ釣りと、野尻湖テラスからの絶景が名物です。"
+              : "Famous in winter for heated wakasagi (smelt) fishing dome boats and panoramic views from Nojiriko Terrace."
+          ) +
+          "</div>";
+        mapInspectorEl.classList.add("visible");
+        document.getElementById("close-map-inspector").addEventListener("click", () => {
+          state.selectedMapFeature = null;
+          renderCustomTrailMap();
+        });
+        return;
+      }
+
+      if (feat.kind === "plane") {
+        mapInspectorEl.innerHTML =
+          '<div class="map-inspector-head">' +
+          "<div>" +
+          '<div class="map-inspector-title">' +
+          escapeHtml(isJa ? "ジャパウ便・長野上空" : "Inbound for Japow") +
+          "</div>" +
+          '<div class="map-inspector-sub">' +
+          escapeHtml(isJa ? "東京から北陸新幹線で飯山駅まで約1時間45分" : "Tokyo → Iiyama Shinkansen (~1h 45m) → 22 min to Shiki 4") +
+          "</div>" +
+          "</div>" +
+          '<button type="button" class="map-inspector-close" id="close-map-inspector">&times;</button>' +
+          "</div>" +
+          '<div class="map-inspector-note">' +
+          escapeHtml(
+            isJa
+              ? "飯山駅から付属の4WD車で22分。四季 Shiki 4・メゾン・ド・クマへようこそ！"
+              : "Your winter-ready 4WD waits at JR Iiyama Station—just a 22-minute scenic climb up to Shiki 4 · Maison de Kuma."
+          ) +
+          "</div>";
+        mapInspectorEl.classList.add("visible");
+        document.getElementById("close-map-inspector").addEventListener("click", () => {
+          state.selectedMapFeature = null;
+          renderCustomTrailMap();
+        });
+        return;
+      }
+
+      if (feat.kind === "hiker") {
+        mapInspectorEl.innerHTML =
+          '<div class="map-inspector-head">' +
+          "<div>" +
+          '<div class="map-inspector-title">' +
+          escapeHtml(isJa ? "北信五岳・妙高バックカントリー" : "Hokushin Alps Backcountry Hiker") +
+          "</div>" +
+          '<div class="map-inspector-sub">' +
+          escapeHtml(isJa ? "妙高山・黒姫山など北信の山並み" : "Distant Northern Nagano peaks beyond Mt. Madarao") +
+          "</div>" +
+          "</div>" +
+          '<button type="button" class="map-inspector-close" id="close-map-inspector">&times;</button>' +
+          "</div>" +
+          '<div class="map-inspector-note">' +
+          escapeHtml(
+            isJa
+              ? "斑尾山の向こうに広がる妙高・黒姫の峰々。快晴の日は山頂や野尻湖テラスから絶景が望めます。"
+              : "Across the valley rise Mt. Myoko and Mt. Kurohime—famous backcountry peaks visible on bluebird mornings from Mt. Madarao's ridge."
+          ) +
+          "</div>";
+        mapInspectorEl.classList.add("visible");
+        document.getElementById("close-map-inspector").addEventListener("click", () => {
+          state.selectedMapFeature = null;
+          renderCustomTrailMap();
+        });
+        return;
+      }
+
+      if (feat.kind === "skier") {
+        mapInspectorEl.innerHTML =
+          '<div class="map-inspector-head">' +
+          "<div>" +
+          '<div class="map-inspector-title">' +
+          escapeHtml(isJa ? "マダパウ・ツリーラン" : "Madapow Tree-Run Rider") +
+          "</div>" +
+          '<div class="map-inspector-sub">' +
+          escapeHtml(isJa ? "斑尾名物・11以上の公認ツリーランコース" : "Crystal Bowl · Madarao's famous gladed powder") +
+          "</div>" +
+          "</div>" +
+          '<button type="button" class="map-inspector-close" id="close-map-inspector">&times;</button>' +
+          "</div>" +
+          '<div class="map-inspector-note">' +
+          escapeHtml(
+            isJa
+              ? "ブナ林のボウル地形に極上のパウダースノーが溜まる斑尾高原。ヘルメット着用がおすすめです。"
+              : "Madarao's beech-tree bowls trap deep Sea-of-Japan lake-effect powder—one of the highest counts of official tree runs in Japan."
+          ) +
+          "</div>";
+        mapInspectorEl.classList.add("visible");
+        document.getElementById("close-map-inspector").addEventListener("click", () => {
+          state.selectedMapFeature = null;
+          renderCustomTrailMap();
+        });
+        return;
+      }
+
+      if (feat.kind === "kamoshika") {
+        mapInspectorEl.innerHTML =
+          '<div class="map-inspector-head">' +
+          "<div>" +
+          '<div class="map-inspector-title">' +
+          escapeHtml(isJa ? "ニホンカモシカ" : "Japanese Serow (Kamoshika)") +
+          "</div>" +
+          '<div class="map-inspector-sub">' +
+          escapeHtml(isJa ? "国の特別天然記念物・斑尾の森の住人" : "Nagano's Special Natural Monument") +
+          "</div>" +
+          "</div>" +
+          '<button type="button" class="map-inspector-close" id="close-map-inspector">&times;</button>' +
+          "</div>" +
+          '<div class="map-inspector-note">' +
+          escapeHtml(
+            isJa
+              ? "穏やかな森のヤギの仲間。斑尾の「カモシカコース」の名前の由来でもあり、静かな林間で出会えることがあります。"
+              : "Gentle, shaggy mountain goat-antelope native to Nagano's snowy beech forests—namesake of Madarao's Kamoshika Course."
+          ) +
+          "</div>";
+        mapInspectorEl.classList.add("visible");
+        document.getElementById("close-map-inspector").addEventListener("click", () => {
+          state.selectedMapFeature = null;
+          renderCustomTrailMap();
+        });
+        return;
+      }
+
+      if (feat.kind === "fox") {
+        mapInspectorEl.innerHTML =
+          '<div class="map-inspector-head">' +
+          "<div>" +
+          '<div class="map-inspector-title">' +
+          escapeHtml(isJa ? "ホンドギツネ" : "Japanese Red Fox (Kitsune)") +
+          "</div>" +
+          '<div class="map-inspector-sub">' +
+          escapeHtml(isJa ? "夕暮れのゲレンデ脇に足跡を残す森の旅人" : "Quiet dusk visitor around Madarao & Tangram") +
+          "</div>" +
+          "</div>" +
+          '<button type="button" class="map-inspector-close" id="close-map-inspector">&times;</button>' +
+          "</div>" +
+          '<div class="map-inspector-note">' +
+          escapeHtml(
+            isJa
+              ? "冬はふさふさの冬毛に包まれ、朝一番の圧雪バーンや林の縁にまっすぐな足跡を残していきます。"
+              : "Wrapped in a thick winter coat, Nagano foxes leave neat tracks along the forest edge and quiet chalet lanes at dusk."
+          ) +
+          "</div>";
+        mapInspectorEl.classList.add("visible");
+        document.getElementById("close-map-inspector").addEventListener("click", () => {
+          state.selectedMapFeature = null;
+          renderCustomTrailMap();
+        });
+        return;
+      }
+
+      if (feat.kind === "hare") {
+        mapInspectorEl.innerHTML =
+          '<div class="map-inspector-head">' +
+          "<div>" +
+          '<div class="map-inspector-title">' +
+          escapeHtml(isJa ? "ニホンノウサギ" : "Japanese Snow Hare (Nousagi)") +
+          "</div>" +
+          '<div class="map-inspector-sub">' +
+          escapeHtml(isJa ? "冬は真っ白に変わる雪うさぎ・ラビットコース近く" : "Turns pure snow-white in winter · near Rabbit Course") +
+          "</div>" +
+          "</div>" +
+          '<button type="button" class="map-inspector-close" id="close-map-inspector">&times;</button>' +
+          "</div>" +
+          '<div class="map-inspector-note">' +
+          escapeHtml(
+            isJa
+              ? "積雪期は耳先だけ黒く体は真っ白に換毛。斑尾の「ラビットコース」周辺の新雪で足跡を探してみてください。"
+              : "Camouflaged pure snow-white with black-tipped ears all winter—spot their tracks in the powder around Rabbit Course."
+          ) +
+          "</div>";
+        mapInspectorEl.classList.add("visible");
+        document.getElementById("close-map-inspector").addEventListener("click", () => {
+          state.selectedMapFeature = null;
+          renderCustomTrailMap();
+        });
+        return;
+      }
+
+      if (feat.kind === "kuma") {
+        mapInspectorEl.innerHTML =
+          '<div class="map-inspector-head">' +
+          "<div>" +
+          '<div class="map-inspector-title">' +
+          escapeHtml(isJa ? "メゾン・ド・クマのくま" : "Kuma of Maison de Kuma") +
+          "</div>" +
+          '<div class="map-inspector-sub">' +
+          escapeHtml(isJa ? "四季 Shiki 4 を見守る森のシンボル" : "Friendly mountain bear watching over Shiki 4") +
+          "</div>" +
+          "</div>" +
+          '<button type="button" class="map-inspector-close" id="close-map-inspector">&times;</button>' +
+          "</div>" +
+          '<div class="map-inspector-note">' +
+          escapeHtml(
+            isJa
+              ? "冬のあいだクマは冬眠中ですが、メゾン・ド・クマでは暖かい暖炉と檜風呂でお待ちしています。"
+              : "Real Nagano bears are fast asleep in winter—meanwhile, Maison de Kuma's fireplace and hinoki bath are waiting just down the slope."
+          ) +
+          "</div>";
+        mapInspectorEl.classList.add("visible");
+        document.getElementById("close-map-inspector").addEventListener("click", () => {
+          state.selectedMapFeature = null;
+          renderCustomTrailMap();
+        });
+        return;
+      }
+
+      if (feat.kind === "shiki") {
+        mapInspectorEl.innerHTML =
+          '<div class="map-inspector-head">' +
+          "<div>" +
+          '<div class="map-inspector-title">' +
+          escapeHtml(isJa ? "Shiki Enclave（四季 タングラム斑尾）" : "Shiki Enclave") +
+          "</div>" +
+          '<div class="map-inspector-sub">' +
+          escapeHtml(isJa ? "四季 Shiki 4・メゾン・ド・クマ · リフトまで徒歩約6分" : "Home of Shiki 4 · Maison de Kuma · ~6 min walk to Tangram lifts") +
+          "</div>" +
+          "</div>" +
+          '<button type="button" class="map-inspector-close" id="close-map-inspector">&times;</button>' +
+          "</div>" +
+          '<div class="map-inspector-note">' +
+          escapeHtml(
+            isJa
+              ? "ホテルタングラム下・県道504号線沿いの4棟のプライベートレジデンス。タングラム第3・第5クワッドや第1リフト（斑尾連絡）へ好アクセス。"
+              : "Four-home alpine enclave just off Route 504 below Hotel Tangram — quick access to Tangram Quads #3 & #5 and Lift #1 (Madarao summit link)."
+          ) +
+          "</div>";
+        mapInspectorEl.classList.add("visible");
+        document.getElementById("close-map-inspector").addEventListener("click", () => {
+          state.selectedMapFeature = null;
+          renderMapInspector();
+        });
+        return;
+      }
+
+      if (feat.kind === "lift") {
+        const lift = feat.item;
+        const live = resolveLiveLift(lift);
+        const status = live?.status || "unknown";
+        const statusText = live
+          ? isJa
+            ? live.statusLabelJa || live.statusLabel
+            : live.statusLabel
+          : isJa
+          ? "情報取得中"
+          : "Live status unavailable";
+        const note = live
+          ? isJa
+            ? live.noteJa || live.note
+            : live.noteEn || live.note
+          : "";
+        const linkNote = isJa ? lift.linkNoteJa : lift.linkNoteEn;
+        const resortLabel =
+          lift.resort === "tangram"
+            ? isJa
+              ? "タングラム"
+              : "Tangram Ski Circus"
+            : isJa
+            ? "斑尾高原"
+            : "Madarao Kogen";
+
+        mapInspectorEl.innerHTML =
+          '<div class="map-inspector-head">' +
+          "<div>" +
+          '<div class="map-inspector-title">' +
+          escapeHtml(isJa ? lift.nameJa : lift.nameEn) +
+          "</div>" +
+          '<div class="map-inspector-sub">' +
+          escapeHtml(isJa ? lift.nameEn : lift.nameJa) +
+          " &middot; " +
+          escapeHtml(resortLabel) +
+          "</div>" +
+          "</div>" +
+          '<button type="button" class="map-inspector-close" id="close-map-inspector">&times;</button>' +
+          "</div>" +
+          '<div class="map-inspector-meta">' +
+          '<span class="status-pill ' +
+          status +
+          '">' +
+          escapeHtml(statusText) +
+          "</span>" +
+          (note ? '<span class="groom-tag">' + escapeHtml(note) + "</span>" : "") +
+          "</div>" +
+          (linkNote ? '<div class="map-inspector-note">' + escapeHtml(linkNote) + "</div>" : "");
+      } else if (feat.kind === "trail") {
+        const trail = feat.item;
+        const live = resolveLiveTrail(trail);
+        const status = live?.status || "unknown";
+        const statusText = live
+          ? isJa
+            ? live.statusLabelJa || live.statusLabel
+            : live.statusLabel
+          : null;
+        const gKey = live?.grooming || (trail.difficulty === "tree" ? "tree-run" : trail.ungroomed ? "ungroomed" : "groomed");
+        const gLabel = t.groom[gKey] || "";
+        const diffLabel = t.diffLabels[trail.difficulty] || trail.difficulty;
+        const resortLabel =
+          trail.resort === "tangram"
+            ? isJa
+              ? "タングラム"
+              : "Tangram Ski Circus"
+            : isJa
+            ? "斑尾高原"
+            : "Madarao Kogen";
+        const specs = [];
+        if (trail.lengthM) specs.push(trail.lengthM.toLocaleString() + " m");
+        if (trail.avgPitchDeg && trail.maxPitchDeg) {
+          specs.push(
+            (isJa ? "平均 " : "avg ") +
+              trail.avgPitchDeg +
+              "° / " +
+              (isJa ? "最大 " : "max ") +
+              trail.maxPitchDeg +
+              "°"
+          );
+        }
+
+        mapInspectorEl.innerHTML =
+          '<div class="map-inspector-head">' +
+          "<div>" +
+          '<div class="map-inspector-title">' +
+          escapeHtml(isJa ? trail.nameJa : trail.nameEn) +
+          "</div>" +
+          '<div class="map-inspector-sub">' +
+          escapeHtml(isJa ? trail.nameEn : trail.nameJa) +
+          " &middot; " +
+          escapeHtml(resortLabel) +
+          "</div>" +
+          "</div>" +
+          '<button type="button" class="map-inspector-close" id="close-map-inspector">&times;</button>' +
+          "</div>" +
+          '<div class="map-inspector-meta">' +
+          '<span class="groom-tag" style="border-left:3px solid ' +
+          trailStrokeColor(trail.difficulty) +
+          ';">' +
+          escapeHtml(diffLabel) +
+          "</span>" +
+          (statusText
+            ? '<span class="status-pill ' + status + '">' + escapeHtml(statusText) + "</span>"
+            : "") +
+          (gLabel ? '<span class="groom-tag ' + gKey + '">' + escapeHtml(gLabel) + "</span>" : "") +
+          "</div>" +
+          (specs.length
+            ? '<div class="map-inspector-note num">' + escapeHtml(specs.join(" · ")) + "</div>"
+            : "");
+      }
+
+      mapInspectorEl.classList.add("visible");
+      const closeBtn = document.getElementById("close-map-inspector");
+      if (closeBtn) {
+        closeBtn.addEventListener("click", () => {
+          state.selectedMapFeature = null;
+          renderCustomTrailMap();
+        });
+      }
+    }
+
+    function renderCustomTrailMap() {
+      const t = tr();
+      const isJa = state.lang === "ja";
+      const filter = state.mapTrailFilter;
+
+      // 1. Live Summit Connection Status Bar (Tangram #1 -> Madarao & Madarao #15 -> Tangram)
+      const tLift1Def = TRAIL_MAP_DATA.lifts.find((l) => l.id === "t-lift-1");
+      const mLift15Def = TRAIL_MAP_DATA.lifts.find((l) => l.id === "m-lift-15");
+      const tLift1Live = tLift1Def ? resolveLiveLift(tLift1Def) : null;
+      const mLift15Live = mLift15Def ? resolveLiveLift(mLift15Def) : null;
+
+      const badgeStatusText = (live) =>
+        live
+          ? isJa
+            ? live.statusLabelJa || live.statusLabel
+            : live.statusLabel
+          : "—";
+
+      const link1Selected =
+        state.selectedMapFeature?.kind === "lift" &&
+        state.selectedMapFeature?.item?.id === "t-lift-1";
+      const link2Selected =
+        state.selectedMapFeature?.kind === "lift" &&
+        state.selectedMapFeature?.item?.id === "m-lift-15";
+
+      const linkBar = document.getElementById("link-status-bar");
+      linkBar.innerHTML =
+        '<div class="link-status-group">' +
+        '<span style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--gold-deep);">' +
+        escapeHtml(t.summitLinksTitle) +
+        "</span>" +
+        '<button type="button" class="link-badge ' +
+        (tLift1Live?.status || "unknown") +
+        (link1Selected ? " selected" : "") +
+        '" data-inspect-lift="t-lift-1">' +
+        '<span class="link-dot"></span>' +
+        "<span>" +
+        escapeHtml(t.linkToMadarao) +
+        ": <strong>" +
+        escapeHtml(badgeStatusText(tLift1Live)) +
+        "</strong></span>" +
+        "</button>" +
+        '<button type="button" class="link-badge ' +
+        (mLift15Live?.status || "unknown") +
+        (link2Selected ? " selected" : "") +
+        '" data-inspect-lift="m-lift-15">' +
+        '<span class="link-dot"></span>' +
+        "<span>" +
+        escapeHtml(t.linkToTangram) +
+        ": <strong>" +
+        escapeHtml(badgeStatusText(mLift15Live)) +
+        "</strong></span>" +
+        "</button>" +
+        "</div>" +
+        '<span style="font-size:0.74rem;color:var(--ink-muted);">' +
+        escapeHtml(t.tapMapHint) +
+        "</span>";
+
+      linkBar.querySelectorAll("[data-inspect-lift]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-inspect-lift");
+          const lift = TRAIL_MAP_DATA.lifts.find((l) => l.id === id);
+          if (lift) {
+            const alreadySelected =
+              state.selectedMapFeature?.kind === "lift" &&
+              state.selectedMapFeature?.item?.id === id;
+            state.selectedMapFeature = alreadySelected ? null : { kind: "lift", item: lift };
+            renderCustomTrailMap();
+          }
+        });
+      });
+
+      // 2. Render evenly distributed alpine forests strictly clipped to the mountain silhouette
+      const forestMassPaths = (TRAIL_MAP_DATA.forestPolygons || [])
+        .map(
+          (z) =>
+            '<path d="' +
+            z.canopyPath +
+            '" fill="url(#forestCanopy)" filter="url(#softForest)"/>'
+        )
+        .join("");
+
+      function makePrng(seed) {
+        let a = seed >>> 0;
+        return () => {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function pointInPoly(px, py, poly) {
+        let inside = false;
+        for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+          const xi = poly[i][0], yi = poly[i][1];
+          const xj = poly[j][0], yj = poly[j][1];
+          const intersect =
+            yi > py !== yj > py &&
+            px < ((xj - xi) * (py - yi)) / (yj - yi + 1e-9) + xi;
+          if (intersect) inside = !inside;
+        }
+        return inside;
+      }
+
+      const rand = makePrng(20261225);
+      const generatedTrees = [];
+
+      function fillPolyWithTrees(poly, minS, maxS, dx, dy) {
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        for (const [px, py] of poly) {
+          if (px < minX) minX = px;
+          if (px > maxX) maxX = px;
+          if (py < minY) minY = py;
+          if (py > maxY) maxY = py;
+        }
+        let row = 0;
+        for (let gy = minY + dy * 0.4; gy <= maxY - dy * 0.3; gy += dy, row++) {
+          const xOffset = (row % 2) * (dx * 0.5);
+          for (let gx = minX + xOffset; gx <= maxX; gx += dx) {
+            const tx = gx + (rand() - 0.5) * dx * 0.42;
+            const ty = gy + (rand() - 0.5) * dy * 0.42;
+            if (tx < 10 || tx > 1590 || ty < 185 || ty > 854) continue;
+            // Require both the base AND upper crown to sit inside the polygon so no treetop leaks out
+            if (!pointInPoly(tx, ty, poly) || !pointInPoly(tx, ty - 7, poly)) continue;
+            const scale = minS + rand() * (maxS - minS);
+            const widthStretch = 0.9 + rand() * 0.2;
+            const toneIdx = Math.floor(rand() * 4);
+            generatedTrees.push({ tx, ty, scale, widthStretch, toneIdx });
+          }
+        }
+      }
+
+      (TRAIL_MAP_DATA.forestPolygons || []).forEach((zone) => {
+        fillPolyWithTrees(zone.polygon, zone.scale[0], zone.scale[1], zone.spacing[0], zone.spacing[1]);
+      });
+
+      (TRAIL_MAP_DATA.treeBowls || []).forEach((bowl) => {
+        fillPolyWithTrees(bowl.polygon, bowl.scale[0], bowl.scale[1], 18, 16);
+      });
+
+      // Sort top-to-bottom so closer trees naturally layer over farther trees
+      generatedTrees.sort((a, b) => a.ty - b.ty);
+
+      const treePalette = [
+        ["#1d4e3a", "#143a2a", "#eaf4fc"],
+        ["#255c44", "#194533", "#e4f1fb"],
+        ["#2d684d", "#1e4f3a", "#eef7fe"],
+        ["#194231", "#113023", "#dcebf8"],
+      ];
+
+      const treeInstances = generatedTrees
+        .map(({ tx, ty, scale, widthStretch, toneIdx }) => {
+          const [midC, darkC, snowC] = treePalette[toneIdx];
+          const sx = (scale * widthStretch).toFixed(2);
+          const sy = scale.toFixed(2);
+          return (
+            '<g transform="translate(' +
+            tx.toFixed(1) +
+            "," +
+            ty.toFixed(1) +
+            ") scale(" +
+            sx +
+            "," +
+            sy +
+            ')">' +
+            '<path d="M 0,-13 L -5.5,-3 L -3,-3.5 L -7.5,5 L -4,4.5 L -8.5,12 L 8.5,12 L 4,4.5 L 7.5,5 L 3,-3.5 L 5.5,-3 Z" fill="' +
+            darkC +
+            '"/>' +
+            '<path d="M 0,-13 L -4.5,-3.5 L -2,-3.8 L -5.8,4.2 L -1,3.5 L 2,11.5 L 6.5,11.5 L 3.2,4.5 L 6.2,4.8 L 2.2,-3.5 L 4.5,-3.2 Z" fill="' +
+            midC +
+            '" opacity="0.88"/>' +
+            '<path d="M 0,-13 L -3.5,-6.2 L 1.6,-7.2 Z M -1,-5.2 L -4.6,0.5 L 1.4,-0.8 Z" fill="' +
+            snowC +
+            '" opacity="0.72"/>' +
+            "</g>"
+          );
+        })
+        .join("");
+
+      const zoneLabels = [];
+      const zoneElements = TRAIL_MAP_DATA.trails
+        .filter((trDef) => trDef.zonePath)
+        .map((trDef) => {
+          const live = resolveLiveTrail(trDef);
+          const isOpen = live ? live.status === "open" || live.status === "partial" : false;
+          let visible = true;
+          if (filter === "open") visible = isOpen;
+          else if (filter === "tree") visible = trDef.difficulty === "tree";
+          else if (filter === "groomed") visible = false;
+
+          const fill =
+            trDef.difficulty === "park"
+              ? "rgba(37, 99, 235, 0.22)"
+              : isOpen
+              ? "rgba(22, 163, 74, 0.34)"
+              : "rgba(31, 108, 72, 0.25)";
+          const stroke =
+            trDef.difficulty === "park"
+              ? "#2563eb"
+              : isOpen
+              ? "#15803d"
+              : "#245c42";
+          const label = isJa ? trDef.nameJa : trDef.nameEn;
+
+          const isSelected =
+            state.selectedMapFeature?.kind === "trail" &&
+            state.selectedMapFeature?.item?.id === trDef.id;
+
+          zoneLabels.push(
+            '<text x="' +
+            trDef.labelX +
+            '" y="' +
+            trDef.labelY +
+            '" text-anchor="middle" data-map-trail="' +
+            trDef.id +
+            '" class="map-trail-label tree ' +
+            (visible ? "" : "dimmed") +
+            (isSelected ? " selected" : "") +
+            '">' +
+            escapeHtml(label) +
+            "</text>"
+          );
+
+          return (
+            '<g class="map-interactive ' +
+            (visible ? "" : "dimmed") +
+            '" data-map-trail="' +
+            trDef.id +
+            '">' +
+            '<path d="' +
+            trDef.zonePath +
+            '" fill="' +
+            fill +
+            '" stroke="' +
+            stroke +
+            '" stroke-width="1.8" stroke-dasharray="5 3"/>' +
+            "</g>"
+          );
+        })
+        .join("");
+
+      const lineLabels = [];
+      const lineElements = TRAIL_MAP_DATA.trails
+        .filter((trDef) => trDef.path)
+        .map((trDef) => {
+          const live = resolveLiveTrail(trDef);
+          const isOpen = live ? live.status === "open" || live.status === "partial" : false;
+          const isGroomed = live ? live.grooming === "groomed" : !trDef.ungroomed;
+
+          let visible = true;
+          if (filter === "open") visible = live ? isOpen : false;
+          else if (filter === "tree") visible = false;
+          else if (filter === "groomed") visible = isGroomed;
+
+          const col = trailStrokeColor(trDef.difficulty);
+          const label = isJa ? trDef.nameJa : trDef.nameEn;
+          const isSelected =
+            state.selectedMapFeature?.kind === "trail" &&
+            state.selectedMapFeature?.item?.id === trDef.id;
+
+          lineLabels.push(
+            '<text x="' +
+            trDef.labelX +
+            '" y="' +
+            trDef.labelY +
+            '" text-anchor="middle" data-map-trail="' +
+            trDef.id +
+            '" class="map-trail-label ' +
+            (visible ? "" : "dimmed") +
+            (isSelected ? " selected" : "") +
+            '">' +
+            escapeHtml(label) +
+            "</text>"
+          );
+
+          return (
+            '<g class="map-interactive ' +
+            (visible ? "" : "dimmed") +
+            '" data-map-trail="' +
+            trDef.id +
+            '">' +
+            (isSelected
+              ? '<path d="' + trDef.path + '" fill="none" stroke="#e4ca93" stroke-width="11" stroke-linecap="round" opacity="0.85"/>'
+              : "") +
+            '<path d="' +
+            trDef.path +
+            '" fill="none" stroke="rgba(255,255,255,0.88)" stroke-width="6.5" stroke-linecap="round"/>' +
+            '<path d="' +
+            trDef.path +
+            '" fill="none" stroke="' +
+            col +
+            '" stroke-width="3.4" stroke-linecap="round"' +
+            (trDef.ungroomed ? ' stroke-dasharray="7 4"' : "") +
+            "/>" +
+            '<path d="' +
+            trDef.path +
+            '" fill="none" stroke="rgba(255,255,255,0.001)" stroke-width="24" stroke-linecap="round" pointer-events="stroke"/>' +
+            "</g>"
+          );
+        })
+        .join("");
+
+      const liftElements = TRAIL_MAP_DATA.lifts
+        .map((l) => {
+          const live = resolveLiveLift(l);
+          const status = live?.status || "unknown";
+          const col = statusColor(status);
+          const isOpen = status === "open" || status === "partial";
+          const dimmed = filter === "open" && !isOpen;
+          const isSelected =
+            state.selectedMapFeature?.kind === "lift" &&
+            state.selectedMapFeature?.item?.id === l.id;
+          const pillW = l.numberLabel.length > 1 ? 30 : 24;
+          const pillBg = l.resort === "madarao" ? "#f5c518" : "#6c4aa3";
+          const pillInk = l.resort === "madarao" ? "#141d28" : "#ffffff";
+
+          return (
+            '<g class="map-interactive map-lift-pill ' +
+            (dimmed ? "dimmed" : "") +
+            '" data-map-lift="' +
+            l.id +
+            '" pointer-events="all">' +
+            (isSelected
+              ? '<line x1="' + l.x1 + '" y1="' + l.y1 + '" x2="' + l.x2 + '" y2="' + l.y2 + '" stroke="#e4ca93" stroke-width="11" stroke-linecap="round" opacity="0.9"/>'
+              : "") +
+            '<line x1="' + l.x1 + '" y1="' + l.y1 + '" x2="' + l.x2 + '" y2="' + l.y2 + '" stroke="rgba(16,24,36,0.88)" stroke-width="5.4" stroke-linecap="round"/>' +
+            '<line x1="' + l.x1 + '" y1="' + l.y1 + '" x2="' + l.x2 + '" y2="' + l.y2 + '" stroke="' + col + '" stroke-width="2.8" stroke-linecap="round"' +
+            (status === "closed" ? ' stroke-dasharray="6 4"' : "") +
+            "/>" +
+            '<line x1="' + l.x1 + '" y1="' + l.y1 + '" x2="' + l.x2 + '" y2="' + l.y2 + '" stroke="rgba(255,255,255,0.001)" stroke-width="28" stroke-linecap="round" pointer-events="stroke"/>' +
+            '<circle cx="' + l.x1 + '" cy="' + l.y1 + '" r="4.2" fill="#ffffff" stroke="' + col + '" stroke-width="2.2"/>' +
+            '<circle cx="' + l.x2 + '" cy="' + l.y2 + '" r="4.2" fill="#ffffff" stroke="' + col + '" stroke-width="2.2"/>' +
+            '<g transform="translate(' + l.labelX + "," + l.labelY + ')">' +
+            '<rect x="' + (-pillW / 2 - 4) + '" y="-11" width="' + (pillW + 14) + '" height="22" rx="4" fill="' + pillBg + '" stroke="' + (isSelected ? "#ffffff" : l.isLink ? "#ffffff" : "#18222f") + '" stroke-width="' + (isSelected ? "2.6" : l.isLink ? "2" : "1.4") + '"/>' +
+            '<circle cx="' + (-pillW / 2 + 2) + '" cy="0" r="3.6" fill="' + col + '" stroke="#ffffff" stroke-width="1"/>' +
+            '<text x="4" y="4" text-anchor="middle" font-size="11.5" font-weight="800" fill="' + pillInk + '" font-family="var(--font-sans)">' +
+            escapeHtml(l.numberLabel) +
+            "</text>" +
+            "</g>" +
+            "</g>"
+          );
+        })
+        .join("");
+
+      trailSvgEl.innerHTML =
+        "<defs>" +
+          '<linearGradient id="alpineSky" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0%" stop-color="#112746"/>' +
+            '<stop offset="48%" stop-color="#27568b"/>' +
+            '<stop offset="86%" stop-color="#76a8d3"/>' +
+            '<stop offset="100%" stop-color="#cde2f4"/>' +
+          "</linearGradient>" +
+          '<linearGradient id="snowSlope" x1="0.1" y1="0" x2="0.85" y2="1">' +
+            '<stop offset="0%" stop-color="#ffffff"/>' +
+            '<stop offset="55%" stop-color="#eef5fc"/>' +
+            '<stop offset="100%" stop-color="#dce9f6"/>' +
+          "</linearGradient>" +
+          '<linearGradient id="snowShadow" x1="0" y1="0" x2="1" y2="1">' +
+            '<stop offset="0%" stop-color="#bfd7ee"/>' +
+            '<stop offset="100%" stop-color="#9cbce0"/>' +
+          "</linearGradient>" +
+          '<linearGradient id="lakeNojiri" x1="0" y1="0" x2="1" y2="1">' +
+            '<stop offset="0%" stop-color="#1c4e82"/>' +
+            '<stop offset="100%" stop-color="#3a7ab5"/>' +
+          "</linearGradient>" +
+          '<linearGradient id="valleySnow" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0%" stop-color="#d7e6f4"/>' +
+            '<stop offset="100%" stop-color="#bacfe3"/>' +
+          "</linearGradient>" +
+          '<linearGradient id="forestCanopy" x1="0" y1="0" x2="0.5" y2="1">' +
+            '<stop offset="0%" stop-color="#356e56" stop-opacity="0.34"/>' +
+            '<stop offset="55%" stop-color="#22523e" stop-opacity="0.46"/>' +
+            '<stop offset="100%" stop-color="#173b2c" stop-opacity="0.54"/>' +
+          "</linearGradient>" +
+          '<filter id="softForest" x="-5%" y="-5%" width="110%" height="110%">' +
+            '<feGaussianBlur stdDeviation="4.5"/>' +
+          "</filter>" +
+          '<clipPath id="mountainClip">' +
+            '<path d="M 0,534 C 120,449 275,359 435,276 C 535,222 615,168 670,152 C 728,166 818,224 935,272 C 986,286 1032,280 1082,300 C 1220,352 1395,422 1600,539 L 1600,860 L 0,860 Z"/>' +
+          "</clipPath>" +
+        "</defs>" +
+
+        // 1. Sky & Distant Northern Alps Horizon
+        '<rect x="0" y="0" width="1600" height="620" fill="url(#alpineSky)"/>' +
+        '<path d="M 0,255 L 110,198 L 220,235 L 350,176 L 470,218 L 590,172 L 730,215 L 880,168 L 1040,212 L 1190,162 L 1360,206 L 1490,174 L 1600,205 L 1600,620 L 0,620 Z" fill="#6b93bc" opacity="0.55"/>' +
+        '<path d="M 0,290 L 140,232 L 290,262 L 420,208 L 555,250 L 790,206 L 960,248 L 1140,202 L 1320,246 L 1480,214 L 1600,240 L 1600,620 L 0,620 Z" fill="#92b6d9" opacity="0.65"/>' +
+        '<path d="M 110,198 L 155,212 L 115,222 Z M 350,176 L 405,198 L 358,205 Z M 880,168 L 945,192 L 892,198 Z M 1190,162 L 1265,186 L 1205,195 Z" fill="#edf6fe" opacity="0.75"/>' +
+
+        // Upper Sky Side Headers: MADARAO KOGEN (left) vs TANGRAM (right)
+        '<g transform="translate(300, 96)">' +
+          '<text y="0" text-anchor="middle" font-size="22" font-weight="600" letter-spacing="0.16em" fill="#f9f8f6" font-family="var(--font-display)" opacity="0.96">' +
+            escapeHtml(isJa ? "斑尾高原スキー場" : "MADARAO KOGEN") +
+          "</text>" +
+          '<line x1="-84" y1="9" x2="84" y2="9" stroke="#cdae72" stroke-width="1" opacity="0.65"/>' +
+          '<text y="24" text-anchor="middle" font-size="10.5" font-weight="600" letter-spacing="0.14em" fill="#e4ca93" font-family="var(--font-sans)">' +
+            escapeHtml(isJa ? "9リフト・32コース" : "9 LIFTS · 32 COURSES") +
+          "</text>" +
+        "</g>" +
+
+        '<g transform="translate(1060, 96)">' +
+          '<text y="0" text-anchor="middle" font-size="22" font-weight="600" letter-spacing="0.16em" fill="#f9f8f6" font-family="var(--font-display)" opacity="0.96">' +
+            escapeHtml(isJa ? "タングラム" : "TANGRAM") +
+          "</text>" +
+          '<line x1="-68" y1="9" x2="68" y2="9" stroke="#cdae72" stroke-width="1" opacity="0.65"/>' +
+          '<text y="24" text-anchor="middle" font-size="10.5" font-weight="600" letter-spacing="0.14em" fill="#e4ca93" font-family="var(--font-sans)">' +
+            escapeHtml(isJa ? "5リフト・20コース・Shiki Enclave" : "5 LIFTS · 20 COURSES · SHIKI ENCLAVE") +
+          "</text>" +
+        "</g>" +
+
+        // Graceful little flock of alpine birds gliding across the winter sky
+        '<g transform="translate(466, 126)" fill="none" stroke="rgba(246,241,231,0.82)" stroke-width="1.5" stroke-linecap="round">' +
+          '<path d="M -28,8 Q -23,3 -18,7 Q -13,3 -8,8"/>' +
+          '<path d="M -6,0 Q -2,-5 3,-1 Q 7,-5 12,0"/>' +
+          '<path d="M 16,6 Q 20,2 24,5 Q 28,2 32,6"/>' +
+          '<path d="M -12,-10 Q -8,-14 -4,-11 Q 0,-14 4,-10" opacity="0.72"/>' +
+          '<path d="M 28,-5 Q 31,-8 34,-6 Q 37,-8 40,-5" opacity="0.65"/>' +
+        "</g>" +
+
+        // Easter Egg 5: Little Jet Plane cruising across the high winter sky with delicate contrail
+        '<g class="map-interactive" data-map-plane="1" transform="translate(1372, 86)" pointer-events="all">' +
+          '<circle r="24" fill="rgba(255,255,255,0.001)"/>' +
+          // Soft fading contrails behind the plane
+          '<path d="M -86,25 Q -46,13 -12,3" fill="none" stroke="rgba(235,246,255,0.45)" stroke-width="2" stroke-linecap="round"/>' +
+          '<path d="M -78,28 Q -42,17 -10,6" fill="none" stroke="rgba(235,246,255,0.28)" stroke-width="1.3" stroke-linecap="round"/>' +
+          // Crisp miniature airplane silhouette angled slightly upward-right
+          '<g transform="rotate(-16)">' +
+            '<path d="M -11,0 L 12,0 C 15,0 16,-1.6 12,-2.2 L -10,-2.2 Z" fill="#f9f8f6"/>' +
+            '<path d="M -2,-1.5 L -6,-9 L -2.5,-9 L 3.5,-1.5 Z" fill="#dcebf8"/>' +
+            '<path d="M -1,-0.5 L -5,7.5 L -1.5,7.5 L 4,-0.5 Z" fill="#f9f8f6"/>' +
+            '<path d="M -10,-1.5 L -13,-6.5 L -10.5,-6.5 L -7.5,-1.5 Z" fill="#cdae72"/>' +
+          "</g>" +
+        "</g>" +
+
+        // Easter Egg 2: Tiny Alpine Hiker climbing the left-hand background mountain peak (off the ski mountain)
+        '<g class="map-interactive" data-map-hiker="1" transform="translate(316, 192)" pointer-events="all">' +
+          '<circle r="20" fill="rgba(255,255,255,0.001)"/>' +
+          // Subtle bootpack tracks ascending the left background ridge toward peak (350, 176)
+          '<path d="M -30,15 Q -14,7 -3,2" fill="none" stroke="rgba(237,246,254,0.65)" stroke-width="1.3" stroke-dasharray="2.5 2.5" stroke-linecap="round"/>' +
+          // Tiny hiker with gold backpack & trekking poles
+          '<rect x="-5.5" y="-7.5" width="4.4" height="7" rx="1.2" fill="#cdae72" transform="rotate(-12)"/>' +
+          '<path d="M 0,4 L 2,-4.5 L 5.5,-3.5 L 3.5,3" fill="none" stroke="#e05344" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '<circle cx="3.8" cy="-8.5" r="2.3" fill="#f9f8f6"/>' +
+          '<line x1="5.5" y1="-3.5" x2="10.5" y2="3.5" stroke="#dcebf8" stroke-width="1"/>' +
+          '<line x1="1" y1="-2.5" x2="-3.5" y2="5" stroke="#dcebf8" stroke-width="1"/>' +
+        "</g>" +
+
+        // 2. Lake Nojiri in upper-right valley + cute wooden fishing boat & fisherman
+        '<path d="M 1110,272 C 1220,244 1390,232 1600,258 L 1600,445 C 1475,405 1315,356 1110,272 Z" fill="url(#lakeNojiri)"/>' +
+        '<path d="M 1215,274 C 1310,266 1415,268 1535,286" fill="none" stroke="rgba(225,242,255,0.42)" stroke-width="2.2" stroke-linecap="round"/>' +
+        '<text x="1456" y="294" text-anchor="middle" font-size="13" font-weight="700" letter-spacing="0.12em" fill="rgba(232,244,255,0.88)" font-family="var(--font-sans)">' +
+          escapeHtml(isJa ? "野尻湖" : "LAKE NOJIRI") +
+        "</text>" +
+        '<g class="map-interactive" data-map-boat="1" transform="translate(1332, 314)" pointer-events="all">' +
+          '<circle r="22" fill="rgba(255,255,255,0.001)"/>' +
+          // Gentle water ripples under the boat
+          '<ellipse cx="0" cy="8.5" rx="22" ry="3.2" fill="none" stroke="rgba(220,242,255,0.52)" stroke-width="1.2"/>' +
+          '<path d="M -14,12.5 Q 0,14.5 14,12.5" fill="none" stroke="rgba(220,242,255,0.35)" stroke-width="1" stroke-linecap="round"/>' +
+          // Fisherman seated in boat (warm red/gold winter jacket + beanie)
+          '<path d="M -5,1 C -5,-5 -2,-8 1,-8 C 4,-8 6,-5 6,1 Z" fill="#c8332b"/>' +
+          '<circle cx="0.5" cy="-11" r="3.4" fill="#f3d6b8"/>' +
+          '<path d="M -3.2,-11.5 C -2.8,-15.5 3.8,-15.5 4.2,-11.5 Z" fill="#cdae72"/>' +
+          '<circle cx="0.5" cy="-15.5" r="1.2" fill="#f9f8f6"/>' +
+          // Fishing rod & delicate line dipping into Lake Nojiri
+          '<path d="M 4,-4 Q 16,-16 28,-11" fill="none" stroke="#e4ca93" stroke-width="1.4" stroke-linecap="round"/>' +
+          '<path d="M 28,-11 Q 29.5,-2 28.5,8.5" fill="none" stroke="rgba(235,246,255,0.85)" stroke-width="0.9" stroke-dasharray="2 1"/>' +
+          '<ellipse cx="28.5" cy="9" rx="4.2" ry="1.3" fill="none" stroke="rgba(235,246,255,0.75)" stroke-width="1"/>' +
+          // Wooden rowboat hull
+          '<path d="M -18,0 L 18,0 L 13,7.5 L -13,7.5 Z" fill="#9a6b3e" stroke="#f6f1e7" stroke-width="0.9" stroke-linejoin="round"/>' +
+          '<line x1="-16" y1="2.2" x2="16" y2="2.2" stroke="#d4aa72" stroke-width="1.1"/>' +
+        "</g>" +
+        // Cute leaping fish arcing out of Lake Nojiri near the fisherman
+        '<g class="map-interactive" data-map-boat="1" transform="translate(1392, 326)" pointer-events="all">' +
+          '<ellipse cx="0" cy="8" rx="9" ry="2.2" fill="none" stroke="rgba(225,244,255,0.75)" stroke-width="1.1"/>' +
+          '<path d="M -4,6 L -6,2 M 3,6 L 6,2 M 0,5 L 0,1" stroke="rgba(235,248,255,0.85)" stroke-width="1" stroke-linecap="round"/>' +
+          '<g transform="translate(0, -3) rotate(-26)">' +
+            '<path d="M -7,0 Q 0,-4.8 7.5,-0.5 Q 0,3.8 -7,0 Z" fill="#dbeafe" stroke="#1e3a5f" stroke-width="0.8"/>' +
+            '<polygon points="-6.5,0 -10.5,-3.2 -10.5,3.2" fill="#93c5fd" stroke="#1e3a5f" stroke-width="0.7"/>' +
+            '<circle cx="4.2" cy="-0.8" r="0.8" fill="#18222f"/>' +
+          "</g>" +
+        "</g>" +
+
+        // 3. Main Painted Mt. Madarao + Tangram Mountain Massif
+        '<path d="M 0,530 C 120,445 275,355 435,272 C 535,218 615,164 670,148 C 728,162 818,220 935,268 C 986,282 1032,276 1082,296 C 1220,348 1395,418 1600,535 L 1600,960 L 0,960 Z" fill="url(#snowSlope)"/>' +
+
+        // Sculpted 3D alpine ridge shadow facets (classic Niehues-style light-and-shadow relief)
+        '<path d="M 670,148 C 636,240 598,352 558,475 C 516,608 480,722 444,826 L 615,838 C 668,728 712,604 744,480 C 756,368 730,232 670,148 Z" fill="url(#snowShadow)" opacity="0.34"/>' +
+        '<path d="M 0,530 C 135,442 292,354 452,268 C 350,368 232,486 140,624 C 82,714 38,790 0,842 Z" fill="url(#snowShadow)" opacity="0.44"/>' +
+        '<path d="M 670,148 C 744,218 820,308 898,424 C 966,522 1020,602 1068,690 L 944,724 C 864,638 796,544 744,442 C 720,340 698,238 670,148 Z" fill="url(#snowShadow)" opacity="0.22"/>' +
+        '<path d="M 1054,288 C 1185,342 1355,416 1515,522 L 1600,618 L 1600,775 L 1418,684 C 1324,570 1205,452 1054,288 Z" fill="url(#snowShadow)" opacity="0.28"/>' +
+
+        // Lower foreground valley & road shelf
+        '<path d="M 0,836 C 260,858 550,868 850,842 C 1110,816 1350,782 1600,758 L 1600,960 L 0,960 Z" fill="url(#valleySnow)"/>' +
+
+        // 4. Lush Evenly Distributed Evergreen Pine Forests (strictly clipped to the mountain silhouette)
+        '<g clip-path="url(#mountainClip)">' +
+          "<g>" + forestMassPaths + "</g>" +
+          '<g opacity="0.96">' + treeInstances + "</g>" +
+        "</g>" +
+
+        // 5. Shaded Tree-Run & Powder Area Bowls
+        "<g>" + zoneElements + "</g>" +
+
+        // 6. Classic Color-Coded Ski Runs (Green / Red / Black)
+        "<g>" + lineElements + "</g>" +
+
+        // 7. Madarao Kogen <-> Tangram Resort Border (classic magenta dashed line)
+        '<path d="M 692,164 C 718,266 742,366 756,456 C 756,520 744,616 766,722 C 776,772 786,818 796,858" fill="none" stroke="#c84b89" stroke-width="3.2" stroke-dasharray="7 6" stroke-linecap="round"/>' +
+
+        // 8. Summit Connection Markers (Connection 1 & 2 — interactive & highlight with Lift #1 / Lift #15)
+        '<g class="map-interactive" data-map-lift="t-lift-1" transform="translate(758, 448)" pointer-events="all">' +
+          (link1Selected ? '<circle class="shiki-pulse" r="13" fill="#e4ca93" opacity="0.85"/>' : "") +
+          (link1Selected ? '<rect x="-60" y="-33" width="120" height="25" rx="5" fill="none" stroke="#e4ca93" stroke-width="3" opacity="0.95"/>' : "") +
+          '<circle r="9" fill="' + (link1Selected ? "#e4ca93" : "#c84b89") + '" stroke="' + (link1Selected ? "#18222f" : "#ffffff") + '" stroke-width="2.2"/>' +
+          '<text y="4" text-anchor="middle" font-size="10" font-weight="800" fill="' + (link1Selected ? "#18222f" : "#ffffff") + '" font-family="var(--font-sans)">1</text>' +
+          '<rect x="-56" y="-29" width="112" height="17" rx="3" fill="' + (link1Selected ? "#cdae72" : "rgba(24,34,47,0.88)") + '" stroke="' + (link1Selected ? "#ffffff" : "#c84b89") + '" stroke-width="' + (link1Selected ? "1.8" : "1") + '"/>' +
+          '<text y="-17" text-anchor="middle" font-size="9.5" font-weight="' + (link1Selected ? "800" : "700") + '" fill="' + (link1Selected ? "#141d28" : "#ffffff") + '" font-family="var(--font-sans)">' +
+            escapeHtml(isJa ? "連絡口① 斑尾へ" : "Link 1 · To Madarao") +
+          "</text>" +
+        "</g>" +
+        '<g class="map-interactive" data-map-lift="m-lift-15" transform="translate(736, 496)" pointer-events="all">' +
+          (link2Selected ? '<circle class="shiki-pulse" r="13" fill="#e4ca93" opacity="0.85"/>' : "") +
+          (link2Selected ? '<rect x="-66" y="9" width="132" height="25" rx="5" fill="none" stroke="#e4ca93" stroke-width="3" opacity="0.95"/>' : "") +
+          '<circle r="9" fill="' + (link2Selected ? "#e4ca93" : "#c84b89") + '" stroke="' + (link2Selected ? "#18222f" : "#ffffff") + '" stroke-width="2.2"/>' +
+          '<text y="4" text-anchor="middle" font-size="10" font-weight="800" fill="' + (link2Selected ? "#18222f" : "#ffffff") + '" font-family="var(--font-sans)">2</text>' +
+          '<rect x="-62" y="13" width="124" height="17" rx="3" fill="' + (link2Selected ? "#cdae72" : "rgba(24,34,47,0.88)") + '" stroke="' + (link2Selected ? "#ffffff" : "#c84b89") + '" stroke-width="' + (link2Selected ? "1.8" : "1") + '"/>' +
+          '<text y="25" text-anchor="middle" font-size="9.5" font-weight="' + (link2Selected ? "800" : "700") + '" fill="' + (link2Selected ? "#141d28" : "#ffffff") + '" font-family="var(--font-sans)">' +
+            escapeHtml(isJa ? "連絡口② タングラムへ" : "Link 2 · To Tangram") +
+          "</text>" +
+        "</g>" +
+
+        // 9. All 14 Live Ski Lifts (color-coded by live operational status)
+        "<g>" + liftElements + "</g>" +
+
+        // 9b. Crisp Top Text Layer (renders course & tree-run labels cleanly above lines & trees)
+        "<g>" + zoneLabels.join("") + lineLabels.join("") + "</g>" +
+
+        // 10. Base Roads (Route 504 + Hotel Tangram access road below Hotel Tangram; Shiki 4 sits across/under Route 504)
+        '<g>' +
+          '<path d="M 920,906 C 1042,876 1138,858 1212,844 C 1312,824 1445,806 1600,794" fill="none" stroke="#64748b" stroke-width="10" stroke-linecap="round"/>' +
+          '<path d="M 920,906 C 1042,876 1138,858 1212,844 C 1312,824 1445,806 1600,794" fill="none" stroke="#e2e8f0" stroke-width="6.5" stroke-linecap="round"/>' +
+          '<path d="M 1252,774 C 1244,802 1230,826 1212,844" fill="none" stroke="#64748b" stroke-width="7.5" stroke-linecap="round"/>' +
+          '<path d="M 1252,774 C 1244,802 1230,826 1212,844" fill="none" stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round"/>' +
+          '<g transform="translate(1352, 820)">' +
+            '<rect x="-18" y="-10" width="36" height="20" rx="5" fill="#2563a6" stroke="#ffffff" stroke-width="1.5"/>' +
+            '<text y="4" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff" font-family="var(--font-sans)">504</text>' +
+          "</g>" +
+        "</g>" +
+
+        // 11. Aesthetic Illustrated Landmarks (classic ski-map architecture & cartographic typography — no boxy banners)
+
+        // Summit Peak Cartographic Marker: Mt. Madarao 1,382 m
+        '<g transform="translate(670, 146)">' +
+          '<polygon points="0,-12 -7,2 7,2" fill="#cdae72" stroke="#18222f" stroke-width="1.5"/>' +
+          '<text y="-32" text-anchor="middle" font-size="18" font-weight="700" letter-spacing="0.06em" fill="#f9f8f6" font-family="var(--font-display)" style="paint-order:stroke;stroke:rgba(16,32,56,0.8);stroke-width:4px;">' +
+            escapeHtml(isJa ? "斑尾山" : "MT. MADARAO") +
+          "</text>" +
+          '<text y="-17" text-anchor="middle" font-size="11.5" font-weight="600" letter-spacing="0.14em" fill="#e4ca93" font-family="var(--font-sans)">1,382 m</text>' +
+        "</g>" +
+
+        // Illustrated Wooden Lookout Deck: Nojiriko Terrace overlooking Lake Nojiri
+        '<g transform="translate(1044, 290)">' +
+          '<path d="M -18,2 L 18,2 L 14,9 L -14,9 Z" fill="#8b633c" stroke="#18222f" stroke-width="1"/>' +
+          '<line x1="-15" y1="2" x2="-15" y2="-6" stroke="#cdae72" stroke-width="1.5"/>' +
+          '<line x1="15" y1="2" x2="15" y2="-6" stroke="#cdae72" stroke-width="1.5"/>' +
+          '<line x1="-16" y1="-6" x2="16" y2="-6" stroke="#e4ca93" stroke-width="1.6" stroke-linecap="round"/>' +
+          '<line x1="-8" y1="9" x2="-8" y2="15" stroke="#5e4024" stroke-width="2"/>' +
+          '<line x1="8" y1="9" x2="8" y2="15" stroke="#5e4024" stroke-width="2"/>' +
+          '<text x="26" y="-2" text-anchor="start" font-size="12.5" font-weight="700" fill="#f9f8f6" font-family="var(--font-display)" style="paint-order:stroke;stroke:rgba(16,32,56,0.85);stroke-width:3.5px;">' +
+            escapeHtml(isJa ? "野尻湖テラス" : "Nojiriko Terrace") +
+          "</text>" +
+          '<text x="26" y="10" text-anchor="start" font-size="9" font-weight="600" letter-spacing="0.08em" fill="#e4ca93" font-family="var(--font-sans)" style="paint-order:stroke;stroke:rgba(16,32,56,0.85);stroke-width:2.6px;">' +
+            escapeHtml(isJa ? "展望デッキ 1,100 m" : "OUTLOOK · 1,100 m") +
+          "</text>" +
+        "</g>" +
+
+        // Illustrated Base Lodge: Madarao Kogen Hotel (bottom-left)
+        '<g transform="translate(132, 858)">' +
+          '<rect x="-30" y="-12" width="60" height="22" rx="1.5" fill="#f2ece1" stroke="#364659" stroke-width="1.2"/>' +
+          '<polygon points="-35,-11 0,-26 35,-11" fill="#7c352f" stroke="#2c1d1b" stroke-width="1.2"/>' +
+          '<path d="M -33,-11 L 0,-24.5 L 33,-11" fill="none" stroke="#f7fafd" stroke-width="2.2" stroke-linecap="round"/>' +
+          '<rect x="-22" y="-6" width="6" height="6" fill="#e6b655"/><rect x="-11" y="-6" width="6" height="6" fill="#e6b655"/>' +
+          '<rect x="5" y="-6" width="6" height="6" fill="#e6b655"/><rect x="16" y="-6" width="6" height="6" fill="#e6b655"/>' +
+          '<rect x="-3" y="1" width="6" height="9" fill="#5e3a28"/>' +
+          '<text y="24" text-anchor="middle" font-size="11.5" font-weight="700" fill="#18222f" font-family="var(--font-display)" style="paint-order:stroke;stroke:rgba(255,255,255,0.92);stroke-width:3.5px;">' +
+            escapeHtml(isJa ? "斑尾高原ホテル" : "Madarao Kogen Hotel") +
+          "</text>" +
+        "</g>" +
+
+        // Refined Cartographic Zone Watermarks (Madarao Kogen left, Tangram right)
+        '<g transform="translate(598, 886)">' +
+          '<line x1="-88" y1="-14" x2="88" y2="-14" stroke="#b89763" stroke-width="1" opacity="0.8"/>' +
+          '<text y="2" text-anchor="middle" font-size="17" font-weight="700" letter-spacing="0.14em" fill="#18222f" font-family="var(--font-display)" style="paint-order:stroke;stroke:rgba(255,255,255,0.88);stroke-width:3.6px;">' +
+            escapeHtml(isJa ? "斑尾高原スキー場" : "MADARAO KOGEN") +
+          "</text>" +
+          '<line x1="-54" y1="10" x2="54" y2="10" stroke="#b89763" stroke-width="1" opacity="0.8"/>' +
+        "</g>" +
+
+        '<g transform="translate(884, 874)">' +
+          '<line x1="-70" y1="-13" x2="70" y2="-13" stroke="#6c4aa3" stroke-width="1" opacity="0.75"/>' +
+          '<text y="2" text-anchor="middle" font-size="15.5" font-weight="700" letter-spacing="0.12em" fill="#2d1f47" font-family="var(--font-display)" style="paint-order:stroke;stroke:rgba(255,255,255,0.88);stroke-width:3.6px;">' +
+            escapeHtml(isJa ? "タングラム斑尾" : "TANGRAM SKI CIRCUS") +
+          "</text>" +
+          '<line x1="-44" y1="10" x2="44" y2="10" stroke="#6c4aa3" stroke-width="1" opacity="0.75"/>' +
+        "</g>" +
+
+        // Illustrated Alpine Resort Hotel: Hotel Tangram
+        '<g transform="translate(1254, 754)">' +
+          '<rect x="-32" y="-14" width="64" height="24" rx="1.5" fill="#f5efe6" stroke="#364659" stroke-width="1.2"/>' +
+          '<polygon points="-37,-13 0,-28 37,-13" fill="#465870" stroke="#18222f" stroke-width="1.2"/>' +
+          '<path d="M -35,-13 L 0,-26.5 L 35,-13" fill="none" stroke="#f7fafd" stroke-width="2.4" stroke-linecap="round"/>' +
+          '<rect x="-24" y="-8" width="6" height="5" fill="#e6b655"/><rect x="-13" y="-8" width="6" height="5" fill="#e6b655"/>' +
+          '<rect x="-2" y="-8" width="6" height="5" fill="#e6b655"/><rect x="9" y="-8" width="6" height="5" fill="#e6b655"/><rect x="19" y="-8" width="5" height="5" fill="#e6b655"/>' +
+          '<rect x="-24" y="0" width="6" height="5" fill="#e6b655"/><rect x="18" y="0" width="6" height="5" fill="#e6b655"/>' +
+          '<rect x="-4" y="1" width="8" height="9" fill="#6b442c"/>' +
+          '<text y="23" text-anchor="middle" font-size="12" font-weight="700" fill="#18222f" font-family="var(--font-display)" style="paint-order:stroke;stroke:rgba(255,255,255,0.92);stroke-width:3.6px;">' +
+            escapeHtml(isJa ? "ホテルタングラム" : "Hotel Tangram") +
+          "</text>" +
+        "</g>" +
+
+        // Illustrated Lodge: Tokyu Harvest Club
+        '<g transform="translate(1414, 738)">' +
+          '<rect x="-18" y="-8" width="36" height="15" rx="1.5" fill="#ede6da" stroke="#364659" stroke-width="1"/>' +
+          '<polygon points="-22,-7 0,-18 22,-7" fill="#5b6d82" stroke="#18222f" stroke-width="1"/>' +
+          '<path d="M -20,-7 L 0,-16.8 L 20,-7" fill="none" stroke="#f7fafd" stroke-width="1.8" stroke-linecap="round"/>' +
+          '<rect x="-11" y="-3" width="5" height="4" fill="#e6b655"/><rect x="6" y="-3" width="5" height="4" fill="#e6b655"/>' +
+          '<text y="19" text-anchor="middle" font-size="10.2" font-weight="700" fill="#1e2d3f" font-family="var(--font-sans)" style="paint-order:stroke;stroke:rgba(255,255,255,0.9);stroke-width:3px;">' +
+            escapeHtml(isJa ? "東急ハーヴェスト斑尾" : "Tokyu Harvest Club") +
+          "</text>" +
+        "</g>" +
+
+        // 11b. Fun Tappable Mountain Easter Eggs (Madapow Tree Skier, Friendly Kuma Bear)
+
+        // Easter Egg 3: Powder Skier Carving a Madapow Rooster-Tail in Crystal Bowl
+        '<g class="map-interactive" data-map-skier="1" transform="translate(500, 526)" pointer-events="all">' +
+          '<circle r="20" fill="rgba(255,255,255,0.001)"/>' +
+          // Powder spray arc
+          '<path d="M 6,4 Q 15,-2 17,-10 Q 12,-4 5,-2 Z" fill="#ffffff" opacity="0.92"/>' +
+          '<circle cx="15" cy="-11" r="2" fill="#ffffff" opacity="0.85"/>' +
+          '<circle cx="19" cy="-6" r="1.6" fill="#ffffff" opacity="0.78"/>' +
+          // Skis & dynamic carving skier
+          '<line x1="-6" y1="8" x2="7" y2="3" stroke="#18222f" stroke-width="2.2" stroke-linecap="round"/>' +
+          '<path d="M 0,5 L -3,-3 L 2,-6" fill="none" stroke="#2563eb" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '<circle cx="1" cy="-9" r="2.5" fill="#f5c518"/>' +
+          '<line x1="-3" y1="-2" x2="-10" y2="2" stroke="#18222f" stroke-width="1.1"/>' +
+        "</g>" +
+
+        // Easter Egg 4: Japanese Serow (Kamoshika) #1 peeking near Kamoshika Course
+        '<g class="map-interactive" data-map-kamoshika="1" transform="translate(332, 616)" pointer-events="all">' +
+          '<circle r="18" fill="rgba(255,255,255,0.001)"/>' +
+          '<line x1="-4.5" y1="4" x2="-5" y2="10" stroke="#2c2a29" stroke-width="1.5" stroke-linecap="round"/>' +
+          '<line x1="-1.5" y1="4" x2="-1.5" y2="10" stroke="#2c2a29" stroke-width="1.4" stroke-linecap="round"/>' +
+          '<line x1="2.5" y1="4" x2="2.5" y2="10" stroke="#2c2a29" stroke-width="1.4" stroke-linecap="round"/>' +
+          '<line x1="5" y1="4" x2="5.5" y2="10" stroke="#2c2a29" stroke-width="1.5" stroke-linecap="round"/>' +
+          '<ellipse cx="0" cy="1" rx="7.5" ry="4.6" fill="#bfb9ae" stroke="#2c2a29" stroke-width="0.9"/>' +
+          '<ellipse cx="6.2" cy="-3.5" rx="3.8" ry="3" fill="#d8d3c9" stroke="#2c2a29" stroke-width="0.9"/>' +
+          '<path d="M 5,-6 Q 4,-10 2.5,-10.5 M 7,-6 Q 7.5,-10 6,-11" fill="none" stroke="#18222f" stroke-width="1.3" stroke-linecap="round"/>' +
+          '<circle cx="7.4" cy="-4" r="0.8" fill="#18222f"/>' +
+        "</g>" +
+
+        // Easter Egg 5: Japanese Serow (Kamoshika) #2 in the Tangram upper pine ridge
+        '<g class="map-interactive" data-map-kamoshika="1" transform="translate(932, 348) scale(-0.92, 0.92)" pointer-events="all">' +
+          '<circle r="18" fill="rgba(255,255,255,0.001)"/>' +
+          '<line x1="-4.5" y1="4" x2="-5" y2="10" stroke="#2c2a29" stroke-width="1.5" stroke-linecap="round"/>' +
+          '<line x1="-1.5" y1="4" x2="-1.5" y2="10" stroke="#2c2a29" stroke-width="1.4" stroke-linecap="round"/>' +
+          '<line x1="2.5" y1="4" x2="2.5" y2="10" stroke="#2c2a29" stroke-width="1.4" stroke-linecap="round"/>' +
+          '<line x1="5" y1="4" x2="5.5" y2="10" stroke="#2c2a29" stroke-width="1.5" stroke-linecap="round"/>' +
+          '<ellipse cx="0" cy="1" rx="7.5" ry="4.6" fill="#c9c4ba" stroke="#2c2a29" stroke-width="0.9"/>' +
+          '<ellipse cx="6.2" cy="-3.5" rx="3.8" ry="3" fill="#e2ddd4" stroke="#2c2a29" stroke-width="0.9"/>' +
+          '<path d="M 5,-6 Q 4,-10 2.5,-10.5 M 7,-6 Q 7.5,-10 6,-11" fill="none" stroke="#18222f" stroke-width="1.3" stroke-linecap="round"/>' +
+          '<circle cx="7.4" cy="-4" r="0.8" fill="#18222f"/>' +
+        "</g>" +
+
+        // Easter Egg 6: Japanese Red Fox (Kitsune) trotting by the central pine forest edge
+        '<g class="map-interactive" data-map-fox="1" transform="translate(824, 774)" pointer-events="all">' +
+          '<circle r="18" fill="rgba(255,255,255,0.001)"/>' +
+          // Fluffy rust tail with white tip
+          '<path d="M -5,1 Q -13,-1 -15,-5 Q -11,-6 -6,-2 Z" fill="#cc6333" stroke="#18222f" stroke-width="0.7"/>' +
+          '<path d="M -13,-3.8 Q -15.5,-4.8 -14.5,-6.2 Q -12,-5.5 -11.5,-3.8 Z" fill="#f9f8f6"/>' +
+          '<line x1="-4" y1="3" x2="-4.5" y2="8.5" stroke="#18222f" stroke-width="1.3" stroke-linecap="round"/>' +
+          '<line x1="3" y1="3" x2="4" y2="8.5" stroke="#18222f" stroke-width="1.3" stroke-linecap="round"/>' +
+          '<ellipse cx="0" cy="1.2" rx="6.2" ry="3.4" fill="#cc6333" stroke="#18222f" stroke-width="0.8"/>' +
+          '<polygon points="4,-2 10.5,-1.5 6,-5.5" fill="#d9713f" stroke="#18222f" stroke-width="0.8" stroke-linejoin="round"/>' +
+          '<polygon points="4.5,-4.5 3.8,-8.5 6.8,-5.5" fill="#cc6333" stroke="#18222f" stroke-width="0.7"/>' +
+          '<circle cx="7.2" cy="-2.6" r="0.7" fill="#18222f"/>' +
+          '<circle cx="10.4" cy="-1.5" r="0.8" fill="#18222f"/>' +
+        "</g>" +
+
+        // Easter Egg 7: Japanese Snow Hare (Nousagi) perched quietly near Rabbit Course
+        '<g class="map-interactive" data-map-hare="1" transform="translate(178, 636)" pointer-events="all">' +
+          '<circle r="16" fill="rgba(255,255,255,0.001)"/>' +
+          '<ellipse cx="0" cy="2" rx="5.2" ry="3.8" fill="#ffffff" stroke="#334155" stroke-width="0.9"/>' +
+          '<circle cx="4" cy="-1.2" r="2.8" fill="#ffffff" stroke="#334155" stroke-width="0.9"/>' +
+          '<ellipse cx="3" cy="-5.8" rx="1.1" ry="3.2" fill="#ffffff" stroke="#334155" stroke-width="0.8" transform="rotate(-12 3 -5.8)"/>' +
+          '<ellipse cx="5" cy="-5.5" rx="1.1" ry="3" fill="#ffffff" stroke="#334155" stroke-width="0.8" transform="rotate(10 5 -5.5)"/>' +
+          '<circle cx="2.5" cy="-8.2" r="0.9" fill="#18222f"/>' +
+          '<circle cx="5.4" cy="-7.8" r="0.9" fill="#18222f"/>' +
+          '<circle cx="5.2" cy="-1.6" r="0.7" fill="#18222f"/>' +
+          '<circle cx="-5.2" cy="1.8" r="1.5" fill="#ffffff" stroke="#334155" stroke-width="0.7"/>' +
+        "</g>" +
+
+        // 12. SIGNATURE LANDMARK: Shiki 4 · Maison de Kuma (across/under Route 504) + Friendly Kuma Bear right beside it!
+        '<g class="map-interactive" data-map-kuma="1" transform="translate(1118, 898)" pointer-events="all">' +
+          '<circle r="20" fill="rgba(255,255,255,0.001)"/>' +
+          '<ellipse cx="0" cy="4" rx="7.5" ry="6.5" fill="#8b693c" stroke="#18222f" stroke-width="0.9"/>' +
+          '<circle cx="0" cy="-4.5" r="5" fill="#9c7744" stroke="#18222f" stroke-width="0.9"/>' +
+          '<circle cx="-4.2" cy="-8.2" r="2" fill="#8b693c" stroke="#18222f" stroke-width="0.8"/>' +
+          '<circle cx="4.2" cy="-8.2" r="2" fill="#8b693c" stroke="#18222f" stroke-width="0.8"/>' +
+          '<ellipse cx="0" cy="-3.2" rx="2.4" ry="1.8" fill="#d9c198"/>' +
+          '<circle cx="0" cy="-3.8" r="0.9" fill="#18222f"/>' +
+          '<circle cx="-1.8" cy="-5.4" r="0.7" fill="#18222f"/>' +
+          '<circle cx="1.8" cy="-5.4" r="0.7" fill="#18222f"/>' +
+          '<path d="M 6,1 Q 11,-2 10,-6" fill="none" stroke="#8b693c" stroke-width="2.8" stroke-linecap="round"/>' +
+        "</g>" +
+
+        '<g class="map-interactive" data-map-shiki="1" transform="translate(1158, 902)" pointer-events="all">' +
+          '<circle class="shiki-pulse" cy="-12" r="18" fill="#cdae72" opacity="0.65"/>' +
+          // Miniature Kuma Navy & Hinoki Gold chalet icon clearly on the lower (across-street) side of Route 504
+          '<g transform="translate(0, -12)">' +
+            '<rect x="-15" y="-6" width="30" height="20" rx="2" fill="#18222f" stroke="#f6f1e7" stroke-width="1.8"/>' +
+            '<polygon points="-19,-5 0,-20 19,-5" fill="#cdae72" stroke="#18222f" stroke-width="1.5"/>' +
+            '<rect x="7" y="-17" width="4" height="8" fill="#cdae72" stroke="#18222f" stroke-width="1"/>' +
+            '<rect x="-9" y="-1" width="6" height="6" rx="0.5" fill="#f3cd7a"/>' +
+            '<rect x="3" y="-1" width="6" height="6" rx="0.5" fill="#f3cd7a"/>' +
+            '<rect x="-2.5" y="6" width="5" height="8" fill="#cdae72"/>' +
+          "</g>" +
+          '<g transform="translate(0, 8)">' +
+            '<rect x="-72" y="0" width="144" height="27" rx="4" fill="#18222f" stroke="#cdae72" stroke-width="2"/>' +
+            '<text x="0" y="17.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#f9f8f6" font-family="var(--font-sans)">' +
+              "&#9733; " +
+              escapeHtml(isJa ? "Shiki Enclave" : "Shiki Enclave") +
+            "</text>" +
+          "</g>" +
+        "</g>";
+
+      applyMapViewBox();
+
+      // Bind interactive click handlers on lifts, trails, boat, and Shiki 4 pin
+      trailSvgEl.querySelectorAll("[data-map-lift]").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          if (customTrailStageEl.dataset.justDragged) return;
+          e.stopPropagation();
+          const lift = TRAIL_MAP_DATA.lifts.find(
+            (l) => l.id === el.getAttribute("data-map-lift")
+          );
+          if (lift) {
+            state.selectedMapFeature = { kind: "lift", item: lift };
+            renderCustomTrailMap();
+          }
+        });
+      });
+
+      trailSvgEl.querySelectorAll("[data-map-trail]").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          if (customTrailStageEl.dataset.justDragged) return;
+          e.stopPropagation();
+          const trail = TRAIL_MAP_DATA.trails.find(
+            (tItem) => tItem.id === el.getAttribute("data-map-trail")
+          );
+          if (trail) {
+            state.selectedMapFeature = { kind: "trail", item: trail };
+            renderCustomTrailMap();
+          }
+        });
+      });
+
+      const shikiEl = trailSvgEl.querySelector("[data-map-shiki]");
+      if (shikiEl) {
+        shikiEl.addEventListener("click", (e) => {
+          if (customTrailStageEl.dataset.justDragged) return;
+          e.stopPropagation();
+          state.selectedMapFeature = { kind: "shiki" };
+          renderCustomTrailMap();
+        });
+      }
+
+      trailSvgEl.querySelectorAll("[data-map-boat]").forEach((boatEl) => {
+        boatEl.addEventListener("click", (e) => {
+          if (customTrailStageEl.dataset.justDragged) return;
+          e.stopPropagation();
+          state.selectedMapFeature = { kind: "boat" };
+          renderCustomTrailMap();
+        });
+      });
+
+      [
+        ["[data-map-hiker]", "hiker"],
+        ["[data-map-skier]", "skier"],
+        ["[data-map-kuma]", "kuma"],
+        ["[data-map-plane]", "plane"],
+        ["[data-map-kamoshika]", "kamoshika"],
+        ["[data-map-fox]", "fox"],
+        ["[data-map-hare]", "hare"],
+      ].forEach(([sel, kind]) => {
+        trailSvgEl.querySelectorAll(sel).forEach((el) => {
+          el.addEventListener("click", (e) => {
+            if (customTrailStageEl.dataset.justDragged) return;
+            e.stopPropagation();
+            state.selectedMapFeature = { kind };
+            renderCustomTrailMap();
+          });
+        });
+      });
+
+      trailSvgEl.onclick = () => {
+        if (customTrailStageEl.dataset.justDragged) return;
+        if (state.selectedMapFeature) {
+          state.selectedMapFeature = null;
+          renderCustomTrailMap();
+        }
+      };
+
+      // 3. Classic Trail Map Legend
+      document.getElementById("map-legend-bar").innerHTML =
+        '<div class="map-legend-items">' +
+        '<span class="legend-item"><span class="legend-swatch" style="background:#1f9d55;"></span>' + escapeHtml(t.diffLabels.beginner) + "</span>" +
+        '<span class="legend-item"><span class="legend-swatch" style="background:#d93829;"></span>' + escapeHtml(t.diffLabels.intermediate) + "</span>" +
+        '<span class="legend-item"><span class="legend-swatch" style="background:#18222f;border:1px solid #94a3b8;"></span>' + escapeHtml(t.diffLabels.advanced) + "</span>" +
+        '<span class="legend-item"><span class="legend-swatch tree"></span>' + escapeHtml(t.diffLabels.tree) + "</span>" +
+        '<span class="legend-item"><span class="legend-swatch" style="background:#16a34a;"></span>' + escapeHtml(t.legendOpenLift) + "</span>" +
+        '<span class="legend-item"><span class="legend-swatch" style="border-top:2px dashed #64748b;height:0;"></span>' + escapeHtml(t.legendClosedLift) + "</span>" +
+        '<span class="legend-item"><span class="legend-swatch border"></span>' + escapeHtml(t.legendBorder) + "</span>" +
+        '<span class="legend-item"><span class="legend-swatch shiki"></span>' + escapeHtml(t.legendShiki) + "</span>" +
+        "</div>";
+
+      renderMapInspector();
+    }
+
     function renderWeatherMap() {
+      const t = tr();
       const summary =
         state.data?.summaries?.find((s) => s.resort.id === state.selectedResortId) ||
         getActiveResort();
       if (!summary) return;
-      document.getElementById("map-resort-pill").textContent =
-        resortPrimaryName(summary.resort) + " · " + prefLabel(summary.resort.prefecture);
+      const isTrails = state.mapMode === "trails";
+      const useCustomMap = isTrails && isHomeMountainSelected();
+
+      document.getElementById("map-title").textContent = !isTrails
+        ? t.mapTitle
+        : useCustomMap
+        ? t.trailMapTitle
+        : t.dayTripMapTitle;
+      document.getElementById("map-resort-pill").textContent = useCustomMap
+        ? (state.lang === "ja" ? "斑尾高原 + タングラム" : "Madarao + Tangram")
+        : resortPrimaryName(summary.resort) + " · " + prefLabel(summary.resort.prefecture);
       document.getElementById("trail-map-open-link").href = buildOpenSkiMapUrl(
         summary.resort,
         false
       );
+
+      mapLayersEl.style.display = isTrails ? "none" : "inline-flex";
+      customMapControlsEl.style.display = useCustomMap ? "inline-flex" : "none";
+      trailControlsEl.style.display = isTrails && !useCustomMap ? "inline-flex" : "none";
+      customTrailWrapEl.style.display = useCustomMap ? "block" : "none";
+      mapWrapEl.style.display = useCustomMap ? "none" : "block";
+      weatherIframeEl.classList.toggle("hidden", isTrails);
+      trailIframeEl.classList.toggle("hidden", !isTrails || useCustomMap);
+      mapWrapEl.classList.toggle("trail-mode", isTrails);
+
+      if (useCustomMap) {
+        renderCustomTrailMap();
+        return;
+      }
+
       if (state.activeTab !== "map") return;
-      if (state.mapMode === "trails") {
+      if (isTrails) {
         const nextTrailUrl = buildOpenSkiMapUrl(summary.resort, true);
         if (nextTrailUrl !== state.lastTrailMapUrl) {
           state.lastTrailMapUrl = nextTrailUrl;

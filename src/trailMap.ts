@@ -1,0 +1,921 @@
+export type TrailDifficulty = "beginner" | "intermediate" | "advanced" | "tree" | "park";
+
+export interface MapLiftDef {
+  id: string;
+  resort: "madarao" | "tangram";
+  numberLabel: string;
+  nameEn: string;
+  nameJa: string;
+  /** Japanese substring matched against LiveResortStatus.lifts.items[].japaneseName */
+  statusMatchJa: string;
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  labelX: number;
+  labelY: number;
+  isLink?: boolean;
+  linkNoteEn?: string;
+  linkNoteJa?: string;
+}
+
+export interface MapTrailDef {
+  id: string;
+  resort: "madarao" | "tangram";
+  nameEn: string;
+  nameJa: string;
+  /** Optional Japanese substring matched against LiveResortStatus.trails.items[].japaneseName */
+  statusMatchJa?: string;
+  difficulty: TrailDifficulty;
+  lengthM?: number;
+  maxPitchDeg?: number;
+  avgPitchDeg?: number;
+  ungroomed?: boolean;
+  /** SVG path for linear ski runs */
+  path?: string;
+  /** SVG polygon/path for shaded tree-run / powder bowl zones */
+  zonePath?: string;
+  labelX: number;
+  labelY: number;
+  labelRotate?: number;
+}
+
+export interface MapViewPreset {
+  id: "full" | "tangram" | "madarao" | "trees";
+  viewBox: [number, number, number, number];
+}
+
+export const MAP_VIEW_PRESETS: readonly MapViewPreset[] = [
+  { id: "full", viewBox: [0, 0, 1600, 960] },
+  { id: "tangram", viewBox: [640, 165, 940, 795] },
+  { id: "madarao", viewBox: [10, 115, 840, 820] },
+  { id: "trees", viewBox: [260, 175, 960, 620] },
+];
+
+export const MAP_LIFTS: readonly MapLiftDef[] = [
+  // Madarao Kogen (9 lifts — left half of Mt. Madarao)
+  {
+    id: "m-lift-1",
+    resort: "madarao",
+    numberLabel: "1",
+    nameEn: "No.1 Lift",
+    nameJa: "第1リフト",
+    statusMatchJa: "第1リフト",
+    x1: 218,
+    y1: 842,
+    x2: 266,
+    y2: 752,
+    labelX: 266,
+    labelY: 822,
+  },
+  {
+    id: "m-lift-2",
+    resort: "madarao",
+    numberLabel: "2Q",
+    nameEn: "No.2 Quad Lift",
+    nameJa: "第2クワッドリフト",
+    statusMatchJa: "第2クワッド",
+    x1: 278,
+    y1: 794,
+    x2: 344,
+    y2: 530,
+    labelX: 292,
+    labelY: 678,
+  },
+  {
+    id: "m-lift-5",
+    resort: "madarao",
+    numberLabel: "5",
+    nameEn: "No.5 Lift",
+    nameJa: "第5リフト",
+    statusMatchJa: "第5リフト",
+    x1: 148,
+    y1: 755,
+    x2: 186,
+    y2: 525,
+    labelX: 145,
+    labelY: 668,
+  },
+  {
+    id: "m-lift-super",
+    resort: "madarao",
+    numberLabel: "SQ",
+    nameEn: "Super Quad",
+    nameJa: "スーパークワッドリフト",
+    statusMatchJa: "スーパークワッド",
+    x1: 276,
+    y1: 774,
+    x2: 432,
+    y2: 392,
+    labelX: 334,
+    labelY: 502,
+  },
+  {
+    id: "m-lift-3",
+    resort: "madarao",
+    numberLabel: "3",
+    nameEn: "No.3 Lift",
+    nameJa: "第3リフト",
+    statusMatchJa: "第3リフト",
+    x1: 446,
+    y1: 422,
+    x2: 542,
+    y2: 258,
+    labelX: 486,
+    labelY: 368,
+  },
+  {
+    id: "m-lift-13",
+    resort: "madarao",
+    numberLabel: "13",
+    nameEn: "No.13 Lift",
+    nameJa: "第13リフト",
+    statusMatchJa: "第13リフト",
+    x1: 540,
+    y1: 416,
+    x2: 642,
+    y2: 218,
+    labelX: 598,
+    labelY: 334,
+  },
+  {
+    id: "m-lift-12",
+    resort: "madarao",
+    numberLabel: "12",
+    nameEn: "No.12 Lift",
+    nameJa: "第12リフト",
+    statusMatchJa: "第12リフト",
+    x1: 492,
+    y1: 650,
+    x2: 582,
+    y2: 446,
+    labelX: 548,
+    labelY: 534,
+  },
+  {
+    id: "m-lift-11",
+    resort: "madarao",
+    numberLabel: "11",
+    nameEn: "No.11 Lift",
+    nameJa: "第11リフト",
+    statusMatchJa: "第11リフト",
+    x1: 454,
+    y1: 765,
+    x2: 572,
+    y2: 562,
+    labelX: 520,
+    labelY: 654,
+    linkNoteEn: "Connects incoming Tangram skiers into Madarao main base.",
+    linkNoteJa: "タングラム側からの連絡コースを受け、斑尾メインゲレンデへ接続。",
+  },
+  {
+    id: "m-lift-15",
+    resort: "madarao",
+    numberLabel: "15",
+    nameEn: "No.15 Lift (Tangram Link)",
+    nameJa: "第15リフト（タングラム連絡）",
+    statusMatchJa: "第15リフト",
+    x1: 588,
+    y1: 616,
+    x2: 716,
+    y2: 488,
+    labelX: 632,
+    labelY: 554,
+    isLink: true,
+    linkNoteEn: "Return lift from Madarao back to Tangram — check last chair time!",
+    linkNoteJa: "斑尾からタングラムへ戻る連絡リフト。最終運行時間に注意。",
+  },
+
+  // Tangram Ski Circus (5 lifts — right half of Mt. Madarao)
+  {
+    id: "t-lift-1",
+    resort: "tangram",
+    numberLabel: "1",
+    nameEn: "Tangram No.1 Lift (Madarao Link)",
+    nameJa: "タングラム第1ペア（斑尾連絡）",
+    statusMatchJa: "第1ペア",
+    x1: 944,
+    y1: 632,
+    x2: 770,
+    y2: 448,
+    labelX: 906,
+    labelY: 536,
+    isLink: true,
+    linkNoteEn: "Summit link from Tangram over to Madarao Kogen (common pass required).",
+    linkNoteJa: "タングラムから斑尾高原へ渡る連絡リフト（全山共通券が必要）。",
+  },
+  {
+    id: "t-lift-2",
+    resort: "tangram",
+    numberLabel: "2",
+    nameEn: "Tangram No.2 Lift",
+    nameJa: "タングラム第2ペア",
+    statusMatchJa: "第2ペア",
+    x1: 834,
+    y1: 432,
+    x2: 742,
+    y2: 242,
+    labelX: 760,
+    labelY: 342,
+  },
+  {
+    id: "t-lift-3",
+    resort: "tangram",
+    numberLabel: "3Q",
+    nameEn: "Tangram No.3 Quad",
+    nameJa: "タングラム第3クワッド",
+    statusMatchJa: "第3クワッド",
+    x1: 1172,
+    y1: 706,
+    x2: 966,
+    y2: 506,
+    labelX: 1118,
+    labelY: 642,
+  },
+  {
+    id: "t-lift-5",
+    resort: "tangram",
+    numberLabel: "5Q",
+    nameEn: "Tangram No.5 Quad (Nojiri Terrace)",
+    nameJa: "タングラム第5クワッド",
+    statusMatchJa: "第5クワッド",
+    x1: 1236,
+    y1: 696,
+    x2: 1044,
+    y2: 312,
+    labelX: 1168,
+    labelY: 544,
+  },
+  {
+    id: "t-lift-6",
+    resort: "tangram",
+    numberLabel: "6",
+    nameEn: "Tangram No.6 Lift",
+    nameJa: "タングラム第6ペア",
+    statusMatchJa: "第6ペア",
+    x1: 1418,
+    y1: 654,
+    x2: 1362,
+    y2: 468,
+    labelX: 1444,
+    labelY: 526,
+  },
+];
+
+export const MAP_TRAILS: readonly MapTrailDef[] = [
+  // ======================== MADARAO TREE-RUN & POWDER BOWLS ========================
+  {
+    id: "m-powder-theater",
+    resort: "madarao",
+    nameEn: "Powder Theater",
+    nameJa: "パウダーシアター",
+    statusMatchJa: "パウダーシアター",
+    difficulty: "tree",
+    ungroomed: true,
+    zonePath: "M 642,226 C 674,228 706,246 720,282 C 702,326 672,366 638,386 C 618,354 622,282 642,226 Z",
+    labelX: 668,
+    labelY: 304,
+  },
+  {
+    id: "m-powder-wave",
+    resort: "madarao",
+    nameEn: "Powder Wave II",
+    nameJa: "パウダーウェーブ2",
+    statusMatchJa: "パウダーウェーブ2",
+    difficulty: "tree",
+    ungroomed: true,
+    zonePath: "M 632,390 C 668,386 704,404 714,442 C 690,486 654,504 612,494 C 602,456 610,418 632,390 Z",
+    labelX: 658,
+    labelY: 448,
+  },
+  {
+    id: "m-ninja",
+    resort: "madarao",
+    nameEn: "NINJA",
+    nameJa: "NINJA",
+    statusMatchJa: "NINJA",
+    difficulty: "tree",
+    ungroomed: true,
+    zonePath: "M 576,456 C 600,452 618,474 616,512 C 604,548 584,562 562,554 C 556,518 562,480 576,456 Z",
+    labelX: 590,
+    labelY: 506,
+  },
+  {
+    id: "m-crystal-bowl",
+    resort: "madarao",
+    nameEn: "Crystal Bowl",
+    nameJa: "クリスタルボウル",
+    statusMatchJa: "クリスタルボウル",
+    difficulty: "tree",
+    ungroomed: true,
+    zonePath: "M 472,414 C 514,412 544,442 536,506 C 514,564 476,592 442,580 C 434,522 448,454 472,414 Z",
+    labelX: 486,
+    labelY: 496,
+  },
+  {
+    id: "m-river-line",
+    resort: "madarao",
+    nameEn: "River Line",
+    nameJa: "リバーライン",
+    statusMatchJa: "リバーライン",
+    difficulty: "tree",
+    ungroomed: true,
+    zonePath: "M 230,458 C 264,436 302,442 314,478 C 290,522 252,556 218,554 C 206,522 212,482 230,458 Z",
+    labelX: 262,
+    labelY: 502,
+  },
+  {
+    id: "m-rabbit",
+    resort: "madarao",
+    nameEn: "Rabbit Course",
+    nameJa: "ラビットコース",
+    statusMatchJa: "ラビットコース",
+    difficulty: "tree",
+    ungroomed: true,
+    zonePath: "M 206,568 C 234,558 258,576 254,624 C 242,664 218,684 198,676 C 190,636 194,594 206,568 Z",
+    labelX: 224,
+    labelY: 622,
+  },
+  {
+    id: "m-kamoshika",
+    resort: "madarao",
+    nameEn: "Kamoshika Course",
+    nameJa: "カモシカコース",
+    statusMatchJa: "カモシカコース",
+    difficulty: "tree",
+    ungroomed: true,
+    zonePath: "M 366,544 C 394,536 416,562 408,616 C 394,658 368,680 348,670 C 342,626 350,574 366,544 Z",
+    labelX: 378,
+    labelY: 608,
+  },
+  {
+    id: "m-bear",
+    resort: "madarao",
+    nameEn: "Bear Course",
+    nameJa: "ベアーコース",
+    statusMatchJa: "ベアーコース",
+    difficulty: "tree",
+    ungroomed: true,
+    zonePath: "M 426,578 C 454,572 474,598 466,648 C 452,684 428,700 408,690 C 402,650 412,604 426,578 Z",
+    labelX: 438,
+    labelY: 638,
+  },
+  {
+    id: "m-sawa-1",
+    resort: "madarao",
+    nameEn: "SAWA I",
+    nameJa: "SAWA I",
+    statusMatchJa: "SAWA I",
+    difficulty: "tree",
+    ungroomed: true,
+    zonePath: "M 538,700 C 578,688 614,698 618,728 C 594,752 558,762 528,748 C 520,730 524,710 538,700 Z",
+    labelX: 572,
+    labelY: 726,
+  },
+  {
+    id: "m-sawa-2",
+    resort: "madarao",
+    nameEn: "SAWA II",
+    nameJa: "SAWA II",
+    statusMatchJa: "SAWA II",
+    difficulty: "tree",
+    ungroomed: true,
+    zonePath: "M 562,746 C 598,738 626,752 624,776 C 598,796 566,802 542,788 C 538,770 546,754 562,746 Z",
+    labelX: 584,
+    labelY: 772,
+  },
+  {
+    id: "m-sawa-3",
+    resort: "madarao",
+    nameEn: "SAWA III",
+    nameJa: "SAWA III",
+    statusMatchJa: "SAWA III",
+    difficulty: "tree",
+    ungroomed: true,
+    zonePath: "M 526,784 C 560,776 590,788 588,812 C 562,830 526,834 504,820 C 500,804 510,792 526,784 Z",
+    labelX: 548,
+    labelY: 806,
+  },
+
+  // ======================== MADARAO CLASSIC SKI RUNS ========================
+  {
+    id: "m-adventure-aisle",
+    resort: "madarao",
+    nameEn: "Adventure Aisle",
+    nameJa: "アドベンチャーアイル",
+    difficulty: "advanced",
+    path: "M 656,192 C 626,204 590,224 550,256",
+    labelX: 604,
+    labelY: 204,
+  },
+  {
+    id: "m-ocean-view",
+    resort: "madarao",
+    nameEn: "Ocean View",
+    nameJa: "オーシャンビュー",
+    difficulty: "intermediate",
+    path: "M 624,220 C 600,264 576,316 544,386",
+    labelX: 564,
+    labelY: 288,
+  },
+  {
+    id: "m-crystal",
+    resort: "madarao",
+    nameEn: "Crystal",
+    nameJa: "クリスタルコース",
+    difficulty: "intermediate",
+    path: "M 632,226 C 606,306 558,448 486,620 C 454,696 420,764 388,810",
+    labelX: 432,
+    labelY: 734,
+  },
+  {
+    id: "m-giant",
+    resort: "madarao",
+    nameEn: "Giant",
+    nameJa: "ジャイアントコース",
+    difficulty: "intermediate",
+    path: "M 544,258 C 482,312 426,386 368,510 C 334,586 308,684 286,784",
+    labelX: 416,
+    labelY: 372,
+  },
+  {
+    id: "m-world-cup",
+    resort: "madarao",
+    nameEn: "World Cup",
+    nameJa: "ワールドカップモーグル",
+    difficulty: "advanced",
+    path: "M 452,306 C 362,346 270,402 182,482 C 122,542 74,624 56,746",
+    labelX: 206,
+    labelY: 422,
+  },
+  {
+    id: "m-champion",
+    resort: "madarao",
+    nameEn: "Champion",
+    nameJa: "チャンピオンコース",
+    difficulty: "advanced",
+    path: "M 432,386 C 340,420 248,472 174,562 C 138,616 124,690 120,768",
+    labelX: 294,
+    labelY: 428,
+  },
+  {
+    id: "m-carving",
+    resort: "madarao",
+    nameEn: "Carving",
+    nameJa: "カービングコース",
+    difficulty: "intermediate",
+    path: "M 326,482 C 282,538 250,626 230,746",
+    labelX: 256,
+    labelY: 572,
+  },
+  {
+    id: "m-traverse",
+    resort: "madarao",
+    nameEn: "Traverse",
+    nameJa: "トラバース",
+    difficulty: "beginner",
+    path: "M 548,376 C 506,392 464,404 426,406",
+    labelX: 490,
+    labelY: 392,
+  },
+  {
+    id: "m-sky-love-m",
+    resort: "madarao",
+    nameEn: "Sky Love (Madarao)",
+    nameJa: "スカイラブコース",
+    difficulty: "beginner",
+    path: "M 716,496 C 676,554 620,626 554,686 C 510,726 472,764 432,798",
+    labelX: 676,
+    labelY: 616,
+  },
+  {
+    id: "m-skyview",
+    resort: "madarao",
+    nameEn: "Skyview",
+    nameJa: "スカイビューコース",
+    difficulty: "beginner",
+    path: "M 588,754 C 520,794 456,824 388,832",
+    labelX: 470,
+    labelY: 822,
+  },
+  {
+    id: "m-paradise",
+    resort: "madarao",
+    nameEn: "Paradise / Beginner",
+    nameJa: "パラダイス・初心者コース",
+    difficulty: "beginner",
+    path: "M 342,764 C 292,796 242,812 180,816 C 122,818 80,800 58,768",
+    labelX: 162,
+    labelY: 800,
+  },
+  {
+    id: "m-snow-park",
+    resort: "madarao",
+    nameEn: "Snow Park",
+    nameJa: "スノーパーク",
+    statusMatchJa: "スノーパーク",
+    difficulty: "park",
+    zonePath: "M 316,740 L 372,734 L 376,768 L 320,774 Z",
+    labelX: 346,
+    labelY: 756,
+  },
+
+  // ======================== TANGRAM TREE-RUN ZONES ========================
+  {
+    id: "t-anzu",
+    resort: "tangram",
+    nameEn: "Anzu Downhill",
+    nameJa: "あんずダウンヒル",
+    statusMatchJa: "あんずダウンヒル",
+    difficulty: "tree",
+    lengthM: 500,
+    avgPitchDeg: 20,
+    maxPitchDeg: 30,
+    ungroomed: true,
+    zonePath: "M 822,476 C 858,470 890,494 888,538 C 872,570 836,580 812,560 C 804,524 808,494 822,476 Z",
+    labelX: 848,
+    labelY: 526,
+  },
+  {
+    id: "t-momo",
+    resort: "tangram",
+    nameEn: "Momo Downhill",
+    nameJa: "ももダウンヒル",
+    statusMatchJa: "ももダウンヒル",
+    difficulty: "tree",
+    lengthM: 410,
+    avgPitchDeg: 20,
+    maxPitchDeg: 30,
+    ungroomed: true,
+    zonePath: "M 862,598 C 896,592 924,614 918,648 C 898,672 864,678 844,660 C 838,632 846,610 862,598 Z",
+    labelX: 882,
+    labelY: 636,
+  },
+  {
+    id: "t-ringo",
+    resort: "tangram",
+    nameEn: "Ringo Land",
+    nameJa: "りんごランド",
+    statusMatchJa: "りんごランド",
+    difficulty: "tree",
+    lengthM: 120,
+    avgPitchDeg: 10,
+    maxPitchDeg: 10,
+    ungroomed: true,
+    zonePath: "M 1054,486 C 1084,480 1110,498 1106,528 C 1090,548 1060,552 1044,536 C 1038,514 1042,496 1054,486 Z",
+    labelX: 1074,
+    labelY: 518,
+  },
+  {
+    id: "t-budouzawa",
+    resort: "tangram",
+    nameEn: "Budouzawa",
+    nameJa: "ぶどう沢",
+    statusMatchJa: "ぶどう沢",
+    difficulty: "tree",
+    lengthM: 250,
+    avgPitchDeg: 15,
+    maxPitchDeg: 18,
+    ungroomed: true,
+    zonePath: "M 1108,412 C 1138,408 1160,428 1154,458 C 1136,478 1108,480 1094,462 C 1090,440 1096,422 1108,412 Z",
+    labelX: 1126,
+    labelY: 446,
+  },
+  {
+    id: "t-budoudani",
+    resort: "tangram",
+    nameEn: "Budoudani",
+    nameJa: "ぶどう谷",
+    statusMatchJa: "ぶどう谷",
+    difficulty: "tree",
+    lengthM: 280,
+    avgPitchDeg: 18,
+    maxPitchDeg: 28,
+    ungroomed: true,
+    zonePath: "M 1152,462 C 1184,458 1206,478 1200,508 C 1182,528 1154,530 1140,512 C 1136,490 1140,472 1152,462 Z",
+    labelX: 1170,
+    labelY: 496,
+  },
+
+  // ======================== TANGRAM CLASSIC SKI RUNS ========================
+  {
+    id: "t-sky-love",
+    resort: "tangram",
+    nameEn: "Sky Love Line",
+    nameJa: "スカイラブライン",
+    statusMatchJa: "スカイラブライン",
+    difficulty: "advanced",
+    lengthM: 500,
+    avgPitchDeg: 15,
+    maxPitchDeg: 28,
+    path: "M 744,238 C 770,282 794,344 824,412",
+    labelX: 814,
+    labelY: 276,
+  },
+  {
+    id: "t-kings-slalom",
+    resort: "tangram",
+    nameEn: "King's Slalom",
+    nameJa: "キングススラローム",
+    statusMatchJa: "キングススラローム",
+    difficulty: "advanced",
+    lengthM: 700,
+    avgPitchDeg: 22,
+    maxPitchDeg: 33,
+    ungroomed: true,
+    path: "M 754,234 C 814,274 872,334 912,418",
+    labelX: 856,
+    labelY: 312,
+  },
+  {
+    id: "t-primary",
+    resort: "tangram",
+    nameEn: "Primary Line",
+    nameJa: "プライマリーライン",
+    statusMatchJa: "プライマリーライン",
+    difficulty: "beginner",
+    lengthM: 1980,
+    avgPitchDeg: 10,
+    maxPitchDeg: 21,
+    path: "M 762,456 C 756,548 776,632 848,690 C 932,732 1044,742 1146,724",
+    labelX: 786,
+    labelY: 608,
+  },
+  {
+    id: "t-jack-downhill",
+    resort: "tangram",
+    nameEn: "Jack Downhill",
+    nameJa: "ジャックダウンヒル",
+    statusMatchJa: "ジャックダウンヒル",
+    difficulty: "intermediate",
+    lengthM: 700,
+    avgPitchDeg: 20,
+    maxPitchDeg: 29,
+    ungroomed: true,
+    path: "M 808,540 C 844,588 892,638 962,676",
+    labelX: 888,
+    labelY: 676,
+  },
+  {
+    id: "t-family",
+    resort: "tangram",
+    nameEn: "Family Line",
+    nameJa: "ファミリーライン",
+    statusMatchJa: "ファミリーライン",
+    difficulty: "beginner",
+    lengthM: 630,
+    avgPitchDeg: 12,
+    maxPitchDeg: 18,
+    path: "M 924,560 C 974,606 1034,658 1138,708",
+    labelX: 988,
+    labelY: 644,
+  },
+  {
+    id: "t-multiplay",
+    resort: "tangram",
+    nameEn: "Multiplay Line",
+    nameJa: "マルチプレイライン",
+    statusMatchJa: "マルチプレイライン",
+    difficulty: "beginner",
+    lengthM: 560,
+    avgPitchDeg: 14,
+    maxPitchDeg: 17,
+    path: "M 964,512 C 1020,564 1084,624 1158,696",
+    labelX: 998,
+    labelY: 574,
+  },
+  {
+    id: "t-heartland",
+    resort: "tangram",
+    nameEn: "Heartland Line",
+    nameJa: "ハートランドライン",
+    statusMatchJa: "ハートランドライン",
+    difficulty: "beginner",
+    lengthM: 610,
+    avgPitchDeg: 13,
+    maxPitchDeg: 19,
+    path: "M 994,486 C 1054,540 1118,608 1184,686",
+    labelX: 1110,
+    labelY: 588,
+  },
+  {
+    id: "t-queens-upper",
+    resort: "tangram",
+    nameEn: "Queen's Downhill",
+    nameJa: "クイーンズダウンヒル",
+    statusMatchJa: "クイーンズダウンヒル",
+    difficulty: "advanced",
+    lengthM: 1018,
+    avgPitchDeg: 17,
+    maxPitchDeg: 31,
+    path: "M 1032,316 C 1012,374 1014,432 1032,494 C 1052,556 1106,620 1192,684",
+    labelX: 1012,
+    labelY: 422,
+  },
+  {
+    id: "t-zigzag",
+    resort: "tangram",
+    nameEn: "Zigzag Line",
+    nameJa: "ジグザグライン",
+    statusMatchJa: "ジグザグライン",
+    difficulty: "beginner",
+    lengthM: 700,
+    avgPitchDeg: 7,
+    maxPitchDeg: 18,
+    path: "M 1044,316 C 1072,344 1046,374 1082,402 C 1106,422 1080,452 1118,480",
+    labelX: 1082,
+    labelY: 378,
+  },
+  {
+    id: "t-forest",
+    resort: "tangram",
+    nameEn: "Forest Line",
+    nameJa: "フォレストライン",
+    statusMatchJa: "フォレストライン",
+    difficulty: "intermediate",
+    lengthM: 1400,
+    avgPitchDeg: 12,
+    maxPitchDeg: 26,
+    path: "M 1054,312 C 1146,348 1236,392 1326,448 C 1368,478 1344,540 1284,626 C 1262,658 1246,680 1230,694",
+    labelX: 1218,
+    labelY: 382,
+  },
+  {
+    id: "t-green",
+    resort: "tangram",
+    nameEn: "Green Line",
+    nameJa: "グリーンライン",
+    statusMatchJa: "グリーンライン",
+    difficulty: "beginner",
+    lengthM: 610,
+    avgPitchDeg: 10,
+    maxPitchDeg: 12,
+    path: "M 1142,386 C 1206,424 1254,484 1266,574 C 1268,622 1252,664 1234,692",
+    labelX: 1214,
+    labelY: 454,
+  },
+  {
+    id: "t-white",
+    resort: "tangram",
+    nameEn: "White Line",
+    nameJa: "ホワイトライン",
+    statusMatchJa: "ホワイトライン",
+    difficulty: "intermediate",
+    lengthM: 120,
+    avgPitchDeg: 26,
+    maxPitchDeg: 31,
+    ungroomed: true,
+    path: "M 1270,468 C 1288,522 1292,578 1272,642",
+    labelX: 1296,
+    labelY: 544,
+  },
+  {
+    id: "t-village",
+    resort: "tangram",
+    nameEn: "Village Line",
+    nameJa: "ビレッジライン",
+    statusMatchJa: "ビレッジライン",
+    difficulty: "advanced",
+    lengthM: 700,
+    avgPitchDeg: 18,
+    maxPitchDeg: 35,
+    ungroomed: true,
+    path: "M 1340,452 C 1384,484 1408,546 1412,638",
+    labelX: 1382,
+    labelY: 446,
+  },
+  {
+    id: "t-pantan",
+    resort: "tangram",
+    nameEn: "Pantan Line",
+    nameJa: "パンタンライン",
+    statusMatchJa: "パンタンライン",
+    difficulty: "beginner",
+    lengthM: 500,
+    avgPitchDeg: 12,
+    maxPitchDeg: 20,
+    path: "M 1356,472 C 1332,524 1326,578 1358,644 C 1382,664 1398,662 1414,654",
+    labelX: 1344,
+    labelY: 580,
+  },
+];
+
+export interface ForestPolygonDef {
+  /** Soft organic shaded under-canopy SVG path */
+  canopyPath: string;
+  /** Exact closed polygon vertices [x, y] used for even jittered-hex conifer fill */
+  polygon: ReadonlyArray<[number, number]>;
+  /** Tree scale range [minScale, maxScale] */
+  scale: [number, number];
+  /** Spacing [dx, dy] in SVG units */
+  spacing: [number, number];
+}
+
+/**
+ * Exact forest canopy polygons strictly inside Mt. Madarao's mountain silhouette
+ * (zero overflow into sky or Lake Nojiri; filled evenly via jittered hex-grid point-in-polygon).
+ */
+export const MAP_FOREST_POLYGONS: readonly ForestPolygonDef[] = [
+  // 1. Madarao far-left wooded flank (strictly below the left mountain ridge line)
+  {
+    canopyPath:
+      "M 0,535 C 94,474 192,414 294,356 C 350,324 404,294 450,274 C 362,338 258,406 164,494 C 104,558 64,644 48,766 C 58,804 86,824 120,832 L 0,836 Z",
+    polygon: [
+      [0, 540], [95, 480], [195, 420], [295, 362], [385, 312], [442, 282],
+      [352, 348], [252, 416], [164, 496], [106, 564], [68, 650], [50, 766],
+      [78, 814], [116, 832], [0, 836],
+    ],
+    scale: [0.64, 0.92],
+    spacing: [20, 18],
+  },
+  // 2. Madarao / Tangram central forested divide & lower valley shelf
+  {
+    canopyPath:
+      "M 704,556 C 734,540 762,556 768,612 C 774,678 814,734 886,762 C 958,782 1034,784 1100,776 C 1092,812 1052,836 984,846 C 884,854 762,856 636,850 C 624,812 642,752 670,690 C 688,642 694,594 704,556 Z",
+    polygon: [
+      [706, 558], [740, 548], [764, 578], [770, 636], [794, 700], [848, 746],
+      [924, 772], [1014, 782], [1096, 778], [1082, 814], [1032, 836], [944, 848],
+      [818, 854], [638, 850], [634, 796], [658, 722], [688, 640],
+    ],
+    scale: [0.72, 0.98],
+    spacing: [21, 19],
+  },
+  // 3. Upper-center Tangram forested ridge between King's Slalom & Queen's Downhill
+  {
+    canopyPath:
+      "M 868,268 C 912,278 962,290 1004,302 C 986,356 984,412 1000,470 C 966,462 936,438 912,396 C 890,348 874,306 868,268 Z",
+    polygon: [
+      [872, 274], [934, 288], [998, 304], [988, 360], [990, 418], [996, 468],
+      [962, 458], [930, 424], [904, 372], [882, 318],
+    ],
+    scale: [0.58, 0.82],
+    spacing: [19, 17],
+  },
+  // 4. Tangram far-right & Lake Nojiri shoulder flank (strictly below the mountain ridgeline)
+  {
+    canopyPath:
+      "M 1098,308 C 1228,360 1396,428 1600,540 L 1600,766 C 1510,774 1430,782 1364,790 C 1388,744 1428,704 1448,646 C 1456,574 1430,492 1370,444 C 1282,388 1190,346 1098,308 Z",
+    polygon: [
+      [1106, 316], [1228, 368], [1364, 428], [1490, 492], [1600, 548],
+      [1600, 766], [1484, 778], [1368, 790], [1406, 728], [1446, 650],
+      [1450, 574], [1424, 496], [1366, 444], [1268, 386], [1180, 344],
+    ],
+    scale: [0.64, 0.96],
+    spacing: [21, 19],
+  },
+  // 5. Lower foreground treeline shelf east of Hotel Tangram road (above Route 504)
+  {
+    canopyPath:
+      "M 1318,790 C 1404,778 1498,768 1600,760 L 1600,792 C 1498,800 1404,812 1318,822 Z",
+    polygon: [
+      [1320, 792], [1458, 774], [1600, 762], [1600, 790], [1458, 804], [1320, 818],
+    ],
+    scale: [0.68, 0.9],
+    spacing: [20, 17],
+  },
+];
+
+/**
+ * Exact polygons for each shaded tree-run bowl so trees fill every green bowl evenly.
+ */
+export const MAP_TREE_BOWL_POLYGONS: ReadonlyArray<{
+  polygon: ReadonlyArray<[number, number]>;
+  scale: [number, number];
+}> = [
+  // Powder Theater
+  { polygon: [[642, 232], [692, 246], [716, 282], [692, 336], [642, 380], [622, 326], [630, 266]], scale: [0.5, 0.68] },
+  // Powder Wave II
+  { polygon: [[632, 394], [690, 398], [710, 440], [678, 486], [616, 490], [608, 438]], scale: [0.54, 0.72] },
+  // NINJA
+  { polygon: [[576, 460], [612, 472], [612, 524], [584, 554], [562, 542], [564, 490]], scale: [0.54, 0.7] },
+  // Crystal Bowl
+  { polygon: [[474, 418], [528, 432], [534, 504], [504, 566], [446, 574], [440, 504], [456, 446]], scale: [0.58, 0.78] },
+  // River Line
+  { polygon: [[232, 460], [292, 446], [310, 478], [278, 530], [222, 548], [212, 502]], scale: [0.56, 0.76] },
+  // Rabbit Course
+  { polygon: [[208, 570], [250, 574], [250, 636], [220, 676], [198, 660], [198, 602]], scale: [0.58, 0.76] },
+  // Kamoshika Course
+  { polygon: [[368, 546], [408, 558], [404, 624], [374, 670], [350, 656], [354, 588]], scale: [0.58, 0.78] },
+  // Bear Course
+  { polygon: [[428, 580], [466, 594], [462, 654], [432, 690], [410, 676], [414, 616]], scale: [0.58, 0.78] },
+  // SAWA I, II, III
+  { polygon: [[538, 702], [602, 696], [614, 728], [578, 754], [530, 744], [526, 718]], scale: [0.58, 0.76] },
+  { polygon: [[562, 748], [618, 748], [620, 776], [578, 796], [544, 784], [548, 762]], scale: [0.58, 0.76] },
+  { polygon: [[528, 786], [582, 784], [584, 810], [548, 828], [508, 816], [514, 798]], scale: [0.58, 0.76] },
+  // Tangram Anzu, Momo, Ringo, Budouzawa, Budoudani
+  { polygon: [[824, 478], [876, 484], [886, 536], [856, 570], [814, 556], [810, 506]], scale: [0.56, 0.74] },
+  { polygon: [[862, 600], [912, 606], [914, 646], [878, 670], [846, 656], [848, 620]], scale: [0.58, 0.76] },
+  { polygon: [[1054, 488], [1100, 492], [1102, 528], [1074, 546], [1046, 532], [1046, 504]], scale: [0.54, 0.72] },
+  { polygon: [[1108, 414], [1150, 420], [1150, 458], [1122, 474], [1096, 458], [1098, 430]], scale: [0.52, 0.7] },
+  { polygon: [[1152, 464], [1196, 470], [1196, 508], [1168, 524], [1142, 508], [1144, 480]], scale: [0.54, 0.72] },
+];
+
+export function serializeTrailMapBundle(): string {
+  return JSON.stringify({
+    presets: MAP_VIEW_PRESETS,
+    lifts: MAP_LIFTS,
+    trails: MAP_TRAILS,
+    forestPolygons: MAP_FOREST_POLYGONS,
+    treeBowls: MAP_TREE_BOWL_POLYGONS,
+  });
+}
