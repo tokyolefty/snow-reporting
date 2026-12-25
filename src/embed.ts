@@ -422,14 +422,15 @@ export function renderCommercialEmbedHtml(): string {
     <div class="panel" id="map-panel" style="display:none;">
       <div class="panel-head">
         <h3 id="map-heading">Mt. Madarao &amp; Tangram Trail Map</h3>
-        <a class="btn" href="https://openskimap.org/#13.4/36.8515/138.2775" target="_blank" rel="noreferrer" id="map-full-link">Open Full Map &#8599;</a>
+        <a class="btn" href="/embed/trail-map" target="_blank" rel="noreferrer" id="map-full-link">Open Full Map &#8599;</a>
       </div>
       <iframe
         id="trail-iframe"
         class="map-box"
+        style="height: 680px;"
         title="Madarao and Tangram Interactive Trail Map"
         loading="lazy"
-        src="https://openskimap.org/#13.4/36.8515/138.2775"
+        src="/embed/trail-map"
       ></iframe>
     </div>
 
@@ -564,6 +565,12 @@ export function renderCommercialEmbedHtml(): string {
         b.setAttribute("aria-pressed", String(b.getAttribute("data-slr") === state.slr))
       );
       document.getElementById("map-heading").textContent = t.mapHead;
+      const mapUrl = "/embed/trail-map?lang=" + state.lang + (params.get("theme") === "dark" ? "&theme=dark" : "");
+      const trailIframe = document.getElementById("trail-iframe");
+      if (trailIframe && trailIframe.getAttribute("src") !== mapUrl) {
+        trailIframe.setAttribute("src", mapUrl);
+      }
+      document.getElementById("map-full-link").href = mapUrl;
       document.getElementById("map-full-link").innerHTML = t.openMap + " &#8599;";
       document.getElementById("footer").innerHTML = "<span>" + t.credit + "</span>";
 

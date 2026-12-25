@@ -3,6 +3,7 @@ import { fetchNearbyAmedasObservations } from "./amedas.ts";
 import { getBrandLogoPng } from "./brandAssets.ts";
 import { renderDashboardHtml } from "./dashboard.ts";
 import { renderCommercialEmbedHtml } from "./embed.ts";
+import { renderTrailMapEmbedHtml } from "./trailMapEmbed.ts";
 import { getCommercialForecast } from "./metNorway.ts";
 import { getCachedResortStatuses } from "./resortStatus.ts";
 import { AMEDAS_STATIONS, RESORTS } from "./resorts.ts";
@@ -69,6 +70,17 @@ export default {
       // Commercial-safe embeddable widget for accommodation sites (MET Norway CC BY 4.0 + JMA)
       if (pathname === "/embed/madarao" || pathname === "/embed") {
         return new Response(renderCommercialEmbedHtml(), {
+          status: 200,
+          headers: {
+            "Content-Type": "text/html; charset=utf-8",
+            "Cache-Control": "public, max-age=300",
+          },
+        });
+      }
+
+      // Standalone embeddable Mt. Madarao & Tangram live interactive trail map
+      if (pathname === "/embed/trail-map" || pathname === "/embed/map") {
+        return new Response(renderTrailMapEmbedHtml(), {
           status: 200,
           headers: {
             "Content-Type": "text/html; charset=utf-8",
@@ -342,6 +354,7 @@ export default {
             endpoints: [
               "/",
               "/embed/madarao",
+              "/embed/trail-map",
               "/api/commercial/forecast?resorts=madarao,tangram",
               "/api/dashboard?resort=madarao&elevation=1000",
               "/api/status",
