@@ -409,6 +409,10 @@ export function renderCommercialEmbedHtml(): string {
           <button type="button" data-lang="en" aria-pressed="true">EN</button>
           <button type="button" data-lang="ja" aria-pressed="false">日本語</button>
         </div>
+        <div class="segmented" id="unit-btns">
+          <button type="button" data-temp-unit="C" aria-pressed="true">&deg;C</button>
+          <button type="button" data-temp-unit="F" aria-pressed="false">&deg;F</button>
+        </div>
         <div class="segmented" id="slr-btns">
           <button type="button" data-slr="madapow" aria-pressed="true">Madapow SLR</button>
           <button type="button" data-slr="conservative" aria-pressed="false">8:1 Base</button>
@@ -511,6 +515,7 @@ export function renderCommercialEmbedHtml(): string {
 
     const state = {
       lang: params.get("lang") === "ja" ? "ja" : "en",
+      tempUnit: (params.get("unit") || "").toUpperCase() === "F" ? "F" : "C",
       slr: params.get("slr") === "conservative" ? "conservative" : "madapow",
       selectedId: params.get("resort") || "madarao",
       band: params.get("band") || "mid",
@@ -526,7 +531,14 @@ export function renderCommercialEmbedHtml(): string {
 
     const tr = () => TEXT[state.lang];
     const fmtCm = (v) => (v < 0.5 ? "0" : v < 10 ? v.toFixed(1).replace(/\\.0$/, "") : String(Math.round(v)));
-    const fmtT = (v) => (v === null || v === undefined ? "n/a" : (Math.round(v) > 0 ? "+" : "") + Math.round(v) + "°");
+    const fmtT = (v, compact = false) => {
+      if (v === null || v === undefined) return "n/a";
+      if (state.tempUnit === "F") {
+        return Math.round((v * 9) / 5 + 32) + (compact ? "°" : "°F");
+      }
+      const r = Math.round(v);
+      return (r > 0 ? "+" : "") + r + (compact ? "°" : "°C");
+    };
     const sv = (o, k) => (state.slr === "conservative" && typeof o[k + "Conservative"] === "number" ? o[k + "Conservative"] : o[k] ?? 0);
 
     function notifyHeight() {
@@ -541,6 +553,13 @@ export function renderCommercialEmbedHtml(): string {
     document.querySelectorAll("#lang-btns button").forEach((b) => {
       b.addEventListener("click", () => {
         state.lang = b.getAttribute("data-lang");
+        render();
+      });
+    });
+
+    document.querySelectorAll("#unit-btns button").forEach((b) => {
+      b.addEventListener("click", () => {
+        state.tempUnit = b.getAttribute("data-temp-unit") === "F" ? "F" : "C";
         render();
       });
     });
@@ -560,6 +579,9 @@ export function renderCommercialEmbedHtml(): string {
       document.querySelector('[data-slr="conservative"]').textContent = t.slrC;
       document.querySelectorAll("#lang-btns button").forEach((b) =>
         b.setAttribute("aria-pressed", String(b.getAttribute("data-lang") === state.lang))
+      );
+      document.querySelectorAll("#unit-btns button").forEach((b) =>
+        b.setAttribute("aria-pressed", String(b.getAttribute("data-temp-unit") === state.tempUnit))
       );
       document.querySelectorAll("#slr-btns button").forEach((b) =>
         b.setAttribute("aria-pressed", String(b.getAttribute("data-slr") === state.slr))
@@ -603,7 +625,7 @@ export function renderCommercialEmbedHtml(): string {
             '<div class="metric ' + (s72 >= 15 ? "snow" : "") + '"><div class="metric-label">' + t.n72 + '</div><div class="metric-val num">' + fmtCm(s72) + " cm</div></div>" +
             '<div class="metric"><div class="metric-label">' + t.n7d + '</div><div class="metric-val num">' + fmtCm(s7d) + " cm</div></div>" +
             "</div>" +
-            '<div class="fl-row ' + (cold ? "" : "warm") + '"><span>' + (cold ? t.snowBase : t.snowHigh) + '</span><span class="num">0°C ' + mid.current.freezingLevelM + "m</span></div>" +
+            '<div class="fl-row ' + (cold ? "" : "warm") + '"><span>' + (cold ? t.snowBase : t.snowHigh) + '</span><span class="num">' + (state.tempUnit === "F" ? "32°F " : "0°C ") + mid.current.freezingLevelM + "m</span></div>" +
             "</div>"
           );
         })
@@ -700,8 +722,8 @@ export function renderCommercialEmbedHtml(): string {
         '<tr><td class="row-label">' + t.rain + "</td>" +
         flat.map((p) => '<td class="num ' + (p.end ? "day-end" : "") + '">' + (p.rainMm >= 0.5 ? '<span class="rain">' + p.rainMm.toFixed(1) + "</span>" : '<span class="zero">0</span>') + "</td>").join("") +
         "</tr>" +
-        '<tr><td class="row-label">' + t.temp + "</td>" +
-        flat.map((p) => '<td class="num ' + (p.end ? "day-end" : "") + '"><strong>' + fmtT(p.tempMaxC) + '</strong><div class="zero">' + fmtT(p.tempMinC) + "</div></td>").join("") +
+        '<tr><td class="row-label">' + t.temp + " (°" + state.tempUnit + ")</td>" +
+        flat.map((p) => '<td class="num ' + (p.end ? "day-end" : "") + '"><strong>' + fmtT(p.tempMaxC, true) + '</strong><div class="zero">' + fmtT(p.tempMinC, true) + "</div></td>").join("") +
         "</tr>" +
         '<tr><td class="row-label">' + t.fl + "</td>" +
         flat.map((p) => '<td class="num ' + (p.snowLineMaxM > band.elevationM ? "fl-warm" : "fl-cold") + " " + (p.end ? "day-end" : "") + '">' + p.freezingLevelMaxM + "</td>").join("") +

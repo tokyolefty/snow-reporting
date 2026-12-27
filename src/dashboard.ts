@@ -2082,6 +2082,11 @@ export function renderDashboardHtml(): string {
           <button type="button" data-lang="ja" aria-pressed="false">日本語</button>
         </div>
 
+        <div class="segmented" id="temp-unit-toggle" role="group" aria-label="Temperature unit">
+          <button type="button" data-temp-unit="C" aria-pressed="true">&deg;C</button>
+          <button type="button" data-temp-unit="F" aria-pressed="false">&deg;F</button>
+        </div>
+
         <button type="button" class="btn btn-icon" id="theme-toggle">Light</button>
         <button type="button" class="btn btn-icon" id="refresh-btn">Refresh</button>
       </div>
@@ -2673,12 +2678,20 @@ export function renderDashboardHtml(): string {
         : localStorage.getItem("madarao-snow-lang") === "ja"
         ? "ja"
         : "en";
+    const unitParam = (params.get("unit") || "").toUpperCase();
+    const initialTempUnit =
+      unitParam === "F" || unitParam === "C"
+        ? unitParam
+        : localStorage.getItem("mdk-snow-temp-unit") === "F"
+        ? "F"
+        : "C";
 
     const DEFAULT_RESORT_ID = params.get("resort") || "tangram";
     const isKiosk = params.get("kiosk") === "1";
 
     const state = {
       lang: initialLang,
+      tempUnit: initialTempUnit,
       data: null,
       forecastCache: new Map(),
       activeTab: validTabs.includes(params.get("tab")) ? params.get("tab") : "forecast",
@@ -2965,6 +2978,9 @@ export function renderDashboardHtml(): string {
       document.querySelectorAll("#lang-toggle [data-lang]").forEach((btn) => {
         btn.setAttribute("aria-pressed", String(btn.getAttribute("data-lang") === state.lang));
       });
+      document.querySelectorAll("#temp-unit-toggle [data-temp-unit]").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.getAttribute("data-temp-unit") === state.tempUnit));
+      });
       updateClock();
     }
 
@@ -2975,8 +2991,19 @@ export function renderDashboardHtml(): string {
       renderAll();
     }
 
+    function setTempUnit(unit) {
+      state.tempUnit = unit === "F" ? "F" : "C";
+      localStorage.setItem("mdk-snow-temp-unit", state.tempUnit);
+      applyStaticTranslations();
+      renderAll();
+    }
+
     document.querySelectorAll("#lang-toggle [data-lang]").forEach((btn) => {
       btn.addEventListener("click", () => setLanguage(btn.getAttribute("data-lang")));
+    });
+
+    document.querySelectorAll("#temp-unit-toggle [data-temp-unit]").forEach((btn) => {
+      btn.addEventListener("click", () => setTempUnit(btn.getAttribute("data-temp-unit")));
     });
 
     // Theme setup (defaults to dark Kuma Navy chalet theme)
@@ -3349,10 +3376,14 @@ export function renderDashboardHtml(): string {
       return String(Math.round(val));
     }
 
-    function fmtTemp(val) {
+    function fmtTemp(val, compact = false) {
       if (val === null || val === undefined) return "n/a";
+      if (state.tempUnit === "F") {
+        const f = Math.round((val * 9) / 5 + 32);
+        return f + (compact ? "°" : "°F");
+      }
       const r = Math.round(val);
-      return (r > 0 ? "+" : "") + r + "°";
+      return (r > 0 ? "+" : "") + r + (compact ? "°" : "°C");
     }
 
     function badgeClass(condition) {
@@ -3507,7 +3538,7 @@ export function renderDashboardHtml(): string {
       u.searchParams.set("type", "map");
       u.searchParams.set("location", "coordinates");
       u.searchParams.set("metricRain", "mm");
-      u.searchParams.set("metricTemp", "°C");
+      u.searchParams.set("metricTemp", state.tempUnit === "F" ? "°F" : "°C");
       u.searchParams.set("metricWind", "km/h");
       u.searchParams.set("zoom", String(zoom));
       u.searchParams.set("overlay", overlay);
@@ -5407,9 +5438,9 @@ export function renderDashboardHtml(): string {
             '<td class="num ' +
             (p.isDayEnd ? "day-end" : "") +
             '"><strong>' +
-            fmtTemp(p.tempMaxC) +
+            fmtTemp(p.tempMaxC, true) +
             '</strong><div style="font-size:0.72rem;color:var(--ink-muted);">' +
-            fmtTemp(p.tempMinC) +
+            fmtTemp(p.tempMinC, true) +
             "</div></td>"
         )
         .join("");
@@ -5509,7 +5540,7 @@ export function renderDashboardHtml(): string {
         '<tr><td class="row-label"><span class="row-label-inner">' + uiIcon("sun", 14) + escapeHtml(t.rowCond) + "</span></td>" + condRow + "</tr>" +
         '<tr><td class="row-label"><span class="row-label-inner">' + uiIcon("snowflake", 14) + escapeHtml(t.rowSnow) + "</span></td>" + snowRow + "</tr>" +
         rainRow +
-        '<tr><td class="row-label"><span class="row-label-inner">' + uiIcon("temp", 14) + escapeHtml(t.rowTemp) + "</span></td>" + tempRow + "</tr>" +
+        '<tr><td class="row-label"><span class="row-label-inner">' + uiIcon("temp", 14) + escapeHtml(t.rowTemp + " (°" + state.tempUnit + ")") + "</span></td>" + tempRow + "</tr>" +
         '<tr><td class="row-label"><span class="row-label-inner">' + uiIcon("wind", 14) + escapeHtml(t.rowWind) + "</span></td>" + windRow + "</tr>" +
         "</tbody>" +
         "</table>" +
