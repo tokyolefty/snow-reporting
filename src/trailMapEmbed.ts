@@ -350,15 +350,15 @@ export function renderTrailMapEmbedHtml(): string {
     .map-inspector {
       position: absolute;
       left: 12px;
-      bottom: 12px;
-      max-width: 340px;
-      min-width: 230px;
-      background: rgba(24, 34, 47, 0.95);
-      color: #f9f8f6;
-      border: 1px solid rgba(205, 174, 114, 0.72);
+      top: 12px;
+      max-width: 360px;
+      min-width: 240px;
+      background: rgba(20, 30, 43, 0.96);
+      color: #ffffff;
+      border: 1.5px solid rgba(205, 174, 114, 0.82);
       border-radius: var(--radius-md);
-      padding: 12px 14px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      padding: 10px 13px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48);
       backdrop-filter: blur(8px);
       z-index: 5;
       display: none;
@@ -370,33 +370,34 @@ export function renderTrailMapEmbedHtml(): string {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 6px;
+      gap: 8px;
+      margin-bottom: 4px;
     }
 
     .map-inspector-title {
       font-family: var(--font-display);
-      font-size: 1.22rem;
-      font-weight: 600;
+      font-size: 1.4rem;
+      font-weight: 700;
       line-height: 1.12;
-      color: #f9f8f6;
+      color: #ffffff;
     }
 
     .map-inspector-sub {
-      font-size: 0.74rem;
-      color: #c9c4ba;
+      font-size: 0.88rem;
+      color: #e2ddd3;
       margin-top: 2px;
+      line-height: 1.3;
     }
 
     .map-inspector-close {
       appearance: none;
-      border: 1px solid rgba(205, 174, 114, 0.4);
-      background: rgba(43, 61, 82, 0.7);
-      color: #f9f8f6;
-      width: 28px;
-      height: 28px;
+      border: 1px solid rgba(205, 174, 114, 0.5);
+      background: rgba(43, 61, 82, 0.78);
+      color: #ffffff;
+      width: 30px;
+      height: 30px;
       border-radius: 3px;
-      font-size: 1rem;
+      font-size: 1.15rem;
       line-height: 1;
       cursor: pointer;
       flex-shrink: 0;
@@ -406,18 +407,24 @@ export function renderTrailMapEmbedHtml(): string {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
-      margin-top: 8px;
-      font-size: 0.75rem;
+      gap: 5px;
+      margin-top: 6px;
+      font-size: 0.86rem;
+    }
+
+    .map-inspector-meta .status-pill,
+    .map-inspector-meta .groom-tag {
+      font-size: 0.82rem;
+      padding: 3px 9px;
     }
 
     .map-inspector-note {
-      margin-top: 8px;
-      padding-top: 7px;
-      border-top: 1px solid rgba(205, 174, 114, 0.25);
-      font-size: 0.75rem;
-      color: #e2c994;
-      line-height: 1.42;
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(205, 174, 114, 0.28);
+      font-size: 0.9rem;
+      color: #f0dbab;
+      line-height: 1.38;
     }
 
     .status-pill {
