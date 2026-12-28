@@ -1,3 +1,4 @@
+import { serializeGreenSeasonBundle } from "./greenSeason.ts";
 import { serializeTrailMapBundle } from "./trailMap.ts";
 
 export function renderDashboardHtml(): string {
@@ -1406,6 +1407,251 @@ export function renderDashboardHtml(): string {
       background: #ef4444;
     }
 
+    body.map-fs-open {
+      overflow: hidden;
+    }
+
+    #custom-trail-wrap.is-fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      display: flex !important;
+      flex-direction: column;
+      background: #0d1a2a;
+    }
+
+    .map-fs-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 16px;
+      background: #141f2d;
+      border-bottom: 1px solid rgba(205, 174, 114, 0.35);
+      color: #f9f8f6;
+      flex-shrink: 0;
+    }
+
+    #custom-trail-wrap.is-fullscreen .map-fs-bar {
+      display: flex;
+    }
+
+    .map-fs-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .map-fs-title {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #f9f8f6;
+      margin-right: 4px;
+    }
+
+    .map-fs-bar .segmented {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(205, 174, 114, 0.28);
+    }
+
+    .map-fs-bar .segmented button {
+      color: rgba(249, 248, 246, 0.78);
+    }
+
+    .map-fs-bar .segmented button[aria-pressed="true"] {
+      background: #cdae72;
+      color: #141d28;
+      border-color: #cdae72;
+    }
+
+    .map-fs-close {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 18px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid #e4ca93;
+      background: #cdae72;
+      color: #141d28;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .map-fs-close:hover {
+      background: #e4ca93;
+    }
+
+    .map-preview-cta {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      border: 2px solid #e4ca93;
+      background: rgba(20, 31, 45, 0.92);
+      color: #fef08a;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
+      white-space: nowrap;
+      transition: transform 140ms ease-out, background-color 140ms ease-out;
+    }
+
+    .map-preview-cta:hover {
+      background: #18222f;
+      transform: translateX(-50%) scale(1.03);
+    }
+
+    #custom-trail-wrap.is-fullscreen .map-preview-cta {
+      display: none;
+    }
+
+    #custom-trail-wrap:not(.is-fullscreen) .map-zoom-controls,
+    #custom-trail-wrap:not(.is-fullscreen) .map-inspector {
+      display: none !important;
+    }
+
+    #custom-trail-wrap:not(.is-fullscreen) .custom-trail-stage {
+      cursor: pointer;
+    }
+
+    #custom-trail-wrap:not(.is-fullscreen) .custom-trail-stage svg {
+      pointer-events: none;
+    }
+
+    #custom-trail-wrap.is-fullscreen .custom-trail-stage {
+      flex: 1 1 auto;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      aspect-ratio: auto;
+      touch-action: none;
+    }
+
+    #custom-trail-wrap.is-fullscreen .link-status-bar {
+      background: #182536;
+      border-color: rgba(205, 174, 114, 0.22);
+      color: #f9f8f6;
+      flex-shrink: 0;
+    }
+
+    #custom-trail-wrap.is-fullscreen .map-legend-bar {
+      background: #141f2d;
+      border-top-color: rgba(205, 174, 114, 0.22);
+      color: #cbd5e1;
+      flex-shrink: 0;
+    }
+
+    .green-activity-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      padding: 16px;
+    }
+
+    @media (max-width: 860px) {
+      .green-activity-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .green-activity-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .green-activity-card.featured {
+      border-color: var(--gold);
+    }
+
+    .green-activity-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .green-activity-title {
+      font-family: var(--font-display);
+      font-size: 1.18rem;
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+
+    .green-activity-sub {
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .green-activity-body {
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+      line-height: 1.48;
+    }
+
+    .green-activity-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+
+    .green-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--ink-secondary);
+    }
+
+    .green-tag.fishing { border-color: rgba(14, 165, 233, 0.5); color: #38bdf8; background: rgba(14, 165, 233, 0.12); }
+    .green-tag.hiking { border-color: rgba(217, 119, 6, 0.5); color: #f59e0b; background: rgba(217, 119, 6, 0.12); }
+    .green-tag.cycling { border-color: rgba(34, 197, 94, 0.5); color: #4ade80; background: rgba(34, 197, 94, 0.12); }
+    .green-tag.activity { border-color: rgba(168, 85, 247, 0.5); color: #c084fc; background: rgba(168, 85, 247, 0.12); }
+    .green-tag.onsen { border-color: rgba(244, 63, 94, 0.5); color: #fb7185; background: rgba(244, 63, 94, 0.12); }
+
+    :root:not([data-theme="dark"]) .green-tag.fishing { color: #0369a1; }
+    :root:not([data-theme="dark"]) .green-tag.hiking { color: #b45309; }
+    :root:not([data-theme="dark"]) .green-tag.cycling { color: #15803d; }
+    :root:not([data-theme="dark"]) .green-tag.activity { color: #7e22ce; }
+    :root:not([data-theme="dark"]) .green-tag.onsen { color: #be123c; }
+
     .custom-trail-stage {
       position: relative;
       width: calc(100% - 56px);
@@ -2174,20 +2420,6 @@ export function renderDashboardHtml(): string {
             <button type="button" data-layer="wind" aria-pressed="false">Wind</button>
             <button type="button" data-layer="temp850" aria-pressed="false">Cold Air 850hPa</button>
           </div>
-          <div id="custom-map-controls" style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <div class="segmented" id="map-view-presets" role="group" aria-label="Map area zoom">
-              <button type="button" data-map-view="full" aria-pressed="true">Full Mountain</button>
-              <button type="button" data-map-view="tangram" aria-pressed="false">Tangram</button>
-              <button type="button" data-map-view="madarao" aria-pressed="false">Madarao</button>
-              <button type="button" data-map-view="trees" aria-pressed="false">Tree Runs</button>
-            </div>
-            <div class="segmented" id="map-trail-filters" role="group" aria-label="Filter trails">
-              <button type="button" data-map-filter="all" aria-pressed="true">All</button>
-              <button type="button" data-map-filter="open" aria-pressed="false">Open</button>
-              <button type="button" data-map-filter="tree" aria-pressed="false">Tree Runs</button>
-              <button type="button" data-map-filter="groomed" aria-pressed="false">Groomed</button>
-            </div>
-          </div>
           <div id="trail-map-controls" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;">
             <button type="button" class="btn" id="back-home-map-btn">&larr; Mt. Madarao Map</button>
             <span class="map-hint" id="trail-map-hint">Tap any trail or lift for difficulty &amp; elevation</span>
@@ -2197,8 +2429,29 @@ export function renderDashboardHtml(): string {
       </div>
 
       <div id="custom-trail-wrap">
+        <div class="map-fs-bar" id="map-fs-bar">
+          <div class="map-fs-bar-left">
+            <span class="map-fs-title" id="map-fs-title">Mt. Madarao &amp; Tangram</span>
+            <div id="custom-map-controls" style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div class="segmented" id="map-view-presets" role="group" aria-label="Map area zoom">
+                <button type="button" data-map-view="full" aria-pressed="true">Full Mountain</button>
+                <button type="button" data-map-view="tangram" aria-pressed="false">Tangram</button>
+                <button type="button" data-map-view="madarao" aria-pressed="false">Madarao</button>
+                <button type="button" data-map-view="trees" aria-pressed="false">Tree Runs</button>
+              </div>
+              <div class="segmented" id="map-trail-filters" role="group" aria-label="Filter trails">
+                <button type="button" data-map-filter="all" aria-pressed="true">All</button>
+                <button type="button" data-map-filter="open" aria-pressed="false">Open</button>
+                <button type="button" data-map-filter="tree" aria-pressed="false">Tree Runs</button>
+                <button type="button" data-map-filter="groomed" aria-pressed="false">Groomed</button>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="map-fs-close" id="map-fs-close" aria-label="Close full-screen map">&times; <span id="map-fs-close-label">Close</span></button>
+        </div>
         <div class="link-status-bar" id="link-status-bar"></div>
         <div class="custom-trail-stage" id="custom-trail-stage">
+          <button type="button" class="map-preview-cta" id="map-open-fs-btn">&#8599; <span id="map-open-fs-label">Explore Interactive Map</span></button>
           <svg id="madarao-trail-svg" viewBox="0 0 1600 960" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mt. Madarao and Tangram Interactive Trail Map"></svg>
           <div class="map-inspector" id="map-inspector" role="dialog" aria-live="polite"></div>
           <div class="map-zoom-controls">
@@ -2312,6 +2565,7 @@ export function renderDashboardHtml(): string {
 
   <script>
     const TRAIL_MAP_DATA = ${serializeTrailMapBundle()};
+    const GREEN_SEASON_DATA = ${serializeGreenSeasonBundle()};
 
     const I18N = {
       en: {
@@ -2714,6 +2968,7 @@ export function renderDashboardHtml(): string {
         : localStorage.getItem("mdk-snow-temp-unit") === "F"
         ? "F"
         : "C";
+    const seasonParam = (params.get("season") || "").toLowerCase();
 
     const DEFAULT_RESORT_ID = params.get("resort") || "tangram";
     const isKiosk = params.get("kiosk") === "1";
@@ -2721,6 +2976,7 @@ export function renderDashboardHtml(): string {
     const state = {
       lang: initialLang,
       tempUnit: initialTempUnit,
+      seasonOverride: seasonParam === "green" || seasonParam === "winter" ? seasonParam : "auto",
       data: null,
       forecastCache: new Map(),
       activeTab: validTabs.includes(params.get("tab")) ? params.get("tab") : "forecast",
@@ -2733,16 +2989,68 @@ export function renderDashboardHtml(): string {
       houseElevation: params.get("elevation") ? Number(params.get("elevation")) : null,
       expandedDays: new Set(),
       trailFilter: "all",
+      greenActivityFilter: "all",
       mapMode: params.get("mapMode") === "weather" ? "weather" : "trails",
       mapLayer: validMapLayers.includes(params.get("mapLayer")) ? params.get("mapLayer") : "rain",
       mapViewPreset: "full",
       mapTrailFilter: "all",
+      mapFullscreen: false,
       mapViewBox: [0, 0, 1600, 960],
       committedViewBox: [0, 0, 1600, 960],
       selectedMapFeature: null,
       lastWeatherMapUrl: "",
       lastTrailMapUrl: "",
     };
+
+    function isGreenSeason() {
+      if (state.seasonOverride === "green") return true;
+      if (state.seasonOverride === "winter") return false;
+      const statuses = state.data?.resortStatuses || {};
+      const liftsOpen =
+        (statuses.tangram?.lifts?.openCount || 0) +
+        (statuses.madarao?.lifts?.openCount || 0);
+      if (liftsOpen > 0) return false;
+      const nowJst = new Date(
+        new Date().toLocaleString("en-US", { timeZone: "Asia/Tokyo" })
+      );
+      const md = (nowJst.getMonth() + 1) * 100 + nowJst.getDate();
+      // Apr 11 – Nov 24 defaults to Green Season when winter lifts are closed
+      return md >= 411 && md <= 1124;
+    }
+
+    function getGreenSubSeason() {
+      const nowJst = new Date(
+        new Date().toLocaleString("en-US", { timeZone: "Asia/Tokyo" })
+      );
+      const md = (nowJst.getMonth() + 1) * 100 + nowJst.getDate();
+      if (md >= 621 && md <= 915) return "summer";
+      if (md >= 916 && md <= 1124) return "autumn";
+      return "spring";
+    }
+
+    function computeSunTimesJst() {
+      // Astronomical sunrise/sunset approximation for Mt. Madarao / Lake Nojiri (36.85N, 138.26E, JST +9)
+      const now = new Date();
+      const start = new Date(now.getFullYear(), 0, 0);
+      const doy = Math.floor((now - start) / 86400000);
+      const latRad = (36.85 * Math.PI) / 180;
+      const decl = (-23.44 * Math.PI / 180) * Math.cos(((2 * Math.PI) / 365) * (doy + 10));
+      const cosH = Math.max(
+        -1,
+        Math.min(1, (Math.sin((-0.833 * Math.PI) / 180) - Math.sin(latRad) * Math.sin(decl)) / (Math.cos(latRad) * Math.cos(decl)))
+      );
+      const halfDayHrs = (Math.acos(cosH) * 180) / Math.PI / 15;
+      const b = ((2 * Math.PI) / 365) * (doy - 81);
+      const eotMin = 9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b);
+      const solarNoonHrs = 12 + (135 - 138.26) / 15 - eotMin / 60;
+      const fmtHm = (hrs) => {
+        const totalMin = Math.round(((hrs % 24) + 24) % 24 * 60);
+        const h = String(Math.floor(totalMin / 60)).padStart(2, "0");
+        const m = String(totalMin % 60).padStart(2, "0");
+        return h + ":" + m;
+      };
+      return { sunrise: fmtHm(solarNoonHrs - halfDayHrs), sunset: fmtHm(solarNoonHrs + halfDayHrs) };
+    }
 
     if (isKiosk) {
       document.body.classList.add("kiosk");
@@ -2919,6 +3227,8 @@ export function renderDashboardHtml(): string {
 
     function applyStaticTranslations() {
       const t = tr();
+      const green = isGreenSeason();
+      const isJa = state.lang === "ja";
       document.documentElement.lang = state.lang;
       document.title = t.pageTitle;
       document.getElementById("app-title").textContent = t.appTitle;
@@ -2940,30 +3250,32 @@ export function renderDashboardHtml(): string {
       document.getElementById("tab-btn-forecast").innerHTML =
         uiIcon("calendar", 16) +
         '<span class="tab-label">' +
-        escapeHtml(t.tabForecast) +
+        escapeHtml(green ? (isJa ? "6日間天気" : "6-Day Weather") : t.tabForecast) +
         '</span><span class="tab-chevron" aria-hidden="true">&#8250;</span>';
       document.getElementById("tab-btn-map").innerHTML =
         uiIcon("map", 16) +
         '<span class="tab-label">' +
-        escapeHtml(t.tabMap) +
+        escapeHtml(green ? (isJa ? "エリア・雨雲地図" : "Area & Radar Map") : t.tabMap) +
         '</span><span class="tab-chevron" aria-hidden="true">&#8250;</span>';
       const existingOpsBadge = document.getElementById("tab-ops-badge")?.textContent || "";
       document.getElementById("tab-btn-ops").innerHTML =
-        uiIcon("lift", 16) +
+        uiIcon(green ? "trails" : "lift", 16) +
         '<span class="tab-label">' +
-        escapeHtml(t.tabOps) +
+        escapeHtml(green ? (isJa ? "釣り・ハイク・自転車" : "Outdoor Activities") : t.tabOps) +
         '</span><span class="tab-pill num" id="tab-ops-badge"' +
-        (existingOpsBadge ? "" : ' style="display:none;"') +
+        (green || !existingOpsBadge ? ' style="display:none;"' : "") +
         ">" +
         escapeHtml(existingOpsBadge) +
         '</span><span class="tab-chevron" aria-hidden="true">&#8250;</span>';
       document.getElementById("tab-btn-trips").innerHTML =
         uiIcon("car", 16) +
         '<span class="tab-label">' +
-        escapeHtml(t.tabTrips) +
+        escapeHtml(green ? (isJa ? "日帰り観光・天気" : "Day Trips & Weather") : t.tabTrips) +
         '</span><span class="tab-chevron" aria-hidden="true">&#8250;</span>';
 
-      document.getElementById("resorts-heading").textContent = t.resortsHeading;
+      document.getElementById("resorts-heading").textContent = green
+        ? isJa ? "周辺の日帰りお出かけスポット" : "Green-Season Day Trips"
+        : t.resortsHeading;
       document.querySelector('[data-region="nearby"]').textContent = t.regionNearby;
       document.querySelector('[data-region="honshu"]').textContent = t.regionHonshu;
       document.querySelector('[data-region="north"]').textContent = t.regionNorth;
@@ -2972,37 +3284,92 @@ export function renderDashboardHtml(): string {
       document.querySelector('[data-sort="default"]').textContent = t.sortDefault;
       document.querySelector('[data-sort="24h"]').textContent = t.sort24h;
       document.querySelector('[data-sort="72h"]').textContent = t.sort72h;
-      document.getElementById("resort-search").placeholder = t.searchPlaceholder;
+      document.getElementById("resort-search").placeholder = green
+        ? isJa ? "スポットを検索..." : "Search destination..."
+        : t.searchPlaceholder;
 
-      document.getElementById("area-thead-row").innerHTML =
-        "<th>" + t.thResort + "</th>" +
-        '<th class="num-col">' + t.th24h + "</th>" +
-        '<th class="num-col">' + t.th72h + "</th>" +
-        '<th class="num-col">' + t.th7d + "</th>" +
-        '<th class="num-col">' + t.thTopBase + "</th>" +
-        '<th class="num-col">' + t.thSnowLine + "</th>" +
-        "<th>" + t.thCond + "</th>";
+      const filterToolbar = document.querySelector("#trips-panel .filter-toolbar");
+      if (filterToolbar) filterToolbar.style.display = green ? "none" : "flex";
 
-      document.getElementById("amedas-heading").textContent = t.amedasHeading;
-      document.querySelector('[data-map-mode="weather"]').textContent = t.mapModeWeather;
-      document.querySelector('[data-map-mode="trails"]').textContent = t.mapModeTrails;
-      document.querySelector('[data-map-view="full"]').textContent = t.mapViewFull;
-      document.querySelector('[data-map-view="tangram"]').textContent = t.mapViewTangram;
-      document.querySelector('[data-map-view="madarao"]').textContent = t.mapViewMadarao;
-      document.querySelector('[data-map-view="trees"]').textContent = t.mapViewTrees;
-      document.querySelector('[data-map-filter="all"]').textContent = t.mapFilterAll;
-      document.querySelector('[data-map-filter="open"]').textContent = t.mapFilterOpen;
-      document.querySelector('[data-map-filter="tree"]').textContent = t.mapFilterTree;
-      document.querySelector('[data-map-filter="groomed"]').textContent = t.mapFilterGroomed;
+      if (green) {
+        document.getElementById("area-thead-row").innerHTML =
+          "<th>" + escapeHtml(isJa ? "目的地" : "Destination") + "</th>" +
+          '<th class="num-col">' + escapeHtml(isJa ? "車移動" : "Drive") + "</th>" +
+          '<th class="num-col">' + escapeHtml(isJa ? "現在気温" : "Temp") + "</th>" +
+          '<th class="num-col">' + escapeHtml(isJa ? "24h降水" : "24h Rain") + "</th>" +
+          '<th class="num-col">' + escapeHtml(isJa ? "風速" : "Wind") + "</th>" +
+          "<th>" + escapeHtml(isJa ? "おすすめ体験" : "Best For") + "</th>" +
+          "<th>" + escapeHtml(isJa ? "天気" : "Weather") + "</th>";
+      } else {
+        document.getElementById("area-thead-row").innerHTML =
+          "<th>" + t.thResort + "</th>" +
+          '<th class="num-col">' + t.th24h + "</th>" +
+          '<th class="num-col">' + t.th72h + "</th>" +
+          '<th class="num-col">' + t.th7d + "</th>" +
+          '<th class="num-col">' + t.thTopBase + "</th>" +
+          '<th class="num-col">' + t.thSnowLine + "</th>" +
+          "<th>" + t.thCond + "</th>";
+      }
+
+      document.getElementById("amedas-heading").textContent = green
+        ? isJa ? "周辺エリアの実況気温" : "Nearby Live Valley Temps"
+        : t.amedasHeading;
+      document.querySelector('[data-map-mode="weather"]').textContent = green
+        ? isJa ? "雨雲レーダー" : "Rain & Radar"
+        : t.mapModeWeather;
+      document.querySelector('[data-map-mode="trails"]').textContent = green
+        ? isJa ? "アウトドア地図" : "Outdoor Map"
+        : t.mapModeTrails;
+
+      document.getElementById("map-open-fs-label").textContent = green
+        ? isJa ? "アウトドアマップを全画面で開く" : "Explore Interactive Area Map"
+        : isJa ? "コースマップを全画面で開く" : "Explore Interactive Map";
+      document.getElementById("map-fs-close-label").textContent = isJa ? "閉じる" : "Close";
+      document.getElementById("map-fs-title").textContent = green
+        ? isJa ? "斑尾山・タングラム・野尻湖マップ" : "Mt. Madarao, Tangram & Lake Nojiri"
+        : isJa ? "斑尾高原・タングラム コースマップ" : "Mt. Madarao & Tangram Trail Map";
+
+      document.querySelector('[data-map-view="full"]').textContent = green
+        ? isJa ? "全体" : "Full Area"
+        : t.mapViewFull;
+      document.querySelector('[data-map-view="tangram"]').textContent = green
+        ? isJa ? "タングラム" : "Tangram"
+        : t.mapViewTangram;
+      document.querySelector('[data-map-view="madarao"]').textContent = green
+        ? isJa ? "野尻湖" : "Lake Nojiri"
+        : t.mapViewMadarao;
+      document.querySelector('[data-map-view="trees"]').textContent = green
+        ? isJa ? "斑尾ハイク" : "Madarao Trails"
+        : t.mapViewTrees;
+
+      document.querySelector('[data-map-filter="all"]').textContent = isJa ? "すべて" : "All";
+      document.querySelector('[data-map-filter="open"]').textContent = green
+        ? isJa ? "釣り" : "Fishing"
+        : t.mapFilterOpen;
+      document.querySelector('[data-map-filter="tree"]').textContent = green
+        ? isJa ? "ハイク" : "Hiking"
+        : t.mapFilterTree;
+      document.querySelector('[data-map-filter="groomed"]').textContent = green
+        ? isJa ? "自転車" : "Cycling"
+        : t.mapFilterGroomed;
+
       document.getElementById("back-home-map-btn").innerHTML = "&larr; " + escapeHtml(t.backHomeMap);
       document.getElementById("trail-map-hint").textContent = t.trailMapHint;
       document.getElementById("trail-map-open-link").innerHTML =
         escapeHtml(t.openFullMap) + " &#8599;";
-      document.querySelector('[data-layer="snowAccu"]').textContent = t.mapSnow;
+      const snowLayerBtn = document.querySelector('[data-layer="snowAccu"]');
+      if (snowLayerBtn) {
+        snowLayerBtn.textContent = t.mapSnow;
+        snowLayerBtn.style.display = green ? "none" : "";
+      }
       document.querySelector('[data-layer="radar"]').textContent = t.mapRadar;
-      document.querySelector('[data-layer="rain"]').textContent = t.mapRain;
+      document.querySelector('[data-layer="rain"]').textContent = green
+        ? isJa ? "降雨予報" : "Rain"
+        : t.mapRain;
       document.querySelector('[data-layer="wind"]').textContent = t.mapWind;
-      document.querySelector('[data-layer="temp850"]').textContent = t.mapTemp850;
+      document.querySelector('[data-layer="temp850"]').textContent = green
+        ? isJa ? "気温分布" : "Temp"
+        : t.mapTemp850;
       document.getElementById("footer-credit").innerHTML = t.footerCredit;
 
       document.querySelectorAll("#lang-toggle [data-lang]").forEach((btn) => {
@@ -3232,10 +3599,49 @@ export function renderDashboardHtml(): string {
       return [cx, cy, cw, ch];
     }
 
+    function openMapFullscreen() {
+      if (state.mapFullscreen) return;
+      state.mapFullscreen = true;
+      customTrailWrapEl.classList.add("is-fullscreen");
+      document.body.classList.add("map-fs-open");
+      renderCustomTrailMap();
+      requestAnimationFrame(() => commitMapViewBox());
+    }
+
+    function closeMapFullscreen() {
+      if (!state.mapFullscreen) return;
+      state.mapFullscreen = false;
+      customTrailWrapEl.classList.remove("is-fullscreen");
+      document.body.classList.remove("map-fs-open");
+      state.selectedMapFeature = null;
+      state.mapViewPreset = "full";
+      state.mapViewBox = [0, 0, 1600, 960];
+      mapViewPresetsEl.querySelectorAll("[data-map-view]").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.getAttribute("data-map-view") === "full"));
+      });
+      renderCustomTrailMap();
+      requestAnimationFrame(() => commitMapViewBox());
+    }
+
+    document.getElementById("map-open-fs-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      openMapFullscreen();
+    });
+    document.getElementById("map-fs-close").addEventListener("click", () => closeMapFullscreen());
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && state.mapFullscreen) closeMapFullscreen();
+    });
+
     function setMapViewPreset(presetId) {
-      const found =
-        TRAIL_MAP_DATA.presets.find((p) => p.id === presetId) || TRAIL_MAP_DATA.presets[0];
-      state.mapViewPreset = found.id;
+      let found;
+      if (isGreenSeason()) {
+        const greenMap = { full: "full", tangram: "tangram", madarao: "lake", trees: "hiking" };
+        const gid = greenMap[presetId] || "full";
+        found = GREEN_SEASON_DATA.presets.find((p) => p.id === gid) || GREEN_SEASON_DATA.presets[0];
+      } else {
+        found = TRAIL_MAP_DATA.presets.find((p) => p.id === presetId) || TRAIL_MAP_DATA.presets[0];
+      }
+      state.mapViewPreset = presetId;
       state.mapViewBox = clampViewBox(
         found.viewBox[0],
         found.viewBox[1],
@@ -3243,7 +3649,7 @@ export function renderDashboardHtml(): string {
         found.viewBox[3]
       );
       mapViewPresetsEl.querySelectorAll("[data-map-view]").forEach((btn) => {
-        btn.setAttribute("aria-pressed", String(btn.getAttribute("data-map-view") === found.id));
+        btn.setAttribute("aria-pressed", String(btn.getAttribute("data-map-view") === presetId));
       });
       applyMapViewBox(true, 220);
     }
@@ -3331,13 +3737,20 @@ export function renderDashboardHtml(): string {
       setTimeout(() => { delete customTrailStageEl.dataset.justDragged; }, 90);
     }
 
+    customTrailStageEl.addEventListener("click", (e) => {
+      if (!state.mapFullscreen) {
+        e.stopPropagation();
+        openMapFullscreen();
+      }
+    });
+
     customTrailStageEl.addEventListener("pointerdown", (e) => {
+      if (!state.mapFullscreen) return;
       if (e.target.closest(".map-zoom-controls") || e.target.closest(".map-inspector")) return;
       activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
       if (activePointers.size === 1) {
         pinchState = null;
-        // At 1x full view, let single-finger vertical swipe scroll the main page naturally
         if (state.mapViewBox[2] < 1590) {
           singleDrag = {
             id: e.pointerId,
@@ -3433,6 +3846,7 @@ export function renderDashboardHtml(): string {
 
     // Trackpad pinch (ctrlKey=true) zooms smoothly; two-finger scroll (ctrlKey=false) pans the map
     customTrailStageEl.addEventListener("wheel", (e) => {
+      if (!state.mapFullscreen) return;
       if (state.activeTab !== "map" || state.mapMode !== "trails" || !isHomeMountainSelected()) return;
       if (e.ctrlKey || e.metaKey) {
         e.preventDefault();
@@ -3612,6 +4026,7 @@ export function renderDashboardHtml(): string {
 
     function renderAll() {
       if (!state.data) return;
+      applyStaticTranslations();
       const t = tr();
 
       const updated = new Date(state.data.generatedAt);
@@ -3991,6 +4406,61 @@ export function renderDashboardHtml(): string {
         return;
       }
 
+      if (feat.kind === "green-route") {
+        const rt = feat.item;
+        const catLabel =
+          rt.category === "hiking"
+            ? isJa ? "ハイキング" : "Hiking"
+            : rt.category === "cycling"
+            ? isJa ? "サイクリング" : "Cycling"
+            : isJa ? "観光リフト" : "Scenic Lift";
+        mapInspectorEl.innerHTML =
+          '<div class="map-inspector-head"><div>' +
+          '<div class="map-inspector-title">' + escapeHtml(isJa ? rt.nameJa : rt.nameEn) + "</div>" +
+          '<div class="map-inspector-sub">' + escapeHtml(isJa ? rt.subtitleJa : rt.subtitleEn) + "</div>" +
+          '</div><button type="button" class="map-inspector-close" id="close-map-inspector">&times;</button></div>' +
+          '<div class="map-inspector-meta">' +
+          '<span class="green-tag ' + (rt.category === "lift" ? "activity" : rt.category) + '">' + escapeHtml(catLabel) + "</span>" +
+          '<span class="groom-tag num">' + escapeHtml(rt.distanceLabel) + "</span>" +
+          '<span class="groom-tag">' + escapeHtml(isJa ? rt.durationJa : rt.durationEn) + "</span>" +
+          "</div>" +
+          '<div class="map-inspector-note">' + escapeHtml(isJa ? rt.noteJa : rt.noteEn) + "</div>";
+        mapInspectorEl.classList.add("visible");
+        document.getElementById("close-map-inspector").addEventListener("click", () => {
+          state.selectedMapFeature = null;
+          renderCustomTrailMap();
+        });
+        return;
+      }
+
+      if (feat.kind === "green-pin") {
+        const pin = feat.item;
+        const catMap = {
+          fishing: isJa ? "釣り" : "Fishing",
+          hiking: isJa ? "ハイキング" : "Hiking",
+          cycling: isJa ? "サイクリング" : "Cycling",
+          activity: isJa ? "アクティビティ" : "Activity",
+          onsen: isJa ? "温泉" : "Onsen",
+        };
+        mapInspectorEl.innerHTML =
+          '<div class="map-inspector-head"><div>' +
+          '<div class="map-inspector-title">' + escapeHtml(isJa ? pin.nameJa : pin.nameEn) + "</div>" +
+          '<div class="map-inspector-sub">' + escapeHtml(isJa ? pin.subJa : pin.subEn) + "</div>" +
+          '</div><button type="button" class="map-inspector-close" id="close-map-inspector">&times;</button></div>' +
+          '<div class="map-inspector-meta">' +
+          '<span class="green-tag ' + pin.category + '">' + escapeHtml(catMap[pin.category] || pin.category) + "</span>" +
+          '<span class="groom-tag">' + escapeHtml(isJa ? pin.travelJa : pin.travelEn) + "</span>" +
+          '<span class="groom-tag">' + escapeHtml(isJa ? pin.seasonJa : pin.seasonEn) + "</span>" +
+          "</div>" +
+          '<div class="map-inspector-note">' + escapeHtml(isJa ? pin.noteJa : pin.noteEn) + "</div>";
+        mapInspectorEl.classList.add("visible");
+        document.getElementById("close-map-inspector").addEventListener("click", () => {
+          state.selectedMapFeature = null;
+          renderCustomTrailMap();
+        });
+        return;
+      }
+
       if (feat.kind === "lift") {
         const lift = feat.item;
         const live = resolveLiveLift(lift);
@@ -4209,18 +4679,389 @@ export function renderDashboardHtml(): string {
         snowBuckets[toneIdx] += bakePoly(SNOW1_PTS, tx, ty, sx, sy) + bakePoly(SNOW2_PTS, tx, ty, sx, sy);
       }
 
+      const greenPalette = [
+        ["#2f7a46", "#1d5730"],
+        ["#3e8e4f", "#276438"],
+        ["#4c9c53", "#2f7039"],
+        ["#28683b", "#184727"],
+      ];
+
       let mergedTrees = "";
+      let mergedGreenTrees = "";
       for (let i = 0; i < 4; i++) {
         const [midC, darkC, snowC] = treePalette[i];
-        if (darkBuckets[i]) mergedTrees += '<path d="' + darkBuckets[i] + '" fill="' + darkC + '"/>';
-        if (midBuckets[i]) mergedTrees += '<path d="' + midBuckets[i] + '" fill="' + midC + '" opacity="0.88"/>';
+        const [gMid, gDark] = greenPalette[i];
+        if (darkBuckets[i]) {
+          mergedTrees += '<path d="' + darkBuckets[i] + '" fill="' + darkC + '"/>';
+          mergedGreenTrees += '<path d="' + darkBuckets[i] + '" fill="' + gDark + '"/>';
+        }
+        if (midBuckets[i]) {
+          mergedTrees += '<path d="' + midBuckets[i] + '" fill="' + midC + '" opacity="0.88"/>';
+          mergedGreenTrees += '<path d="' + midBuckets[i] + '" fill="' + gMid + '" opacity="0.9"/>';
+        }
         if (snowBuckets[i]) mergedTrees += '<path d="' + snowBuckets[i] + '" fill="' + snowC + '" opacity="0.72"/>';
       }
 
-      return "<g>" + forestMassPaths + '</g><g opacity="0.96">' + mergedTrees + "</g>";
+      return {
+        winter: "<g>" + forestMassPaths + '</g><g opacity="0.96">' + mergedTrees + "</g>",
+        green: "<g>" + forestMassPaths + '</g><g opacity="0.94">' + mergedGreenTrees + "</g>",
+      };
     })();
 
+    function renderGreenAreaMap() {
+      const isJa = state.lang === "ja";
+      const filter = state.mapTrailFilter; // all | open(=fishing) | tree(=hiking) | groomed(=cycling)
+      const catFilter =
+        filter === "open" ? "fishing" : filter === "tree" ? "hiking" : filter === "groomed" ? "cycling" : "all";
+      const sub = getGreenSubSeason();
+      const sun = computeSunTimesJst();
+
+      const linkBar = document.getElementById("link-status-bar");
+      linkBar.innerHTML =
+        '<div class="link-status-group">' +
+        '<span style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--gold-deep);">' +
+        escapeHtml(isJa ? "グリーンシーズン見どころ" : "Green Season Highlights") +
+        "</span>" +
+        '<button type="button" class="link-badge open" data-green-jump="pin-nojiri-fishing"><span class="link-dot"></span><span>' +
+        escapeHtml(isJa ? "野尻湖バス釣り (車10分)" : "Lake Nojiri Fishing (10m)") +
+        "</span></button>" +
+        '<button type="button" class="link-badge open" data-green-jump="g-hike-summit"><span class="link-dot"></span><span>' +
+        escapeHtml(isJa ? "斑尾山ハイク (1,382m)" : "Mt. Madarao Hike (1,382m)") +
+        "</span></button>" +
+        '<button type="button" class="link-badge open" data-green-jump="g-cycle-lake"><span class="link-dot"></span><span>' +
+        escapeHtml(isJa ? "野尻湖1周16km自転車" : "Lake Nojiri 16km Cycle") +
+        "</span></button>" +
+        "</div>" +
+        '<span style="font-size:0.73rem;color:var(--ink-muted);" class="num">' +
+        escapeHtml((isJa ? "日の出 " : "Sunrise ") + sun.sunrise + (isJa ? " · 日の入 " : " · Sunset ") + sun.sunset + " JST") +
+        "</span>";
+
+      linkBar.querySelectorAll("[data-green-jump]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-green-jump");
+          const pin = GREEN_SEASON_DATA.pins.find((p) => p.id === id);
+          const rt = GREEN_SEASON_DATA.routes.find((r) => r.id === id);
+          if (pin) state.selectedMapFeature = { kind: "green-pin", item: pin };
+          else if (rt) state.selectedMapFeature = { kind: "green-route", item: rt };
+          if (!state.mapFullscreen) openMapFullscreen();
+          else renderCustomTrailMap();
+        });
+      });
+
+      const routeColor = (cat) =>
+        cat === "hiking" ? "#f59e0b" : cat === "cycling" ? "#38bdf8" : "#c084fc";
+      const pinColor = (cat) =>
+        cat === "fishing"
+          ? "#0284c7"
+          : cat === "hiking"
+          ? "#d97706"
+          : cat === "cycling"
+          ? "#16a34a"
+          : cat === "onsen"
+          ? "#e11d48"
+          : "#7c3aed";
+      const pinGlyph = (cat) =>
+        cat === "fishing" ? "F" : cat === "hiking" ? "H" : cat === "cycling" ? "C" : cat === "onsen" ? "♨" : "★";
+
+      const routeLabels = [];
+      const routeEls = GREEN_SEASON_DATA.routes
+        .map((rt) => {
+          const visible =
+            catFilter === "all" ||
+            rt.category === catFilter ||
+            (catFilter === "hiking" && rt.category === "lift");
+          const isSel =
+            state.selectedMapFeature?.kind === "green-route" &&
+            state.selectedMapFeature?.item?.id === rt.id;
+          const col = routeColor(rt.category);
+          routeLabels.push(
+            '<text x="' +
+              rt.labelX +
+              '" y="' +
+              rt.labelY +
+              '" text-anchor="middle" data-green-route="' +
+              rt.id +
+              '" class="map-trail-label ' +
+              (visible ? "" : "dimmed") +
+              (isSel ? " selected" : "") +
+              '">' +
+              escapeHtml(isJa ? rt.nameJa : rt.nameEn) +
+              "</text>"
+          );
+          return (
+            '<g class="map-interactive ' +
+            (visible ? "" : "dimmed") +
+            '" data-green-route="' +
+            rt.id +
+            '">' +
+            (isSel
+              ? '<path d="' + rt.path + '" fill="none" stroke="#fef08a" stroke-width="12" stroke-linecap="round" opacity="0.9"/>'
+              : "") +
+            '<path d="' +
+            rt.path +
+            '" fill="none" stroke="rgba(16,32,24,0.8)" stroke-width="6.6" stroke-linecap="round"/>' +
+            '<path d="' +
+            rt.path +
+            '" fill="none" stroke="' +
+            col +
+            '" stroke-width="3.6" stroke-linecap="round"' +
+            (rt.category === "hiking"
+              ? ' stroke-dasharray="7 5"'
+              : rt.category === "lift"
+              ? ' stroke-dasharray="10 4"'
+              : "") +
+            "/>" +
+            '<path d="' +
+            rt.path +
+            '" fill="none" stroke="rgba(255,255,255,0.001)" stroke-width="26" stroke-linecap="round" pointer-events="stroke"/>' +
+            "</g>"
+          );
+        })
+        .join("");
+
+      const pinEls = GREEN_SEASON_DATA.pins
+        .map((pin) => {
+          const visible = catFilter === "all" || pin.category === catFilter;
+          const isSel =
+            state.selectedMapFeature?.kind === "green-pin" &&
+            state.selectedMapFeature?.item?.id === pin.id;
+          const bg = pinColor(pin.category);
+          return (
+            '<g class="map-interactive ' +
+            (visible ? "" : "dimmed") +
+            '" data-green-pin="' +
+            pin.id +
+            '" transform="translate(' +
+            pin.x +
+            "," +
+            pin.y +
+            ')" pointer-events="all">' +
+            (isSel ? '<circle r="19" fill="rgba(254,240,138,0.45)" stroke="#fef08a" stroke-width="2.6"/>' : "") +
+            '<circle r="12" fill="' +
+            bg +
+            '" stroke="#ffffff" stroke-width="2.2"/>' +
+            '<text y="4" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff" font-family="var(--font-sans)">' +
+            pinGlyph(pin.category) +
+            "</text>" +
+            '<text y="24" text-anchor="middle" class="map-trail-label ' +
+            (isSel ? "selected" : "") +
+            '">' +
+            escapeHtml(isJa ? pin.nameJa : pin.nameEn) +
+            "</text>" +
+            "</g>"
+          );
+        })
+        .join("");
+
+      const slopeStart = sub === "autumn" ? "#8ca252" : "#76ab63";
+      const slopeMid = sub === "autumn" ? "#6d8843" : "#4f8a4b";
+      const slopeEnd = sub === "autumn" ? "#556f38" : "#3a6e3e";
+
+      trailSvgEl.innerHTML =
+        "<defs>" +
+          '<linearGradient id="greenSky" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0%" stop-color="#1d65a8"/>' +
+            '<stop offset="55%" stop-color="#4e9ad8"/>' +
+            '<stop offset="100%" stop-color="#bde3f8"/>' +
+          "</linearGradient>" +
+          '<linearGradient id="greenSlope" x1="0.1" y1="0" x2="0.85" y2="1">' +
+            '<stop offset="0%" stop-color="' + slopeStart + '"/>' +
+            '<stop offset="55%" stop-color="' + slopeMid + '"/>' +
+            '<stop offset="100%" stop-color="' + slopeEnd + '"/>' +
+          "</linearGradient>" +
+          '<linearGradient id="greenShadow" x1="0" y1="0" x2="1" y2="1">' +
+            '<stop offset="0%" stop-color="#2c5834"/>' +
+            '<stop offset="100%" stop-color="#1d4026"/>' +
+          "</linearGradient>" +
+          '<linearGradient id="greenLake" x1="0" y1="0" x2="1" y2="1">' +
+            '<stop offset="0%" stop-color="#0d6e9e"/>' +
+            '<stop offset="100%" stop-color="#27a2c9"/>' +
+          "</linearGradient>" +
+          '<linearGradient id="greenValley" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0%" stop-color="#8bb974"/>' +
+            '<stop offset="100%" stop-color="#69985a"/>' +
+          "</linearGradient>" +
+          '<linearGradient id="forestCanopy" x1="0" y1="0" x2="0.5" y2="1">' +
+            '<stop offset="0%" stop-color="#2b6b3a" stop-opacity="0.32"/>' +
+            '<stop offset="100%" stop-color="#174424" stop-opacity="0.48"/>' +
+          "</linearGradient>" +
+          '<clipPath id="mountainClip">' +
+            '<path d="M 0,534 C 120,449 275,359 435,276 C 535,222 615,168 670,152 C 728,166 818,224 935,272 C 986,286 1032,280 1082,300 C 1220,352 1395,422 1600,539 L 1600,860 L 0,860 Z"/>' +
+          "</clipPath>" +
+        "</defs>" +
+
+        // 1. Summer Sky & Green Northern Nagano Peaks
+        '<rect x="0" y="0" width="1600" height="620" fill="url(#greenSky)"/>' +
+        '<path d="M 0,255 L 110,198 L 220,235 L 350,176 L 470,218 L 590,172 L 730,215 L 880,168 L 1040,212 L 1190,162 L 1360,206 L 1490,174 L 1600,205 L 1600,620 L 0,620 Z" fill="#4f827c" opacity="0.52"/>' +
+        '<path d="M 0,290 L 140,232 L 290,262 L 420,208 L 555,250 L 790,206 L 960,248 L 1140,202 L 1320,246 L 1480,214 L 1600,240 L 1600,620 L 0,620 Z" fill="#5e9378" opacity="0.62"/>' +
+
+        // Side Headers
+        '<g transform="translate(300, 96)">' +
+          '<text y="0" text-anchor="middle" font-size="22" font-weight="600" letter-spacing="0.14em" fill="#f9f8f6" font-family="var(--font-display)">' +
+            escapeHtml(isJa ? "斑尾高原・信越トレイル" : "MT. MADARAO · HIKING & MTB") +
+          "</text>" +
+          '<line x1="-96" y1="9" x2="96" y2="9" stroke="#e4ca93" stroke-width="1" opacity="0.7"/>' +
+          '<text y="24" text-anchor="middle" font-size="10.5" font-weight="600" letter-spacing="0.12em" fill="#fef08a" font-family="var(--font-sans)">' +
+            escapeHtml(isJa ? "山頂 1,382m · 希望湖 · 湿原木道" : "SUMMIT 1,382m · KIBO LAKE · SHINETSU TRAIL") +
+          "</text>" +
+        "</g>" +
+        '<g transform="translate(1140, 96)">' +
+          '<text y="0" text-anchor="middle" font-size="22" font-weight="600" letter-spacing="0.14em" fill="#f9f8f6" font-family="var(--font-display)">' +
+            escapeHtml(isJa ? "タングラム・野尻湖" : "TANGRAM & LAKE NOJIRI") +
+          "</text>" +
+          '<line x1="-88" y1="9" x2="88" y2="9" stroke="#e4ca93" stroke-width="1" opacity="0.7"/>' +
+          '<text y="24" text-anchor="middle" font-size="10.5" font-weight="600" letter-spacing="0.12em" fill="#fef08a" font-family="var(--font-sans)">' +
+            escapeHtml(isJa ? "バス釣り・SUP・ゴルフ・サイクリング" : "FISHING · SUP · GOLF · CYCLING · SHIKI ENCLAVE") +
+          "</text>" +
+        "</g>" +
+
+        // 2. Turquoise Lake Nojiri
+        '<path d="M 1110,272 C 1220,244 1390,232 1600,258 L 1600,445 C 1475,405 1315,356 1110,272 Z" fill="url(#greenLake)"/>' +
+        '<path d="M 1215,274 C 1310,266 1415,268 1535,286" fill="none" stroke="rgba(225,250,255,0.5)" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<text x="1430" y="294" text-anchor="middle" font-size="14" font-weight="800" letter-spacing="0.12em" fill="rgba(240,252,255,0.92)" font-family="var(--font-sans)">' +
+          escapeHtml(isJa ? "野尻湖" : "LAKE NOJIRI") +
+        "</text>" +
+
+        // 3. Green Mountain Massif + Relief + Valley Meadow
+        '<path d="M 0,530 C 120,445 275,355 435,272 C 535,218 615,164 670,148 C 728,162 818,220 935,268 C 986,282 1032,276 1082,296 C 1220,348 1395,418 1600,535 L 1600,960 L 0,960 Z" fill="url(#greenSlope)"/>' +
+        '<path d="M 670,148 C 636,240 598,352 558,475 C 516,608 480,722 444,826 L 615,838 C 668,728 712,604 744,480 C 756,368 730,232 670,148 Z" fill="url(#greenShadow)" opacity="0.34"/>' +
+        '<path d="M 0,530 C 135,442 292,354 452,268 C 350,368 232,486 140,624 C 82,714 38,790 0,842 Z" fill="url(#greenShadow)" opacity="0.4"/>' +
+        '<path d="M 1054,288 C 1185,342 1355,416 1515,522 L 1600,618 L 1600,775 L 1418,684 C 1324,570 1205,452 1054,288 Z" fill="url(#greenShadow)" opacity="0.26"/>' +
+        '<path d="M 0,836 C 260,858 550,868 850,842 C 1110,816 1350,782 1600,758 L 1600,960 L 0,960 Z" fill="url(#greenValley)"/>' +
+
+        // Lavender Park patch + Golf Fairways + Kibō Lake
+        '<ellipse cx="1018" cy="598" rx="76" ry="34" transform="rotate(-14 1018 598)" fill="#9b67d4" opacity="0.48"/>' +
+        '<ellipse cx="1396" cy="642" rx="92" ry="36" transform="rotate(12 1396 642)" fill="#84cc58" opacity="0.52"/>' +
+        '<ellipse cx="224" cy="546" rx="46" ry="20" fill="#2389b8" stroke="#c7eeff" stroke-width="1.5" opacity="0.9"/>' +
+
+        // 4. Lush Summer Forests (12 merged GPU-friendly paths)
+        '<g clip-path="url(#mountainClip)">' + PRECOMPUTED_DASHBOARD_FOREST.green + "</g>" +
+
+        // 5. Base Road Route 504
+        '<g>' +
+          '<path d="M 920,906 C 1042,876 1138,858 1212,844 C 1312,824 1445,806 1600,794" fill="none" stroke="#475569" stroke-width="10" stroke-linecap="round"/>' +
+          '<path d="M 920,906 C 1042,876 1138,858 1212,844 C 1312,824 1445,806 1600,794" fill="none" stroke="#e2e8f0" stroke-width="6.5" stroke-linecap="round"/>' +
+          '<g transform="translate(1352, 820)">' +
+            '<rect x="-18" y="-10" width="36" height="20" rx="5" fill="#2563a6" stroke="#ffffff" stroke-width="1.5"/>' +
+            '<text y="4" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff" font-family="var(--font-sans)">504</text>' +
+          "</g>" +
+        "</g>" +
+
+        // 6. Interactive Hiking, Cycling & Scenic Lift Routes
+        "<g>" + routeEls + "</g>" +
+        "<g>" + routeLabels.join("") + "</g>" +
+
+        // 7. Interactive Fishing, Golf, Lavender, SUP & Onsen Pins
+        "<g>" + pinEls + "</g>" +
+
+        // 8. Summit & Nojiriko Terrace Markers
+        '<g transform="translate(670, 146)">' +
+          '<polygon points="0,-12 -7,2 7,2" fill="#fbbf24" stroke="#18222f" stroke-width="1.5"/>' +
+          '<text y="-32" text-anchor="middle" font-size="18" font-weight="700" letter-spacing="0.06em" fill="#f9f8f6" font-family="var(--font-display)" style="paint-order:stroke;stroke:rgba(16,32,56,0.8);stroke-width:4px;">' +
+            escapeHtml(isJa ? "斑尾山" : "MT. MADARAO") +
+          "</text>" +
+          '<text y="-17" text-anchor="middle" font-size="11.5" font-weight="600" letter-spacing="0.14em" fill="#fef08a" font-family="var(--font-sans)">1,382 m</text>' +
+        "</g>" +
+        '<g transform="translate(1044, 290)">' +
+          '<path d="M -18,2 L 18,2 L 14,9 L -14,9 Z" fill="#8b633c" stroke="#18222f" stroke-width="1"/>' +
+          '<text x="24" y="-2" text-anchor="start" font-size="12.5" font-weight="700" fill="#f9f8f6" font-family="var(--font-display)" style="paint-order:stroke;stroke:rgba(16,32,56,0.85);stroke-width:3.5px;">' +
+            escapeHtml(isJa ? "野尻湖テラス" : "Nojiriko Terrace") +
+          "</text>" +
+          '<text x="24" y="10" text-anchor="start" font-size="9" font-weight="600" letter-spacing="0.08em" fill="#fef08a" font-family="var(--font-sans)" style="paint-order:stroke;stroke:rgba(16,32,56,0.85);stroke-width:2.6px;">1,100 m</text>' +
+        "</g>" +
+
+        // 9. Glowing Shiki Enclave Home Beacon + Kuma Bear
+        '<g class="map-interactive" data-map-kuma="1" transform="translate(1118, 898)" pointer-events="all">' +
+          '<circle r="20" fill="rgba(255,255,255,0.001)"/>' +
+          '<ellipse cx="0" cy="4" rx="7.5" ry="6.5" fill="#8b693c" stroke="#18222f" stroke-width="0.9"/>' +
+          '<circle cx="0" cy="-4.5" r="5" fill="#9c7744" stroke="#18222f" stroke-width="0.9"/>' +
+          '<circle cx="-4.2" cy="-8.2" r="2" fill="#8b693c" stroke="#18222f" stroke-width="0.8"/>' +
+          '<circle cx="4.2" cy="-8.2" r="2" fill="#8b693c" stroke="#18222f" stroke-width="0.8"/>' +
+          '<ellipse cx="0" cy="-3.2" rx="2.4" ry="1.8" fill="#d9c198"/>' +
+          '<circle cx="0" cy="-3.8" r="0.9" fill="#18222f"/>' +
+        "</g>" +
+        '<g class="map-interactive" data-map-shiki="1" transform="translate(1158, 902)" pointer-events="all">' +
+          '<circle class="shiki-pulse" cy="-12" r="22" fill="rgba(245,158,11,0.34)" stroke="#f59e0b" stroke-width="4.2"/>' +
+          '<circle class="shiki-pulse-delay" cy="-12" r="22" fill="rgba(254,240,138,0.28)" stroke="#fef08a" stroke-width="3.4"/>' +
+          '<g transform="translate(0, -12)">' +
+            '<rect x="-15" y="-6" width="30" height="20" rx="2" fill="#18222f" stroke="#f6f1e7" stroke-width="1.8"/>' +
+            '<polygon points="-19,-5 0,-20 19,-5" fill="#fbbf24" stroke="#18222f" stroke-width="1.5"/>' +
+            '<rect x="7" y="-17" width="4" height="8" fill="#fbbf24" stroke="#18222f" stroke-width="1"/>' +
+            '<rect x="-9" y="-1" width="6" height="6" rx="0.5" fill="#fef08a"/>' +
+            '<rect x="3" y="-1" width="6" height="6" rx="0.5" fill="#fef08a"/>' +
+            '<rect x="-2.5" y="6" width="5" height="8" fill="#fbbf24"/>' +
+          "</g>" +
+          '<g transform="translate(0, 8)">' +
+            '<rect class="shiki-pill-glow" x="-74" y="0" width="148" height="28" rx="4" fill="#18222f" stroke="#f59e0b" stroke-width="2.4"/>' +
+            '<text x="0" y="18" text-anchor="middle" font-size="12" font-weight="800" fill="#fef08a" font-family="var(--font-sans)">&#9733; Shiki Enclave</text>' +
+          "</g>" +
+        "</g>";
+
+      commitMapViewBox();
+
+      trailSvgEl.querySelectorAll("[data-green-route]").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          if (!state.mapFullscreen || customTrailStageEl.dataset.justDragged) return;
+          e.stopPropagation();
+          const rt = GREEN_SEASON_DATA.routes.find((r) => r.id === el.getAttribute("data-green-route"));
+          if (rt) {
+            state.selectedMapFeature = { kind: "green-route", item: rt };
+            renderCustomTrailMap();
+          }
+        });
+      });
+
+      trailSvgEl.querySelectorAll("[data-green-pin]").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          if (!state.mapFullscreen || customTrailStageEl.dataset.justDragged) return;
+          e.stopPropagation();
+          const pin = GREEN_SEASON_DATA.pins.find((p) => p.id === el.getAttribute("data-green-pin"));
+          if (pin) {
+            state.selectedMapFeature = { kind: "green-pin", item: pin };
+            renderCustomTrailMap();
+          }
+        });
+      });
+
+      [
+        ["[data-map-shiki]", "shiki"],
+        ["[data-map-kuma]", "kuma"],
+      ].forEach(([sel, kind]) => {
+        trailSvgEl.querySelectorAll(sel).forEach((el) => {
+          el.addEventListener("click", (e) => {
+            if (!state.mapFullscreen || customTrailStageEl.dataset.justDragged) return;
+            e.stopPropagation();
+            state.selectedMapFeature = { kind };
+            renderCustomTrailMap();
+          });
+        });
+      });
+
+      trailSvgEl.onclick = () => {
+        if (!state.mapFullscreen || customTrailStageEl.dataset.justDragged) return;
+        if (state.selectedMapFeature) {
+          state.selectedMapFeature = null;
+          renderCustomTrailMap();
+        }
+      };
+
+      document.getElementById("map-legend-bar").innerHTML =
+        '<div class="map-legend-items">' +
+        '<span class="legend-item"><span class="legend-swatch" style="background:#0284c7;"></span>' + escapeHtml(isJa ? "釣り" : "Fishing") + "</span>" +
+        '<span class="legend-item"><span class="legend-swatch" style="background:#f59e0b;"></span>' + escapeHtml(isJa ? "ハイキング" : "Hiking Trails") + "</span>" +
+        '<span class="legend-item"><span class="legend-swatch" style="background:#38bdf8;"></span>' + escapeHtml(isJa ? "サイクリング" : "Cycling Loops") + "</span>" +
+        '<span class="legend-item"><span class="legend-swatch" style="background:#c084fc;"></span>' + escapeHtml(isJa ? "観光リフト・体験" : "Scenic Lift & Activities") + "</span>" +
+        '<span class="legend-item"><span class="legend-swatch shiki"></span>Shiki Enclave</span>' +
+        "</div>";
+
+      renderMapInspector();
+    }
+
     function renderCustomTrailMap() {
+      if (isGreenSeason()) {
+        renderGreenAreaMap();
+        return;
+      }
       const t = tr();
       const isJa = state.lang === "ja";
       const filter = state.mapTrailFilter;
@@ -4607,7 +5448,7 @@ export function renderDashboardHtml(): string {
 
         // 4. Lush Evenly Distributed Evergreen Pine Forests (strictly clipped to the mountain silhouette)
         '<g clip-path="url(#mountainClip)">' +
-          PRECOMPUTED_DASHBOARD_FOREST +
+          PRECOMPUTED_DASHBOARD_FOREST.winter +
         "</g>" +
 
         // 5. Shaded Tree-Run & Powder Area Bowls
@@ -5025,12 +5866,56 @@ export function renderDashboardHtml(): string {
 
     function renderAlertBanner() {
       const t = tr();
+      const isJa = state.lang === "ja";
       const summaries = state.data.summaries || [];
       const tangram =
         summaries.find((r) => r.resort.id === "tangram") ||
         summaries.find((r) => r.resort.group === "home") ||
         summaries[0];
       if (!tangram) return;
+
+      if (isGreenSeason()) {
+        const sub = getGreenSubSeason();
+        const sun = computeSunTimesJst();
+        const mid = tangram.bands.mid;
+        const rain24 = (mid.days[0]?.rainMm || 0);
+        const wind = Math.round(mid.current.windKmh || 0);
+        const subTag =
+          sub === "summer"
+            ? isJa ? "夏の高原" : "Highland Summer"
+            : sub === "autumn"
+            ? isJa ? "紅葉シーズン" : "Autumn Foliage"
+            : isJa ? "新緑シーズン" : "Spring Green";
+        const headline =
+          rain24 >= 8
+            ? isJa
+              ? "本日は雨の予報 · 温泉や小布施・野尻湖博物館めぐりがおすすめ"
+              : "Showers expected today · Great day for Tangram Onsen, Obuse & lakeside cafés"
+            : wind >= 25
+            ? isJa
+              ? "稜線はやや風あり · ハイキング・サイクリングは防風シェル携帯がおすすめ"
+              : "Breezy ridge conditions · Pack a light wind shell for summit hikes & cycling"
+            : isJa
+            ? "爽やかな高原日和 · 野尻湖フィッシング・斑尾山ハイク・サイクリングに最適"
+            : "Crisp Nagano highland weather · Prime conditions for fishing, hiking & cycling";
+        const gearText =
+          rain24 >= 8
+            ? isJa ? "レインシェル推奨" : "Pack a rain shell"
+            : isJa ? "日の出 " + sun.sunrise + " · 日の入 " + sun.sunset : "Sunrise " + sun.sunrise + " · Sunset " + sun.sunset;
+
+        document.getElementById("alert-container").innerHTML =
+          '<div class="alert-bar quiet">' +
+          '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
+          weatherIcon(mid.current.condition, 24) +
+          '<span class="alert-tag">' + escapeHtml(subTag) + "</span>" +
+          "<span>" + escapeHtml(headline) + "</span>" +
+          "</div>" +
+          '<div class="alert-right">' +
+          '<span class="gear-cue num">' + uiIcon("sun", 13) + " " + escapeHtml(gearText) + "</span>" +
+          "</div>" +
+          "</div>";
+        return;
+      }
       const topJapan24 = [...summaries].sort(
         (a, b) =>
           snowVal(b.bands.mid.totals, "next24hSnowCm") -
@@ -5116,7 +6001,104 @@ export function renderDashboardHtml(): string {
 
     function renderHomeMountains() {
       const t = tr();
+      const isJa = state.lang === "ja";
       const summaries = state.data.summaries || [];
+
+      if (isGreenSeason()) {
+        const tangram = summaries.find((r) => r.resort.id === "tangram") || summaries[0];
+        const madarao = summaries.find((r) => r.resort.id === "madarao") || tangram;
+        if (!tangram) return;
+        const mid = tangram.bands.mid;
+        const base = tangram.bands.base;
+        const sun = computeSunTimesJst();
+        const rain24 = (mid.days[0]?.rainMm || 0);
+        const rain72 = (mid.days.slice(0, 3).reduce((acc, d) => acc + (d.rainMm || 0), 0));
+        const lakeWind = Math.round(base.current.windKmh || 0);
+        const lakeStatus =
+          lakeWind <= 12
+            ? isJa ? "凪・SUP＆釣り絶好調" : "Calm · Prime SUP & Fishing"
+            : lakeWind <= 22
+            ? isJa ? "そよ風・快適" : "Light Breeze · Great"
+            : isJa ? "やや強風・注意" : "Breezy · Choppy Water";
+
+        const sub = getGreenSubSeason();
+        const seasonHighlight =
+          sub === "summer"
+            ? isJa ? "ラベンダー・ゆり＆野尻湖テラス" : "Lavender Park & Nojiriko Terrace"
+            : sub === "autumn"
+            ? isJa ? "紅葉リフト・信越トレイル" : "Autumn Foliage & Shinetsu Trail"
+            : isJa ? "新緑ハイク・高原ゴルフ" : "Spring Trails & Highland Golf";
+
+        const homeGrid = document.getElementById("home-grid");
+        homeGrid.innerHTML =
+          '<article class="mountain-pill ' + (state.selectedBand !== "base" ? "active" : "") + '" data-green-band="mid">' +
+            '<div class="mp-head">' +
+              '<div>' +
+                '<div class="mp-title-row"><h2>' + escapeHtml(isJa ? "タングラム・斑尾山" : "Tangram & Mt. Madarao") + '</h2><span class="mp-prox">' + escapeHtml(isJa ? "徒歩6分" : "6 min walk") + '</span></div>' +
+                '<div class="mp-sub">' + escapeHtml(seasonHighlight) + " &middot; 1,060 m</div>" +
+              "</div>" +
+              '<div class="mp-hero-weather">' +
+                weatherIcon(mid.current.condition, 40) +
+                '<div class="mp-hero-temp-col">' +
+                  '<span class="mp-hero-temp num">' + fmtTemp(mid.current.tempC) + "</span>" +
+                  '<span class="mp-hero-cond">' + escapeHtml(condLabel(mid.current.condition, true)) + "</span>" +
+                "</div>" +
+              "</div>" +
+            "</div>" +
+            '<div class="kpi-row">' +
+              '<div class="kpi-box"><div class="kpi-label">' + escapeHtml(isJa ? "24時間降水量" : "24h Rain") + '</div><div class="kpi-val num">' + rain24.toFixed(1) + '<span class="kpi-unit"> mm</span></div></div>' +
+              '<div class="kpi-box"><div class="kpi-label">' + escapeHtml(isJa ? "3日間降水量" : "72h Rain") + '</div><div class="kpi-val num">' + rain72.toFixed(1) + '<span class="kpi-unit"> mm</span></div></div>' +
+              '<div class="kpi-box"><div class="kpi-label">' + escapeHtml(isJa ? "山頂風速" : "Ridge Wind") + '</div><div class="kpi-val num">' + Math.round(mid.current.windKmh) + '<span class="kpi-unit"> km/h</span></div></div>' +
+            "</div>" +
+            '<div class="ops-hero-grid">' +
+              '<div class="ops-kpi is-open ops-kpi-clickable" data-open-green="hiking"><div class="ops-kpi-top"><span>' + escapeHtml(isJa ? "ハイキング" : "Hiking") + '</span>' + uiIcon("trails", 15) + '</div><div class="ops-kpi-val">' + escapeHtml(isJa ? "斑尾山・湿原" : "Summit & Marsh") + '</div></div>' +
+              '<div class="ops-kpi is-open ops-kpi-clickable" data-open-green="cycling"><div class="ops-kpi-top"><span>' + escapeHtml(isJa ? "サイクリング" : "Cycling") + '</span>' + uiIcon("car", 15) + '</div><div class="ops-kpi-val">' + escapeHtml(isJa ? "県道504・MTB" : "Rt.504 & MTB") + '</div></div>' +
+              '<div class="ops-kpi is-open ops-kpi-clickable" data-open-green="activity"><div class="ops-kpi-top"><span>' + escapeHtml(isJa ? "野尻湖テラス" : "Terrace & Golf") + '</span>' + uiIcon("sun", 15) + '</div><div class="ops-kpi-val">' + escapeHtml(isJa ? "徒歩6分" : "6 min walk") + '</div></div>' +
+            "</div>" +
+          "</article>" +
+          '<article class="mountain-pill ' + (state.selectedBand === "base" ? "active" : "") + '" data-green-band="base">' +
+            '<div class="mp-head">' +
+              '<div>' +
+                '<div class="mp-title-row"><h2>' + escapeHtml(isJa ? "野尻湖・湖畔エリア" : "Lake Nojiri & Valley") + '</h2><span class="mp-prox">' + escapeHtml(isJa ? "車で約10分" : "10 min drive") + '</span></div>' +
+                '<div class="mp-sub">' + escapeHtml(isJa ? "バス釣り · SUP · 湖畔1周16km" : "Smallmouth Bass · SUP · 16km Loop") + " &middot; 654 m</div>" +
+              "</div>" +
+              '<div class="mp-hero-weather">' +
+                weatherIcon(base.current.condition, 40) +
+                '<div class="mp-hero-temp-col">' +
+                  '<span class="mp-hero-temp num">' + fmtTemp(base.current.tempC) + "</span>" +
+                  '<span class="mp-hero-cond">' + escapeHtml(condLabel(base.current.condition, true)) + "</span>" +
+                "</div>" +
+              "</div>" +
+            "</div>" +
+            '<div class="kpi-row">' +
+              '<div class="kpi-box"><div class="kpi-label">' + escapeHtml(isJa ? "湖面の風" : "Lake Wind") + '</div><div class="kpi-val num">' + lakeWind + '<span class="kpi-unit"> km/h ' + escapeHtml(cardinalLabel(base.current.windCardinal)) + "</span></div></div>" +
+              '<div class="kpi-box"><div class="kpi-label">' + escapeHtml(isJa ? "日の出" : "Sunrise") + '</div><div class="kpi-val num">' + sun.sunrise + '</div></div>' +
+              '<div class="kpi-box"><div class="kpi-label">' + escapeHtml(isJa ? "日の入" : "Sunset") + '</div><div class="kpi-val num">' + sun.sunset + '</div></div>' +
+            "</div>" +
+            '<div class="ops-hero-grid">' +
+              '<div class="ops-kpi is-open ops-kpi-clickable" data-open-green="fishing" style="grid-column:span 2;"><div class="ops-kpi-top"><span>' + escapeHtml(isJa ? "湖面コンディション" : "Water & Fishing Outlook") + '</span>' + uiIcon("wind", 15) + '</div><div class="ops-kpi-val">' + escapeHtml(lakeStatus) + '</div></div>' +
+              '<div class="ops-kpi is-open ops-kpi-clickable" data-open-green="onsen"><div class="ops-kpi-top"><span>' + escapeHtml(isJa ? "日帰り温泉" : "Hot Springs") + '</span>' + uiIcon("sun", 15) + '</div><div class="ops-kpi-val">' + escapeHtml(isJa ? "タングラム他" : "Tangram+") + '</div></div>' +
+            "</div>" +
+          "</article>";
+
+        homeGrid.querySelectorAll("[data-green-band]").forEach((card) => {
+          card.addEventListener("click", () => {
+            state.selectedBand = card.getAttribute("data-green-band");
+            state.selectedResortId = "tangram";
+            renderHomeMountains();
+            renderDetailForecast();
+          });
+        });
+        homeGrid.querySelectorAll("[data-open-green]").forEach((el) => {
+          el.addEventListener("click", (e) => {
+            e.stopPropagation();
+            state.greenActivityFilter = el.getAttribute("data-open-green") || "all";
+            setActiveTab("ops");
+            renderOpsPanel();
+          });
+        });
+        return;
+      }
       // Put Tangram first (6-min walk from Shiki 4), then interconnected Madarao
       const home = summaries
         .filter((r) => r.resort.group === "home")
@@ -5373,8 +6355,10 @@ export function renderDashboardHtml(): string {
       if (!rf) return;
       const t = tr();
 
-      const availableBands = ["top", "mid", "base"];
-      if (rf.bands.custom) availableBands.push("custom");
+      const isGreen = isGreenSeason();
+      const isJa = state.lang === "ja";
+      const availableBands = isGreen ? ["mid", "base"] : ["top", "mid", "base"];
+      if (!isGreen && rf.bands.custom) availableBands.push("custom");
       if (!availableBands.includes(state.selectedBand)) {
         state.selectedBand = "mid";
       }
@@ -5432,7 +6416,9 @@ export function renderDashboardHtml(): string {
         escapeHtml(t.conf[mc.confidence] || mc.confidence) +
         "</strong></span>";
 
-      const bandLabelMap = { top: t.top, mid: t.mid, base: t.base, custom: t.custom };
+      const bandLabelMap = isGreen
+        ? { mid: isJa ? "斑尾・タングラム" : "Mt. Madarao", base: isJa ? "野尻湖・山麓" : "Lake Nojiri / Base" }
+        : { top: t.top, mid: t.mid, base: t.base, custom: t.custom };
       const bandButtons = availableBands
         .map((key) => {
           const b = rf.bands[key];
@@ -5444,7 +6430,7 @@ export function renderDashboardHtml(): string {
             '">' +
             escapeHtml(bandLabelMap[key] || b.label) +
             " " +
-            b.elevationM +
+            (isGreen && key === "base" ? 654 : b.elevationM) +
             "m</button>"
           );
         })
@@ -5453,6 +6439,7 @@ export function renderDashboardHtml(): string {
       const dayHeaders = expandedColsByDay
         .map(({ day: d, isExpanded, slots }) => {
           const dSnow = snowVal(d, "snowCm");
+          const dRain = d.rainMm || 0;
           const dow = t.days[d.dayOfWeek] || d.dayOfWeek;
           const dateLabel =
             state.lang === "ja"
@@ -5470,10 +6457,12 @@ export function renderDashboardHtml(): string {
             "<span>" +
             escapeHtml(dateLabel) +
             "</span>" +
-            (dSnow >= 1
-              ? '<span class="num" style="color:var(--snow-deep);">' +
-                fmtCm(dSnow) +
-                " cm</span>"
+            (isGreen
+              ? dRain >= 1
+                ? '<span class="num" style="color:var(--rain);">' + dRain.toFixed(0) + " mm</span>"
+                : ""
+              : dSnow >= 1
+              ? '<span class="num" style="color:var(--snow-deep);">' + fmtCm(dSnow) + " cm</span>"
               : "") +
             '<span class="day-caret">' +
             (isExpanded ? "&#9662; 3h" : "&#9656;") +
@@ -5518,7 +6507,7 @@ export function renderDashboardHtml(): string {
         })
         .join("");
 
-      const hasAnyRain = allPeriods.some((p) => p.rainMm >= 0.5);
+      const hasAnyRain = isGreen || allPeriods.some((p) => p.rainMm >= 0.5);
       const rainRow = hasAnyRain
         ? '<tr><td class="row-label"><span class="row-label-inner">' +
           uiIcon("raindrop", 14) +
@@ -5627,7 +6616,7 @@ export function renderDashboardHtml(): string {
         "</span>" +
         "</div>" +
         '<div class="model-strip">' +
-        slrToggleHtml +
+        (isGreen ? "" : slrToggleHtml) +
         modelChips +
         "</div>" +
         "</div>" +
@@ -5645,7 +6634,7 @@ export function renderDashboardHtml(): string {
         "</thead>" +
         "<tbody>" +
         '<tr><td class="row-label"><span class="row-label-inner">' + uiIcon("sun", 14) + escapeHtml(t.rowCond) + "</span></td>" + condRow + "</tr>" +
-        '<tr><td class="row-label"><span class="row-label-inner">' + uiIcon("snowflake", 14) + escapeHtml(t.rowSnow) + "</span></td>" + snowRow + "</tr>" +
+        (isGreen ? "" : '<tr><td class="row-label"><span class="row-label-inner">' + uiIcon("snowflake", 14) + escapeHtml(t.rowSnow) + "</span></td>" + snowRow + "</tr>") +
         rainRow +
         '<tr><td class="row-label"><span class="row-label-inner">' + uiIcon("temp", 14) + escapeHtml(t.rowTemp + " (°" + state.tempUnit + ")") + "</span></td>" + tempRow + "</tr>" +
         '<tr><td class="row-label"><span class="row-label-inner">' + uiIcon("wind", 14) + escapeHtml(t.rowWind) + "</span></td>" + windRow + "</tr>" +
@@ -5685,6 +6674,74 @@ export function renderDashboardHtml(): string {
       const panel = document.getElementById("ops-panel");
       const t = tr();
       const isJa = state.lang === "ja";
+
+      if (isGreenSeason()) {
+        const activeCat = state.greenActivityFilter || "all";
+        const cats = [
+          ["all", isJa ? "すべて" : "All"],
+          ["fishing", isJa ? "釣り" : "Fishing"],
+          ["hiking", isJa ? "ハイキング" : "Hiking"],
+          ["cycling", isJa ? "サイクリング" : "Cycling"],
+          ["activity", isJa ? "湖・ゴルフ・体験" : "Lake & Golf"],
+          ["onsen", isJa ? "温泉" : "Onsen"],
+        ];
+        const catNames = Object.fromEntries(cats);
+        const items = GREEN_SEASON_DATA.activities.filter(
+          (a) => activeCat === "all" || a.category === activeCat
+        );
+        panel.innerHTML =
+          '<div class="section-head">' +
+          '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
+          "<h3>" + escapeHtml(isJa ? "周辺アウトドア＆アクティビティ" : "Local Outdoor Activities & Hours") + "</h3>" +
+          '<span class="region-pill">' + escapeHtml(isJa ? "Shiki Enclave 周辺" : "Around Shiki Enclave") + "</span>" +
+          "</div>" +
+          '<div class="segmented" role="group" aria-label="Filter green activities">' +
+          cats
+            .map(
+              ([k, lbl]) =>
+                '<button type="button" data-green-act="' +
+                k +
+                '" aria-pressed="' +
+                String(activeCat === k) +
+                '">' +
+                escapeHtml(lbl) +
+                "</button>"
+            )
+            .join("") +
+          "</div>" +
+          "</div>" +
+          '<div class="green-activity-grid">' +
+          items
+            .map(
+              (a) =>
+                '<article class="green-activity-card ' +
+                (a.featured ? "featured" : "") +
+                '">' +
+                '<div class="green-activity-head">' +
+                "<div>" +
+                '<div class="green-activity-title">' + escapeHtml(isJa ? a.nameJa : a.nameEn) + "</div>" +
+                '<div class="green-activity-sub">' + escapeHtml((isJa ? a.areaJa : a.areaEn) + " · " + (isJa ? a.travelJa : a.travelEn)) + "</div>" +
+                "</div>" +
+                '<span class="green-tag ' + a.category + '">' + escapeHtml(catNames[a.category] || a.category) + "</span>" +
+                "</div>" +
+                '<div class="green-activity-body">' + escapeHtml(isJa ? a.highlightsJa : a.highlightsEn) + "</div>" +
+                '<div class="green-activity-meta">' +
+                '<span class="green-tag">' + escapeHtml(isJa ? a.seasonJa : a.seasonEn) + "</span>" +
+                '<span class="green-tag num">' + escapeHtml(isJa ? a.hoursJa : a.hoursEn) + "</span>" +
+                "</div>" +
+                "</article>"
+            )
+            .join("") +
+          "</div>";
+
+        panel.querySelectorAll("[data-green-act]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.greenActivityFilter = btn.getAttribute("data-green-act") || "all";
+            renderOpsPanel();
+          });
+        });
+        return;
+      }
       const statuses = state.data?.resortStatuses || {};
       const ops = statuses[state.selectedResortId] || statuses.tangram || statuses.madarao;
       if (!ops) {
@@ -5931,6 +6988,60 @@ export function renderDashboardHtml(): string {
     function renderAreaTable() {
       if (!state.data?.summaries) return;
       const t = tr();
+      const isJa = state.lang === "ja";
+
+      if (isGreenSeason()) {
+        const summaries = state.data.summaries;
+        const tbody = document.getElementById("area-tbody");
+        const countLabel = document.getElementById("resort-count-label");
+        countLabel.textContent = isJa
+          ? "全 " + GREEN_SEASON_DATA.dayTrips.length + " スポット · タップで6日間天気を表示"
+          : GREEN_SEASON_DATA.dayTrips.length + " destinations · Tap any row for 6-day weather";
+        const tagLabels = {
+          fishing: isJa ? "釣り" : "Fishing",
+          hiking: isJa ? "ハイク" : "Hiking",
+          cycling: isJa ? "自転車" : "Cycling",
+          activity: isJa ? "観光" : "Explore",
+          onsen: isJa ? "温泉" : "Onsen",
+        };
+        tbody.innerHTML = GREEN_SEASON_DATA.dayTrips
+          .map((trip) => {
+            const rf = summaries.find((r) => r.resort.id === trip.weatherResortId) || summaries[0];
+            const b = rf.bands[trip.weatherBand] || rf.bands.base;
+            const rain24 = b.days?.[0]?.rainMm ?? 0;
+            const wind = Math.round(b.current.windKmh || 0);
+            return (
+              '<tr data-resort="' +
+              rf.resort.id +
+              '" class="' +
+              (rf.resort.id === state.selectedResortId ? "selected" : "") +
+              '">' +
+              "<td>" +
+              '<div class="resort-cell-name">' + escapeHtml(isJa ? trip.nameJa : trip.nameEn) + "</div>" +
+              '<div class="resort-cell-meta">' + escapeHtml(isJa ? trip.summaryJa : trip.summaryEn) + "</div>" +
+              "</td>" +
+              '<td class="num-col num">' + trip.driveMinutes + " " + escapeHtml(t.minShort) + "</td>" +
+              '<td class="num-col num"><strong>' + fmtTemp(b.current.tempC) + "</strong></td>" +
+              '<td class="num-col num">' + rain24.toFixed(1) + " mm</td>" +
+              '<td class="num-col num">' + wind + " km/h</td>" +
+              "<td>" +
+              trip.tags
+                .map((tg) => '<span class="green-tag ' + tg + '" style="margin-right:4px;">' + escapeHtml(tagLabels[tg] || tg) + "</span>")
+                .join("") +
+              "</td>" +
+              '<td><span class="' + badgeClass(b.current.condition) + '">' + escapeHtml(condLabel(b.current.condition, true)) + "</span></td>" +
+              "</tr>"
+            );
+          })
+          .join("");
+        tbody.querySelectorAll("tr[data-resort]").forEach((row) => {
+          row.addEventListener("click", () => {
+            selectResort(row.getAttribute("data-resort"), false);
+            setActiveTab("forecast");
+          });
+        });
+        return;
+      }
       const q = state.searchQuery;
 
       let list = state.data.summaries.filter((rf) => {
@@ -6086,14 +7197,23 @@ export function renderDashboardHtml(): string {
 
       list.innerHTML = sortedObs
         .map((st) => {
-          const depth =
-            st.snowDepthCm !== null ? st.snowDepthCm + " cm" : "n/a";
-          const delta =
-            st.snow24hCm !== null && st.snow24hCm > 0
-              ? "+" + st.snow24hCm + " cm / 24h"
-              : st.snow6hCm !== null && st.snow6hCm > 0
-              ? "+" + st.snow6hCm + " cm / 6h"
-              : t.baseDepth;
+          const green = isGreenSeason();
+          const depth = green
+            ? st.windKmh !== null
+              ? Math.round(st.windKmh) + " km/h"
+              : "n/a"
+            : st.snowDepthCm !== null
+            ? st.snowDepthCm + " cm"
+            : "n/a";
+          const delta = green
+            ? st.precip1hMm !== null && st.precip1hMm > 0
+              ? st.precip1hMm.toFixed(1) + " mm/h"
+              : isJa ? "風速" : "Wind"
+            : st.snow24hCm !== null && st.snow24hCm > 0
+            ? "+" + st.snow24hCm + " cm / 24h"
+            : st.snow6hCm !== null && st.snow6hCm > 0
+            ? "+" + st.snow6hCm + " cm / 6h"
+            : t.baseDepth;
           const note = t.stationNotes?.[st.stationId];
 
           return (
@@ -6160,11 +7280,13 @@ export function renderDashboardHtml(): string {
       if (idleTimer) clearTimeout(idleTimer);
       idleTimer = setTimeout(() => {
         const needsReset =
+          state.mapFullscreen ||
           state.activeTab !== "forecast" ||
           state.selectedResortId !== DEFAULT_RESORT_ID ||
           state.selectedBand !== "mid" ||
           state.expandedDays.size > 0;
         if (needsReset) {
+          if (state.mapFullscreen) closeMapFullscreen();
           state.expandedDays.clear();
           state.selectedBand = "mid";
           setActiveTab("forecast");

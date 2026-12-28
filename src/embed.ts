@@ -513,6 +513,15 @@ export function renderCommercialEmbedHtml(): string {
       },
     };
 
+    const seasonParam = (params.get("season") || "").toLowerCase();
+    function isGreenSeason() {
+      if (seasonParam === "green") return true;
+      if (seasonParam === "winter") return false;
+      const nowJst = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Tokyo" }));
+      const md = (nowJst.getMonth() + 1) * 100 + nowJst.getDate();
+      return md >= 411 && md <= 1124;
+    }
+
     const state = {
       lang: params.get("lang") === "ja" ? "ja" : "en",
       tempUnit: (params.get("unit") || "").toUpperCase() === "F" ? "F" : "C",
@@ -573,8 +582,13 @@ export function renderCommercialEmbedHtml(): string {
 
     function render() {
       const t = tr();
+      const green = isGreenSeason();
+      const isJa = state.lang === "ja";
       document.documentElement.lang = state.lang;
-      document.getElementById("title").textContent = t.title;
+      document.getElementById("title").textContent = green
+        ? isJa ? "斑尾高原・野尻湖 グリーンシーズン天気予報" : "Madarao & Lake Nojiri Weather Forecast"
+        : t.title;
+      document.getElementById("slr-btns").style.display = green ? "none" : "inline-flex";
       document.querySelector('[data-slr="madapow"]').textContent = t.slrM;
       document.querySelector('[data-slr="conservative"]').textContent = t.slrC;
       document.querySelectorAll("#lang-btns button").forEach((b) =>
@@ -586,8 +600,14 @@ export function renderCommercialEmbedHtml(): string {
       document.querySelectorAll("#slr-btns button").forEach((b) =>
         b.setAttribute("aria-pressed", String(b.getAttribute("data-slr") === state.slr))
       );
-      document.getElementById("map-heading").textContent = t.mapHead;
-      const mapUrl = "/embed/trail-map?lang=" + state.lang + (params.get("theme") === "dark" ? "&theme=dark" : "");
+      document.getElementById("map-heading").textContent = green
+        ? isJa ? "斑尾山・タングラム・野尻湖 アウトドアマップ" : "Mt. Madarao, Tangram & Lake Nojiri Map"
+        : t.mapHead;
+      const mapUrl =
+        "/embed/trail-map?lang=" +
+        state.lang +
+        (params.get("theme") === "dark" ? "&theme=dark" : "") +
+        (seasonParam === "green" || seasonParam === "winter" ? "&season=" + seasonParam : "");
       const trailIframe = document.getElementById("trail-iframe");
       if (trailIframe && trailIframe.getAttribute("src") !== mapUrl) {
         trailIframe.setAttribute("src", mapUrl);
@@ -612,11 +632,30 @@ export function renderCommercialEmbedHtml(): string {
           const mid = rf.bands.mid;
           const top = rf.bands.top;
           const base = rf.bands.base;
+          const name = isJa ? rf.resort.japaneseName : rf.resort.shortName;
+          if (green) {
+            const r24 = mid.days?.[0]?.rainMm ?? 0;
+            const r72 = (mid.days || []).slice(0, 3).reduce((a, d) => a + (d.rainMm || 0), 0);
+            const wind = Math.round(mid.current.windKmh || 0);
+            const greenName = rf.resort.id === "tangram"
+              ? isJa ? "タングラム・野尻湖" : "Tangram & Lake Nojiri"
+              : isJa ? "斑尾高原" : "Mt. Madarao";
+            return (
+              '<div class="card ' + (rf.resort.id === state.selectedId ? "active" : "") + '" data-id="' + rf.resort.id + '">' +
+              '<div class="card-top"><h2>' + greenName + '</h2><span class="badge num">' + fmtT(mid.current.tempC) + " / " + fmtT(base.current.tempC) + "</span></div>" +
+              '<div class="metrics">' +
+              '<div class="metric"><div class="metric-label">' + (isJa ? "24h降水" : "24h Rain") + '</div><div class="metric-val num">' + r24.toFixed(1) + " mm</div></div>" +
+              '<div class="metric"><div class="metric-label">' + (isJa ? "72h降水" : "72h Rain") + '</div><div class="metric-val num">' + r72.toFixed(1) + " mm</div></div>" +
+              '<div class="metric"><div class="metric-label">' + (isJa ? "風速" : "Wind") + '</div><div class="metric-val num">' + wind + " km/h</div></div>" +
+              "</div>" +
+              '<div class="fl-row"><span>' + (isJa ? "釣り・ハイク・サイクリング" : "Fishing · Hiking · Cycling") + '</span><span class="num">' + mid.elevationM + "m</span></div>" +
+              "</div>"
+            );
+          }
           const s24 = sv(mid.totals, "next24hSnowCm");
           const s72 = sv(mid.totals, "next72hSnowCm");
           const s7d = sv(mid.totals, "next7dSnowCm");
           const cold = mid.current.snowLineM <= base.elevationM;
-          const name = state.lang === "ja" ? rf.resort.japaneseName : rf.resort.shortName;
           return (
             '<div class="card ' + (rf.resort.id === state.selectedId ? "active" : "") + '" data-id="' + rf.resort.id + '">' +
             '<div class="card-top"><h2>' + name + '</h2><span class="badge num">' + fmtT(top.current.tempC) + " / " + fmtT(base.current.tempC) + "</span></div>" +
@@ -648,8 +687,9 @@ export function renderCommercialEmbedHtml(): string {
 
     function renderDetail(rf) {
       const t = tr();
-      const bands = ["top", "mid", "base"];
-      if (rf.bands.custom) bands.push("custom");
+      const green = isGreenSeason();
+      const bands = green ? ["mid", "base"] : ["top", "mid", "base"];
+      if (!green && rf.bands.custom) bands.push("custom");
       if (!bands.includes(state.band)) state.band = "mid";
 
       const band = rf.bands[state.band];
@@ -697,12 +737,16 @@ export function renderCommercialEmbedHtml(): string {
         colsByDay
           .map(({ d, exp, slots }) => {
             const ds = sv(d, "snowCm");
+            const dr = d.rainMm || 0;
             const dow = t.days[d.dayOfWeek] || d.dayOfWeek;
             const dl = state.lang === "ja" ? Number(d.date.slice(5, 7)) + "/" + Number(d.date.slice(8, 10)) + "(" + dow + ")" : dow + " " + d.date.slice(5);
             return (
               '<th colspan="' + slots.length + '" class="day-head ' + (exp ? "expanded" : "") + '">' +
               '<button type="button" class="day-head-btn" data-day="' + d.date + '">' +
-              dl + (ds >= 1 ? ' <span class="snow-num num">' + fmtCm(ds) + "cm</span>" : "") +
+              dl +
+              (green
+                ? dr >= 1 ? ' <span class="rain num">' + dr.toFixed(0) + "mm</span>" : ""
+                : ds >= 1 ? ' <span class="snow-num num">' + fmtCm(ds) + "cm</span>" : "") +
               (exp ? " &#9662;" : " &#9656;") + "</button></th>"
             );
           })
@@ -710,24 +754,28 @@ export function renderCommercialEmbedHtml(): string {
         "</tr><tr>" +
         flat.map((p) => '<th class="slot-head ' + (p.is3h ? "is-3h " : "") + (p.end ? "day-end" : "") + '">' + p.slotText + "</th>").join("") +
         "</tr></thead><tbody>" +
-        '<tr><td class="row-label">' + t.snow + "</td>" +
-        flat
-          .map((p) => {
-            const s = sv(p, "snowCm");
-            const h = s >= 0.5 ? Math.max(4, Math.round((s / maxS) * 28)) : 0;
-            return '<td class="' + (p.end ? "day-end" : "") + '"><div class="bar-wrap">' + (s >= 0.5 ? '<span class="snow-num num">' + fmtCm(s) + '</span><div class="bar" style="height:' + h + 'px;"></div>' : '<span class="zero">0</span>') + "</div></td>";
-          })
-          .join("") +
-        "</tr>" +
+        (green
+          ? ""
+          : '<tr><td class="row-label">' + t.snow + "</td>" +
+            flat
+              .map((p) => {
+                const s = sv(p, "snowCm");
+                const h = s >= 0.5 ? Math.max(4, Math.round((s / maxS) * 28)) : 0;
+                return '<td class="' + (p.end ? "day-end" : "") + '"><div class="bar-wrap">' + (s >= 0.5 ? '<span class="snow-num num">' + fmtCm(s) + '</span><div class="bar" style="height:' + h + 'px;"></div>' : '<span class="zero">0</span>') + "</div></td>";
+              })
+              .join("") +
+            "</tr>") +
         '<tr><td class="row-label">' + t.rain + "</td>" +
         flat.map((p) => '<td class="num ' + (p.end ? "day-end" : "") + '">' + (p.rainMm >= 0.5 ? '<span class="rain">' + p.rainMm.toFixed(1) + "</span>" : '<span class="zero">0</span>') + "</td>").join("") +
         "</tr>" +
         '<tr><td class="row-label">' + t.temp + " (°" + state.tempUnit + ")</td>" +
         flat.map((p) => '<td class="num ' + (p.end ? "day-end" : "") + '"><strong>' + fmtT(p.tempMaxC, true) + '</strong><div class="zero">' + fmtT(p.tempMinC, true) + "</div></td>").join("") +
         "</tr>" +
-        '<tr><td class="row-label">' + t.fl + "</td>" +
-        flat.map((p) => '<td class="num ' + (p.snowLineMaxM > band.elevationM ? "fl-warm" : "fl-cold") + " " + (p.end ? "day-end" : "") + '">' + p.freezingLevelMaxM + "</td>").join("") +
-        "</tr>" +
+        (green
+          ? ""
+          : '<tr><td class="row-label">' + t.fl + "</td>" +
+            flat.map((p) => '<td class="num ' + (p.snowLineMaxM > band.elevationM ? "fl-warm" : "fl-cold") + " " + (p.end ? "day-end" : "") + '">' + p.freezingLevelMaxM + "</td>").join("") +
+            "</tr>") +
         '<tr><td class="row-label">' + t.wind + "</td>" +
         flat.map((p) => '<td class="num ' + (p.end ? "day-end" : "") + '">' + Math.round(p.windAvgKmh) + "</td>").join("") +
         "</tr></tbody></table></div>";
@@ -758,8 +806,9 @@ export function renderCommercialEmbedHtml(): string {
       }
       panel.style.display = "block";
       const t = tr();
+      const green = isGreenSeason();
       panel.innerHTML =
-        '<div class="panel-head"><h3>' + t.obsHead + "</h3></div>" +
+        '<div class="panel-head"><h3>' + (green ? (state.lang === "ja" ? "周辺の気温実況（気象庁アメダス）" : "Nearby Live Valley Temps (JMA AMeDAS)") : t.obsHead) + "</h3></div>" +
         '<div class="obs-strip">' +
         obs
           .map(
@@ -767,7 +816,11 @@ export function renderCommercialEmbedHtml(): string {
               '<div class="obs-cell"><div class="obs-title">' +
               (state.lang === "ja" ? s.japaneseName : s.name) +
               '</div><div class="obs-meta">' + s.elevationM + " m</div>" +
-              '<div class="obs-vals num">' + fmtT(s.tempC) + ' &middot; <span style="color:var(--snow-deep);">' + (s.snowDepthCm !== null ? s.snowDepthCm + " cm" : "n/a") + "</span></div></div>"
+              '<div class="obs-vals num">' + fmtT(s.tempC) +
+              (green
+                ? (s.windKmh !== null ? " &middot; " + Math.round(s.windKmh) + " km/h" : "")
+                : ' &middot; <span style="color:var(--snow-deep);">' + (s.snowDepthCm !== null ? s.snowDepthCm + " cm" : "n/a") + "</span>") +
+              "</div></div>"
           )
           .join("") +
         "</div>";
