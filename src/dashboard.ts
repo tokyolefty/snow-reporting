@@ -1408,7 +1408,7 @@ export function renderDashboardHtml(): string {
 
     .custom-trail-stage {
       position: relative;
-      width: min(calc(100% - 56px), calc(min(74vh, 680px) * 1600 / 960));
+      width: calc(100% - 56px);
       margin: 10px auto;
       aspect-ratio: 1600 / 960;
       background: #122742;
@@ -1656,21 +1656,33 @@ export function renderDashboardHtml(): string {
     }
 
     @keyframes shikiPulse {
-      0% { transform: scale(1); opacity: 0.78; }
-      70% { transform: scale(2.15); opacity: 0; }
-      100% { transform: scale(2.15); opacity: 0; }
+      0% { transform: scale(0.95); opacity: 0.95; }
+      75% { transform: scale(2.85); opacity: 0; }
+      100% { transform: scale(2.85); opacity: 0; }
+    }
+
+    @keyframes shikiPillGlow {
+      0%, 100% { stroke: #f59e0b; stroke-width: 2.4px; }
+      50% { stroke: #fef08a; stroke-width: 4px; }
     }
 
     .shiki-pulse {
       transform-box: fill-box;
       transform-origin: center;
-      animation: shikiPulse 2.4s ease-out infinite;
+      animation: shikiPulse 1.9s ease-out infinite;
+    }
+
+    .shiki-pulse-delay {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: shikiPulse 1.9s ease-out 0.95s infinite;
+    }
+
+    .shiki-pill-glow {
+      animation: shikiPillGlow 1.9s ease-in-out infinite;
     }
 
     @media (max-width: 780px) {
-      .custom-trail-stage {
-        max-height: 460px;
-      }
       .map-inspector {
         max-width: calc(100% - 70px);
       }
@@ -4814,19 +4826,20 @@ export function renderDashboardHtml(): string {
         "</g>" +
 
         '<g class="map-interactive" data-map-shiki="1" transform="translate(1158, 902)" pointer-events="all">' +
-          '<circle class="shiki-pulse" cy="-12" r="18" fill="#cdae72" opacity="0.65"/>' +
+          '<circle class="shiki-pulse" cy="-12" r="22" fill="rgba(245,158,11,0.34)" stroke="#f59e0b" stroke-width="4.2"/>' +
+          '<circle class="shiki-pulse-delay" cy="-12" r="22" fill="rgba(254,240,138,0.28)" stroke="#fef08a" stroke-width="3.4"/>' +
           // Miniature Kuma Navy & Hinoki Gold chalet icon clearly on the lower (across-street) side of Route 504
           '<g transform="translate(0, -12)">' +
             '<rect x="-15" y="-6" width="30" height="20" rx="2" fill="#18222f" stroke="#f6f1e7" stroke-width="1.8"/>' +
-            '<polygon points="-19,-5 0,-20 19,-5" fill="#cdae72" stroke="#18222f" stroke-width="1.5"/>' +
-            '<rect x="7" y="-17" width="4" height="8" fill="#cdae72" stroke="#18222f" stroke-width="1"/>' +
-            '<rect x="-9" y="-1" width="6" height="6" rx="0.5" fill="#f3cd7a"/>' +
-            '<rect x="3" y="-1" width="6" height="6" rx="0.5" fill="#f3cd7a"/>' +
-            '<rect x="-2.5" y="6" width="5" height="8" fill="#cdae72"/>' +
+            '<polygon points="-19,-5 0,-20 19,-5" fill="#fbbf24" stroke="#18222f" stroke-width="1.5"/>' +
+            '<rect x="7" y="-17" width="4" height="8" fill="#fbbf24" stroke="#18222f" stroke-width="1"/>' +
+            '<rect x="-9" y="-1" width="6" height="6" rx="0.5" fill="#fef08a"/>' +
+            '<rect x="3" y="-1" width="6" height="6" rx="0.5" fill="#fef08a"/>' +
+            '<rect x="-2.5" y="6" width="5" height="8" fill="#fbbf24"/>' +
           "</g>" +
           '<g transform="translate(0, 8)">' +
-            '<rect x="-72" y="0" width="144" height="27" rx="4" fill="#18222f" stroke="#cdae72" stroke-width="2"/>' +
-            '<text x="0" y="17.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#f9f8f6" font-family="var(--font-sans)">' +
+            '<rect class="shiki-pill-glow" x="-74" y="0" width="148" height="28" rx="4" fill="#18222f" stroke="#f59e0b" stroke-width="2.4"/>' +
+            '<text x="0" y="18" text-anchor="middle" font-size="12" font-weight="800" fill="#fef08a" font-family="var(--font-sans)">' +
               "&#9733; " +
               escapeHtml(isJa ? "Shiki Enclave" : "Shiki Enclave") +
             "</text>" +

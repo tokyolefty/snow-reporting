@@ -241,7 +241,7 @@ export function renderTrailMapEmbedHtml(): string {
 
     .custom-trail-stage {
       position: relative;
-      width: min(calc(100% - 44px), calc(min(78vh, 720px) * 1600 / 960));
+      width: calc(100% - 44px);
       margin: 10px auto;
       aspect-ratio: 1600 / 960;
       background: #122742;
@@ -493,14 +493,26 @@ export function renderTrailMapEmbedHtml(): string {
     }
 
     @keyframes shikiPulse {
-      0% { transform: scale(1); opacity: 0.78; }
-      70% { transform: scale(2.15); opacity: 0; }
-      100% { transform: scale(2.15); opacity: 0; }
+      0% { transform: scale(0.95); opacity: 0.95; }
+      75% { transform: scale(2.85); opacity: 0; }
+      100% { transform: scale(2.85); opacity: 0; }
+    }
+    @keyframes shikiPillGlow {
+      0%, 100% { stroke: #f59e0b; stroke-width: 2.4px; }
+      50% { stroke: #fef08a; stroke-width: 4px; }
     }
     .shiki-pulse {
       transform-box: fill-box;
       transform-origin: center;
-      animation: shikiPulse 2.4s ease-out infinite;
+      animation: shikiPulse 1.9s ease-out infinite;
+    }
+    .shiki-pulse-delay {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: shikiPulse 1.9s ease-out 0.95s infinite;
+    }
+    .shiki-pill-glow {
+      animation: shikiPillGlow 1.9s ease-in-out infinite;
     }
 
     @media (max-width: 720px) {
@@ -1377,7 +1389,7 @@ export function renderTrailMapEmbedHtml(): string {
         '<g class="map-interactive" data-map-hare="1" transform="translate(178, 636)" pointer-events="all"><circle r="16" fill="rgba(255,255,255,0.001)"/><ellipse cx="0" cy="2" rx="5.2" ry="3.8" fill="#ffffff" stroke="#334155" stroke-width="0.9"/><circle cx="4" cy="-1.2" r="2.8" fill="#ffffff" stroke="#334155" stroke-width="0.9"/><ellipse cx="3" cy="-5.8" rx="1.1" ry="3.2" fill="#ffffff" stroke="#334155" stroke-width="0.8" transform="rotate(-12 3 -5.8)"/><ellipse cx="5" cy="-5.5" rx="1.1" ry="3" fill="#ffffff" stroke="#334155" stroke-width="0.8" transform="rotate(10 5 -5.5)"/><circle cx="2.5" cy="-8.2" r="0.9" fill="#18222f"/><circle cx="5.4" cy="-7.8" r="0.9" fill="#18222f"/><circle cx="5.2" cy="-1.6" r="0.7" fill="#18222f"/><circle cx="-5.2" cy="1.8" r="1.5" fill="#ffffff" stroke="#334155" stroke-width="0.7"/></g>' +
 
         '<g class="map-interactive" data-map-kuma="1" transform="translate(1118, 898)" pointer-events="all"><circle r="20" fill="rgba(255,255,255,0.001)"/><ellipse cx="0" cy="4" rx="7.5" ry="6.5" fill="#8b693c" stroke="#18222f" stroke-width="0.9"/><circle cx="0" cy="-4.5" r="5" fill="#9c7744" stroke="#18222f" stroke-width="0.9"/><circle cx="-4.2" cy="-8.2" r="2" fill="#8b693c" stroke="#18222f" stroke-width="0.8"/><circle cx="4.2" cy="-8.2" r="2" fill="#8b693c" stroke="#18222f" stroke-width="0.8"/><ellipse cx="0" cy="-3.2" rx="2.4" ry="1.8" fill="#d9c198"/><circle cx="0" cy="-3.8" r="0.9" fill="#18222f"/><circle cx="-1.8" cy="-5.4" r="0.7" fill="#18222f"/><circle cx="1.8" cy="-5.4" r="0.7" fill="#18222f"/><path d="M 6,1 Q 11,-2 10,-6" fill="none" stroke="#8b693c" stroke-width="2.8" stroke-linecap="round"/></g>' +
-        '<g class="map-interactive" data-map-shiki="1" transform="translate(1158, 902)" pointer-events="all"><circle class="shiki-pulse" cy="-12" r="18" fill="#cdae72" opacity="0.65"/><g transform="translate(0, -12)"><rect x="-15" y="-6" width="30" height="20" rx="2" fill="#18222f" stroke="#f6f1e7" stroke-width="1.8"/><polygon points="-19,-5 0,-20 19,-5" fill="#cdae72" stroke="#18222f" stroke-width="1.5"/><rect x="7" y="-17" width="4" height="8" fill="#cdae72" stroke="#18222f" stroke-width="1"/><rect x="-9" y="-1" width="6" height="6" rx="0.5" fill="#f3cd7a"/><rect x="3" y="-1" width="6" height="6" rx="0.5" fill="#f3cd7a"/><rect x="-2.5" y="6" width="5" height="8" fill="#cdae72"/></g><g transform="translate(0, 8)"><rect x="-72" y="0" width="144" height="27" rx="4" fill="#18222f" stroke="#cdae72" stroke-width="2"/><text x="0" y="17.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#f9f8f6" font-family="var(--font-sans)">&#9733; Shiki Enclave</text></g></g>';
+        '<g class="map-interactive" data-map-shiki="1" transform="translate(1158, 902)" pointer-events="all"><circle class="shiki-pulse" cy="-12" r="22" fill="rgba(245,158,11,0.34)" stroke="#f59e0b" stroke-width="4.2"/><circle class="shiki-pulse-delay" cy="-12" r="22" fill="rgba(254,240,138,0.28)" stroke="#fef08a" stroke-width="3.4"/><g transform="translate(0, -12)"><rect x="-15" y="-6" width="30" height="20" rx="2" fill="#18222f" stroke="#f6f1e7" stroke-width="1.8"/><polygon points="-19,-5 0,-20 19,-5" fill="#fbbf24" stroke="#18222f" stroke-width="1.5"/><rect x="7" y="-17" width="4" height="8" fill="#fbbf24" stroke="#18222f" stroke-width="1"/><rect x="-9" y="-1" width="6" height="6" rx="0.5" fill="#fef08a"/><rect x="3" y="-1" width="6" height="6" rx="0.5" fill="#fef08a"/><rect x="-2.5" y="6" width="5" height="8" fill="#fbbf24"/></g><g transform="translate(0, 8)"><rect class="shiki-pill-glow" x="-74" y="0" width="148" height="28" rx="4" fill="#18222f" stroke="#f59e0b" stroke-width="2.4"/><text x="0" y="18" text-anchor="middle" font-size="12" font-weight="800" fill="#fef08a" font-family="var(--font-sans)">&#9733; Shiki Enclave</text></g></g>';
 
       commitViewBox();
 
