@@ -1042,6 +1042,41 @@ export function renderTrailMapEmbedHtml(): string {
             : "Wrapped in a thick winter coat, Nagano foxes leave neat tracks along the forest edge and quiet chalet lanes at dusk."
         );
       }
+      if (feat.kind === "balloon") {
+        return showSimpleCard(
+          isJa ? "北信州の朝・熱気球" : "Morning Hot Air Balloon",
+          isJa ? "澄んだ高原の空と北信五岳の絶景" : "Calm Nagano highland skies above Lake Nojiri",
+          isJa ? "夏〜秋の高原は朝霧が晴れる瞬間が一番の絶景。早朝の野尻湖や斑尾山山頂から妙高連山がくっきり望めます。" : "Clear summer and autumn mornings bring glass-calm skies over Mt. Madarao and Lake Nojiri."
+        );
+      }
+      if (feat.kind === "sup") {
+        return showSimpleCard(
+          isJa ? "野尻湖 SUP・カヤック" : "Lake Nojiri SUP Paddler",
+          isJa ? "Shiki Enclave から車で約10分" : "Calm turquoise alpine water · 10 min drive",
+          isJa ? "風穏やかな午前中は湖面が鏡のように静か。SUPボードやカヤックのレンタルが湖畔各所で楽しめます。" : "Early mornings are mirror-calm on Lake Nojiri—rent a SUP or kayak right at the marina."
+        );
+      }
+      if (feat.kind === "ducks") {
+        return showSimpleCard(
+          isJa ? "野尻湖のカモ親子" : "Lake Nojiri Ducks",
+          isJa ? "静かな入り江の住人たち" : "Peaceful paddlers in the quiet cove",
+          isJa ? "透明度抜群の野尻湖の入り江では、カモやカワセミなどの水鳥を間近に観察できます。" : "Spot ducks, herons, and kingfishers along the shaded coves while kayaking or cycling the lake loop."
+        );
+      }
+      if (feat.kind === "monkey") {
+        return showSimpleCard(
+          isJa ? "ニホンザル" : "Japanese Macaque (Snow Monkey)",
+          isJa ? "地獄谷野猿公苑まで車で約50分（通年開園）" : "Jigokudani Monkey Park · 50 min drive (open year-round)",
+          isJa ? "春〜夏はかわいい赤ちゃんザルが見られるベストシーズン！" : "Nagano's wild macaques are playful all spring and summer when baby monkeys arrive."
+        );
+      }
+      if (feat.kind === "cyclist") {
+        return showSimpleCard(
+          isJa ? "高原サイクリング" : "Highland Road & E-Bike Cyclist",
+          isJa ? "県道504号 · Shiki Enclave 目の前から出発" : "Route 504 · Rides start right outside Shiki Enclave",
+          isJa ? "野尻湖1周16kmや斑尾峠ヒルクライムなど、涼しい木陰を走る爽快ルートがすぐ目の前に広がります。" : "Roll straight out of Shiki Enclave down to the 16 km Lake Nojiri loop or climb Madarao Pass."
+        );
+      }
       if (feat.kind === "hare") {
         return showSimpleCard(
           isJa ? "ニホンノウサギ" : "Japanese Snow Hare (Nousagi)",
@@ -1336,8 +1371,15 @@ export function renderTrailMapEmbedHtml(): string {
         "</defs>" +
         '<rect x="0" y="0" width="1600" height="620" fill="url(#greenSky)"/>' +
         '<path d="M 0,255 L 110,198 L 220,235 L 350,176 L 470,218 L 590,172 L 730,215 L 880,168 L 1040,212 L 1190,162 L 1360,206 L 1490,174 L 1600,205 L 1600,620 L 0,620 Z" fill="#4f827c" opacity="0.52"/>' +
+        '<g transform="translate(528, 118)" fill="none" stroke="rgba(255,255,255,0.88)" stroke-width="1.6" stroke-linecap="round"><path d="M -32,10 Q -26,4 -20,8 Q -14,4 -8,10"/><path d="M -4,0 Q 1,-6 6,-1 Q 11,-6 16,0"/><path d="M 22,7 Q 27,2 32,6 Q 37,2 42,7"/><path d="M -14,-12 Q -9,-16 -4,-13 Q 1,-16 6,-12" opacity="0.78"/><path d="M 38,-6 Q 42,-10 46,-7 Q 50,-10 54,-6" opacity="0.7"/></g>' +
+        '<g class="map-interactive" data-map-balloon="1" transform="translate(128, 122)" pointer-events="all"><circle r="32" fill="rgba(255,255,255,0.001)"/><path d="M 0,-26 C 14,-26 22,-15 20,-2 C 18,9 9,15 6,21 L -6,21 C -9,15 -18,9 -20,-2 C -22,-15 -14,-26 0,-26 Z" fill="#d9483b" stroke="#18222f" stroke-width="1.2"/><path d="M 0,-26 C 8,-26 12,-14 10,-2 C 9,9 4,15 3,21 L -3,21 C -4,15 -9,9 -10,-2 C -12,-14 -8,-26 0,-26 Z" fill="#f5c518"/><path d="M 0,-26 C 3.5,-26 5,-14 4,-2 C 3.5,9 2,15 1.5,21 L -1.5,21 C -2,15 -3.5,9 -4,-2 C -5,-14 -3.5,-26 0,-26 Z" fill="#fff7ed"/><line x1="-4.5" y1="21" x2="-3.5" y2="27" stroke="#f6f1e7" stroke-width="1"/><line x1="4.5" y1="21" x2="3.5" y2="27" stroke="#f6f1e7" stroke-width="1"/><rect x="-5" y="27" width="10" height="7" rx="1.5" fill="#9a6b3e" stroke="#18222f" stroke-width="1"/></g>' +
+        '<g class="map-interactive" data-map-plane="1" transform="translate(1432, 78)" pointer-events="all"><circle r="24" fill="rgba(255,255,255,0.001)"/><path d="M -86,25 Q -46,13 -12,3" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2" stroke-linecap="round"/><g transform="rotate(-16)"><path d="M -11,0 L 12,0 C 15,0 16,-1.6 12,-2.2 L -10,-2.2 Z" fill="#ffffff"/><path d="M -2,-1.5 L -6,-9 L -2.5,-9 L 3.5,-1.5 Z" fill="#e0f2fe"/><path d="M -1,-0.5 L -5,7.5 L -1.5,7.5 L 4,-0.5 Z" fill="#ffffff"/><path d="M -10,-1.5 L -13,-6.5 L -10.5,-6.5 L -7.5,-1.5 Z" fill="#fbbf24"/></g></g>' +
         '<path d="M 1110,272 C 1220,244 1390,232 1600,258 L 1600,445 C 1475,405 1315,356 1110,272 Z" fill="url(#greenLake)"/>' +
-        '<text x="1430" y="294" text-anchor="middle" font-size="14" font-weight="800" letter-spacing="0.12em" fill="rgba(240,252,255,0.92)" font-family="var(--font-sans)">' + escapeHtml(isJa ? "野尻湖" : "LAKE NOJIRI") + "</text>" +
+        '<text x="1430" y="290" text-anchor="middle" font-size="14" font-weight="800" letter-spacing="0.12em" fill="rgba(240,252,255,0.92)" font-family="var(--font-sans)">' + escapeHtml(isJa ? "野尻湖" : "LAKE NOJIRI") + "</text>" +
+        '<g class="map-interactive" data-map-sup="1" transform="translate(1258, 294)" pointer-events="all"><circle r="20" fill="rgba(255,255,255,0.001)"/><ellipse cx="0" cy="7" rx="18" ry="2.6" fill="none" stroke="rgba(225,250,255,0.65)" stroke-width="1.1"/><ellipse cx="0" cy="4" rx="14" ry="2.8" fill="#fbbf24" stroke="#18222f" stroke-width="0.8"/><line x1="-1" y1="3" x2="-1" y2="-6" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round"/><circle cx="-1" cy="-9.5" r="2.6" fill="#f3d6b8"/><line x1="-3" y1="-5" x2="7" y2="8" stroke="#f8fafc" stroke-width="1.3" stroke-linecap="round"/></g>' +
+        '<g class="map-interactive" data-map-boat="1" transform="translate(1378, 326)" pointer-events="all"><circle r="22" fill="rgba(255,255,255,0.001)"/><ellipse cx="0" cy="8" rx="20" ry="3" fill="none" stroke="rgba(225,250,255,0.58)" stroke-width="1.1"/><path d="M -4,1 C -4,-4 -1,-7 1.5,-7 C 4,-7 5.5,-4 5.5,1 Z" fill="#2563eb"/><circle cx="0.8" cy="-10" r="3" fill="#f3d6b8"/><path d="M -4.5,-11.5 L 6,-11.5 L 3.5,-14.5 L -2,-14.5 Z" fill="#e4ca93" stroke="#18222f" stroke-width="0.6"/><path d="M 4,-4 Q 15,-15 26,-10" fill="none" stroke="#fef08a" stroke-width="1.4" stroke-linecap="round"/><path d="M -16,0 L 16,0 L 11.5,7 L -11.5,7 Z" fill="#9a6b3e" stroke="#f8fafc" stroke-width="0.9"/></g>' +
+        '<g class="map-interactive" data-map-boat="1" transform="translate(1420, 338)" pointer-events="all"><ellipse cx="0" cy="7" rx="9" ry="2.2" fill="none" stroke="rgba(225,250,255,0.8)" stroke-width="1.1"/><g transform="translate(0, -3) rotate(-28)"><path d="M -7,0 Q 0,-4.6 7.5,-0.5 Q 0,3.8 -7,0 Z" fill="#86efac" stroke="#14532d" stroke-width="0.8"/><polygon points="-6.5,0 -10.5,-3 -10.5,3" fill="#4ade80" stroke="#14532d" stroke-width="0.7"/></g></g>' +
+        '<g class="map-interactive" data-map-ducks="1" transform="translate(1542, 316)" pointer-events="all"><circle r="18" fill="rgba(255,255,255,0.001)"/><ellipse cx="-4" cy="1.5" rx="5.5" ry="3.2" fill="#f8fafc" stroke="#18222f" stroke-width="0.7"/><circle cx="1.5" cy="-1.8" r="2.4" fill="#15803d" stroke="#18222f" stroke-width="0.7"/><polygon points="3.5,-2 6.5,-1.2 3.5,-0.4" fill="#f59e0b"/><ellipse cx="10" cy="6" rx="4.2" ry="2.4" fill="#fde68a" stroke="#18222f" stroke-width="0.6"/><circle cx="14" cy="3.6" r="1.8" fill="#fde68a" stroke="#18222f" stroke-width="0.6"/></g>' +
         '<path d="M 0,530 C 120,445 275,355 435,272 C 535,218 615,164 670,148 C 728,162 818,220 935,268 C 986,282 1032,276 1082,296 C 1220,348 1395,418 1600,535 L 1600,960 L 0,960 Z" fill="url(#greenSlope)"/>' +
         '<path d="M 670,148 C 636,240 598,352 558,475 C 516,608 480,722 444,826 L 615,838 C 668,728 712,604 744,480 C 756,368 730,232 670,148 Z" fill="url(#greenShadow)" opacity="0.34"/>' +
         '<path d="M 0,836 C 260,858 550,868 850,842 C 1110,816 1350,782 1600,758 L 1600,960 L 0,960 Z" fill="url(#greenValley)"/>' +
@@ -1348,6 +1390,13 @@ export function renderTrailMapEmbedHtml(): string {
         '<g><path d="M 920,906 C 1042,876 1138,858 1212,844 C 1312,824 1445,806 1600,794" fill="none" stroke="#475569" stroke-width="10" stroke-linecap="round"/><path d="M 920,906 C 1042,876 1138,858 1212,844 C 1312,824 1445,806 1600,794" fill="none" stroke="#e2e8f0" stroke-width="6.5" stroke-linecap="round"/></g>' +
         "<g>" + routeEls + "</g><g>" + routeLabels.join("") + "</g><g>" + pinEls + "</g>" +
         '<g transform="translate(670, 146)"><polygon points="0,-12 -7,2 7,2" fill="#fbbf24" stroke="#18222f" stroke-width="1.5"/><text y="-32" text-anchor="middle" font-size="18" font-weight="700" letter-spacing="0.06em" fill="#f9f8f6" font-family="var(--font-display)" style="paint-order:stroke;stroke:rgba(16,32,56,0.8);stroke-width:4px;">' + escapeHtml(isJa ? "斑尾山" : "MT. MADARAO") + '</text><text y="-17" text-anchor="middle" font-size="11.5" font-weight="600" letter-spacing="0.14em" fill="#fef08a" font-family="var(--font-sans)">1,382 m</text></g>' +
+        '<g class="map-interactive" data-map-hiker="1" transform="translate(736, 188)" pointer-events="all"><circle r="18" fill="rgba(255,255,255,0.001)"/><rect x="-5.5" y="-7.5" width="4.5" height="7" rx="1.2" fill="#f59e0b" transform="rotate(-10)"/><path d="M 0,4 L 2,-4.5 L 5.5,-3.5 L 3.5,3" fill="none" stroke="#ef4444" stroke-width="2.4" stroke-linecap="round"/><circle cx="3.8" cy="-8.5" r="2.4" fill="#fde68a"/></g>' +
+        '<g class="map-interactive" data-map-monkey="1" transform="translate(646, 434)" pointer-events="all"><circle r="18" fill="rgba(255,255,255,0.001)"/><ellipse cx="0" cy="3" rx="6" ry="5.2" fill="#8c6d53" stroke="#18222f" stroke-width="0.8"/><circle cx="0" cy="-4" r="4.2" fill="#a48367" stroke="#18222f" stroke-width="0.8"/><ellipse cx="0" cy="-3.4" rx="2.8" ry="2.3" fill="#e58a7b"/><circle cx="-1.1" cy="-4" r="0.65" fill="#18222f"/><circle cx="1.1" cy="-4" r="0.65" fill="#18222f"/></g>' +
+        '<g class="map-interactive" data-map-kamoshika="1" transform="translate(316, 636)" pointer-events="all"><circle r="18" fill="rgba(255,255,255,0.001)"/><ellipse cx="0" cy="1" rx="7.5" ry="4.6" fill="#bfb9ae" stroke="#2c2a29" stroke-width="0.9"/><ellipse cx="6.2" cy="-3.5" rx="3.8" ry="3" fill="#d8d3c9" stroke="#2c2a29" stroke-width="0.9"/><path d="M 5,-6 Q 4,-10 2.5,-10.5 M 7,-6 Q 7.5,-10 6,-11" fill="none" stroke="#18222f" stroke-width="1.3"/></g>' +
+        '<g class="map-interactive" data-map-fox="1" transform="translate(824, 774)" pointer-events="all"><circle r="18" fill="rgba(255,255,255,0.001)"/><path d="M -5,1 Q -13,-1 -15,-5 Q -11,-6 -6,-2 Z" fill="#d9713f" stroke="#18222f" stroke-width="0.7"/><ellipse cx="0" cy="1.2" rx="6.2" ry="3.4" fill="#d9713f" stroke="#18222f" stroke-width="0.8"/><polygon points="4,-2 10.5,-1.5 6,-5.5" fill="#ea7d48" stroke="#18222f" stroke-width="0.8"/></g>' +
+        '<g class="map-interactive" data-map-hare="1" transform="translate(176, 654)" pointer-events="all"><circle r="16" fill="rgba(255,255,255,0.001)"/><ellipse cx="0" cy="2" rx="5.2" ry="3.8" fill="#b08968" stroke="#3b2818" stroke-width="0.9"/><circle cx="4" cy="-1.2" r="2.8" fill="#b08968" stroke="#3b2818" stroke-width="0.9"/><ellipse cx="3" cy="-5.8" rx="1.1" ry="3.2" fill="#c69c77" stroke="#3b2818" stroke-width="0.8" transform="rotate(-12 3 -5.8)"/><ellipse cx="5" cy="-5.5" rx="1.1" ry="3" fill="#c69c77" stroke="#3b2818" stroke-width="0.8" transform="rotate(10 5 -5.5)"/></g>' +
+        '<g class="map-interactive" data-map-cyclist="1" transform="translate(1014, 874)" pointer-events="all"><circle r="18" fill="rgba(255,255,255,0.001)"/><circle cx="-6" cy="4" r="4.2" fill="none" stroke="#18222f" stroke-width="1.5"/><circle cx="6" cy="4" r="4.2" fill="none" stroke="#18222f" stroke-width="1.5"/><path d="M -6,4 L 0,-2 L 6,4" fill="none" stroke="#38bdf8" stroke-width="1.6"/><path d="M -1,-2 L 2,-7 L 5,-5" fill="none" stroke="#f59e0b" stroke-width="2.2"/><circle cx="3.2" cy="-9.8" r="2.2" fill="#f8fafc"/></g>' +
+        '<g class="map-interactive" data-map-kuma="1" transform="translate(1118, 898)" pointer-events="all"><circle r="20" fill="rgba(255,255,255,0.001)"/><ellipse cx="0" cy="4" rx="7.5" ry="6.5" fill="#8b693c" stroke="#18222f" stroke-width="0.9"/><circle cx="0" cy="-4.5" r="5" fill="#9c7744" stroke="#18222f" stroke-width="0.9"/><ellipse cx="0" cy="-3.2" rx="2.4" ry="1.8" fill="#d9c198"/><circle cx="0" cy="-3.8" r="0.9" fill="#18222f"/></g>' +
         '<g class="map-interactive" data-map-shiki="1" transform="translate(1158, 902)" pointer-events="all"><circle class="shiki-pulse" cy="-12" r="22" fill="rgba(245,158,11,0.34)" stroke="#f59e0b" stroke-width="4.2"/><circle class="shiki-pulse-delay" cy="-12" r="22" fill="rgba(254,240,138,0.28)" stroke="#fef08a" stroke-width="3.4"/><g transform="translate(0, -12)"><rect x="-15" y="-6" width="30" height="20" rx="2" fill="#18222f" stroke="#f6f1e7" stroke-width="1.8"/><polygon points="-19,-5 0,-20 19,-5" fill="#fbbf24" stroke="#18222f" stroke-width="1.5"/><rect x="7" y="-17" width="4" height="8" fill="#fbbf24" stroke="#18222f" stroke-width="1"/><rect x="-9" y="-1" width="6" height="6" rx="0.5" fill="#fef08a"/><rect x="3" y="-1" width="6" height="6" rx="0.5" fill="#fef08a"/><rect x="-2.5" y="6" width="5" height="8" fill="#fbbf24"/></g><g transform="translate(0, 8)"><rect class="shiki-pill-glow" x="-74" y="0" width="148" height="28" rx="4" fill="#18222f" stroke="#f59e0b" stroke-width="2.4"/><text x="0" y="18" text-anchor="middle" font-size="12" font-weight="800" fill="#fef08a" font-family="var(--font-sans)">&#9733; Shiki Enclave</text></g></g>';
 
       commitViewBox();
@@ -1368,12 +1417,28 @@ export function renderTrailMapEmbedHtml(): string {
           if (pin) { state.selectedFeature = { kind: "green-pin", item: pin }; renderMap(); }
         });
       });
-      svgEl.querySelectorAll("[data-map-shiki]").forEach((el) => {
-        el.addEventListener("click", (e) => {
-          if (stageEl.dataset.justDragged) return;
-          e.stopPropagation();
-          state.selectedFeature = { kind: "shiki" };
-          renderMap();
+      [
+        ["[data-map-shiki]", "shiki"],
+        ["[data-map-kuma]", "kuma"],
+        ["[data-map-balloon]", "balloon"],
+        ["[data-map-plane]", "plane"],
+        ["[data-map-boat]", "boat"],
+        ["[data-map-sup]", "sup"],
+        ["[data-map-ducks]", "ducks"],
+        ["[data-map-hiker]", "hiker"],
+        ["[data-map-monkey]", "monkey"],
+        ["[data-map-kamoshika]", "kamoshika"],
+        ["[data-map-fox]", "fox"],
+        ["[data-map-hare]", "hare"],
+        ["[data-map-cyclist]", "cyclist"],
+      ].forEach(([sel, kind]) => {
+        svgEl.querySelectorAll(sel).forEach((el) => {
+          el.addEventListener("click", (e) => {
+            if (stageEl.dataset.justDragged) return;
+            e.stopPropagation();
+            state.selectedFeature = { kind };
+            renderMap();
+          });
         });
       });
       svgEl.onclick = () => {

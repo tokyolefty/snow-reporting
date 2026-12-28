@@ -4330,6 +4330,101 @@ export function renderDashboardHtml(): string {
         return;
       }
 
+      if (feat.kind === "balloon") {
+        mapInspectorEl.innerHTML =
+          '<div class="map-inspector-head"><div>' +
+          '<div class="map-inspector-title">' + escapeHtml(isJa ? "北信州の朝・熱気球" : "Morning Hot Air Balloon") + "</div>" +
+          '<div class="map-inspector-sub">' + escapeHtml(isJa ? "澄んだ高原の空と北信五岳の絶景" : "Calm Nagano highland skies above Lake Nojiri") + "</div>" +
+          '</div><button type="button" class="map-inspector-close" id="close-map-inspector">&times;</button></div>' +
+          '<div class="map-inspector-note">' +
+          escapeHtml(isJa
+            ? "夏〜秋の高原は朝霧が晴れる瞬間が一番の絶景。早朝の野尻湖や斑尾山山頂から妙高連山がくっきり望めます。"
+            : "Clear summer and autumn mornings bring glass-calm skies over Mt. Madarao and Lake Nojiri—prime time for sunrise coffee on the deck.") +
+          "</div>";
+        mapInspectorEl.classList.add("visible");
+        document.getElementById("close-map-inspector").addEventListener("click", () => {
+          state.selectedMapFeature = null;
+          renderCustomTrailMap();
+        });
+        return;
+      }
+
+      if (feat.kind === "sup") {
+        mapInspectorEl.innerHTML =
+          '<div class="map-inspector-head"><div>' +
+          '<div class="map-inspector-title">' + escapeHtml(isJa ? "野尻湖 SUP・カヤック" : "Lake Nojiri SUP Paddler") + "</div>" +
+          '<div class="map-inspector-sub">' + escapeHtml(isJa ? "Shiki Enclave から車で約10分" : "Calm turquoise alpine water · 10 min drive") + "</div>" +
+          '</div><button type="button" class="map-inspector-close" id="close-map-inspector">&times;</button></div>' +
+          '<div class="map-inspector-note">' +
+          escapeHtml(isJa
+            ? "風穏やかな午前中は湖面が鏡のように静か。SUPボードやカヤックのレンタル・体験ツアーが湖畔各所で楽しめます。"
+            : "Early mornings are mirror-calm on Lake Nojiri—rent a stand-up paddleboard or kayak right at the marina and glide toward Biwajima Island.") +
+          "</div>";
+        mapInspectorEl.classList.add("visible");
+        document.getElementById("close-map-inspector").addEventListener("click", () => {
+          state.selectedMapFeature = null;
+          renderCustomTrailMap();
+        });
+        return;
+      }
+
+      if (feat.kind === "ducks") {
+        mapInspectorEl.innerHTML =
+          '<div class="map-inspector-head"><div>' +
+          '<div class="map-inspector-title">' + escapeHtml(isJa ? "野尻湖のカモ親子" : "Lake Nojiri Ducks") + "</div>" +
+          '<div class="map-inspector-sub">' + escapeHtml(isJa ? "静かな入り江の住人たち" : "Peaceful paddlers in the quiet cove") + "</div>" +
+          '</div><button type="button" class="map-inspector-close" id="close-map-inspector">&times;</button></div>' +
+          '<div class="map-inspector-note">' +
+          escapeHtml(isJa
+            ? "透明度抜群の野尻湖の入り江では、カモやカワセミなどの水鳥を間近に観察できます。"
+            : "Spot ducks, herons, and kingfishers tucked along the shaded coves while kayaking or cycling the 16 km Lake Nojiri loop.") +
+          "</div>";
+        mapInspectorEl.classList.add("visible");
+        document.getElementById("close-map-inspector").addEventListener("click", () => {
+          state.selectedMapFeature = null;
+          renderCustomTrailMap();
+        });
+        return;
+      }
+
+      if (feat.kind === "monkey") {
+        mapInspectorEl.innerHTML =
+          '<div class="map-inspector-head"><div>' +
+          '<div class="map-inspector-title">' + escapeHtml(isJa ? "ニホンザル" : "Japanese Macaque (Snow Monkey)") + "</div>" +
+          '<div class="map-inspector-sub">' + escapeHtml(isJa ? "地獄谷野猿公苑まで車で約50分（通年開園）" : "Jigokudani Monkey Park · 50 min drive (open year-round)") + "</div>" +
+          '</div><button type="button" class="map-inspector-close" id="close-map-inspector">&times;</button></div>' +
+          '<div class="map-inspector-note">' +
+          escapeHtml(isJa
+            ? "春〜夏はかわいい赤ちゃんザルが見られるベストシーズン！斑尾の森でもまれに群れを見かけることがあります。"
+            : "Famous for winter hot springs, Nagano's wild macaques are even more playful in spring and summer when baby monkeys arrive.") +
+          "</div>";
+        mapInspectorEl.classList.add("visible");
+        document.getElementById("close-map-inspector").addEventListener("click", () => {
+          state.selectedMapFeature = null;
+          renderCustomTrailMap();
+        });
+        return;
+      }
+
+      if (feat.kind === "cyclist") {
+        mapInspectorEl.innerHTML =
+          '<div class="map-inspector-head"><div>' +
+          '<div class="map-inspector-title">' + escapeHtml(isJa ? "高原サイクリング" : "Highland Road & E-Bike Cyclist") + "</div>" +
+          '<div class="map-inspector-sub">' + escapeHtml(isJa ? "県道504号 · Shiki Enclave 目の前から出発" : "Route 504 · Rides start right outside Shiki Enclave") + "</div>" +
+          '</div><button type="button" class="map-inspector-close" id="close-map-inspector">&times;</button></div>' +
+          '<div class="map-inspector-note">' +
+          escapeHtml(isJa
+            ? "野尻湖1周16kmや斑尾峠ヒルクライムなど、涼しい木陰を走る爽快ルートがすぐ目の前に広がります。"
+            : "Roll straight out of Shiki Enclave down to the 16 km Lake Nojiri loop or climb the quiet shaded switchbacks over Madarao Pass.") +
+          "</div>";
+        mapInspectorEl.classList.add("visible");
+        document.getElementById("close-map-inspector").addEventListener("click", () => {
+          state.selectedMapFeature = null;
+          renderCustomTrailMap();
+        });
+        return;
+      }
+
       if (feat.kind === "hare") {
         mapInspectorEl.innerHTML =
           '<div class="map-inspector-head">' +
@@ -4903,6 +4998,44 @@ export function renderDashboardHtml(): string {
         '<path d="M 0,255 L 110,198 L 220,235 L 350,176 L 470,218 L 590,172 L 730,215 L 880,168 L 1040,212 L 1190,162 L 1360,206 L 1490,174 L 1600,205 L 1600,620 L 0,620 Z" fill="#4f827c" opacity="0.52"/>' +
         '<path d="M 0,290 L 140,232 L 290,262 L 420,208 L 555,250 L 790,206 L 960,248 L 1140,202 L 1320,246 L 1480,214 L 1600,240 L 1600,620 L 0,620 Z" fill="#5e9378" opacity="0.62"/>' +
 
+        // Graceful flock of summer birds soaring across the blue sky
+        '<g transform="translate(528, 118)" fill="none" stroke="rgba(255,255,255,0.88)" stroke-width="1.6" stroke-linecap="round">' +
+          '<path d="M -32,10 Q -26,4 -20,8 Q -14,4 -8,10"/>' +
+          '<path d="M -4,0 Q 1,-6 6,-1 Q 11,-6 16,0"/>' +
+          '<path d="M 22,7 Q 27,2 32,6 Q 37,2 42,7"/>' +
+          '<path d="M -14,-12 Q -9,-16 -4,-13 Q 1,-16 6,-12" opacity="0.78"/>' +
+          '<path d="M 38,-6 Q 42,-10 46,-7 Q 50,-10 54,-6" opacity="0.7"/>' +
+        "</g>" +
+        '<g transform="translate(946, 150)" fill="none" stroke="rgba(255,255,255,0.78)" stroke-width="1.35" stroke-linecap="round">' +
+          '<path d="M -18,4 Q -14,0 -10,3 Q -6,0 -2,4"/>' +
+          '<path d="M 6,-3 Q 10,-7 14,-4 Q 18,-7 22,-3"/>' +
+          '<path d="M 28,5 Q 31,2 34,4 Q 37,2 40,5" opacity="0.72"/>' +
+        "</g>" +
+
+        // Colorful Hot Air Balloon floating in the morning sky (left)
+        '<g class="map-interactive" data-map-balloon="1" transform="translate(128, 122)" pointer-events="all">' +
+          '<circle r="32" fill="rgba(255,255,255,0.001)"/>' +
+          '<path d="M 0,-26 C 14,-26 22,-15 20,-2 C 18,9 9,15 6,21 L -6,21 C -9,15 -18,9 -20,-2 C -22,-15 -14,-26 0,-26 Z" fill="#d9483b" stroke="#18222f" stroke-width="1.2"/>' +
+          '<path d="M 0,-26 C 8,-26 12,-14 10,-2 C 9,9 4,15 3,21 L -3,21 C -4,15 -9,9 -10,-2 C -12,-14 -8,-26 0,-26 Z" fill="#f5c518"/>' +
+          '<path d="M 0,-26 C 3.5,-26 5,-14 4,-2 C 3.5,9 2,15 1.5,21 L -1.5,21 C -2,15 -3.5,9 -4,-2 C -5,-14 -3.5,-26 0,-26 Z" fill="#fff7ed"/>' +
+          '<line x1="-4.5" y1="21" x2="-3.5" y2="27" stroke="#f6f1e7" stroke-width="1"/>' +
+          '<line x1="4.5" y1="21" x2="3.5" y2="27" stroke="#f6f1e7" stroke-width="1"/>' +
+          '<rect x="-5" y="27" width="10" height="7" rx="1.5" fill="#9a6b3e" stroke="#18222f" stroke-width="1"/>' +
+        "</g>" +
+
+        // Little Jet Airplane cruising high in the upper-right sky
+        '<g class="map-interactive" data-map-plane="1" transform="translate(1432, 78)" pointer-events="all">' +
+          '<circle r="24" fill="rgba(255,255,255,0.001)"/>' +
+          '<path d="M -86,25 Q -46,13 -12,3" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2" stroke-linecap="round"/>' +
+          '<path d="M -78,28 Q -42,17 -10,6" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="1.3" stroke-linecap="round"/>' +
+          '<g transform="rotate(-16)">' +
+            '<path d="M -11,0 L 12,0 C 15,0 16,-1.6 12,-2.2 L -10,-2.2 Z" fill="#ffffff"/>' +
+            '<path d="M -2,-1.5 L -6,-9 L -2.5,-9 L 3.5,-1.5 Z" fill="#e0f2fe"/>' +
+            '<path d="M -1,-0.5 L -5,7.5 L -1.5,7.5 L 4,-0.5 Z" fill="#ffffff"/>' +
+            '<path d="M -10,-1.5 L -13,-6.5 L -10.5,-6.5 L -7.5,-1.5 Z" fill="#fbbf24"/>' +
+          "</g>" +
+        "</g>" +
+
         // Side Headers
         '<g transform="translate(300, 96)">' +
           '<text y="0" text-anchor="middle" font-size="22" font-weight="600" letter-spacing="0.14em" fill="#f9f8f6" font-family="var(--font-display)">' +
@@ -4923,12 +5056,52 @@ export function renderDashboardHtml(): string {
           "</text>" +
         "</g>" +
 
-        // 2. Turquoise Lake Nojiri
+        // 2. Turquoise Lake Nojiri + Bass Fishing Boat, Leaping Fish, SUP Paddler & Ducks
         '<path d="M 1110,272 C 1220,244 1390,232 1600,258 L 1600,445 C 1475,405 1315,356 1110,272 Z" fill="url(#greenLake)"/>' +
         '<path d="M 1215,274 C 1310,266 1415,268 1535,286" fill="none" stroke="rgba(225,250,255,0.5)" stroke-width="2.4" stroke-linecap="round"/>' +
-        '<text x="1430" y="294" text-anchor="middle" font-size="14" font-weight="800" letter-spacing="0.12em" fill="rgba(240,252,255,0.92)" font-family="var(--font-sans)">' +
+        '<text x="1430" y="290" text-anchor="middle" font-size="14" font-weight="800" letter-spacing="0.12em" fill="rgba(240,252,255,0.92)" font-family="var(--font-sans)">' +
           escapeHtml(isJa ? "野尻湖" : "LAKE NOJIRI") +
         "</text>" +
+        // SUP Paddler gliding across calm Lake Nojiri
+        '<g class="map-interactive" data-map-sup="1" transform="translate(1258, 294)" pointer-events="all">' +
+          '<circle r="20" fill="rgba(255,255,255,0.001)"/>' +
+          '<ellipse cx="0" cy="7" rx="18" ry="2.6" fill="none" stroke="rgba(225,250,255,0.65)" stroke-width="1.1"/>' +
+          '<ellipse cx="0" cy="4" rx="14" ry="2.8" fill="#fbbf24" stroke="#18222f" stroke-width="0.8"/>' +
+          '<line x1="-1" y1="3" x2="-1" y2="-6" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round"/>' +
+          '<circle cx="-1" cy="-9.5" r="2.6" fill="#f3d6b8"/>' +
+          '<line x1="-3" y1="-5" x2="7" y2="8" stroke="#f8fafc" stroke-width="1.3" stroke-linecap="round"/>' +
+          '<ellipse cx="7.5" cy="8.5" rx="2.4" ry="1" fill="#38bdf8"/>' +
+        "</g>" +
+        // Summer Bass Fishing Boat & Leaping Smallmouth Bass
+        '<g class="map-interactive" data-map-boat="1" transform="translate(1378, 326)" pointer-events="all">' +
+          '<circle r="22" fill="rgba(255,255,255,0.001)"/>' +
+          '<ellipse cx="0" cy="8" rx="20" ry="3" fill="none" stroke="rgba(225,250,255,0.58)" stroke-width="1.1"/>' +
+          '<path d="M -4,1 C -4,-4 -1,-7 1.5,-7 C 4,-7 5.5,-4 5.5,1 Z" fill="#2563eb"/>' +
+          '<circle cx="0.8" cy="-10" r="3" fill="#f3d6b8"/>' +
+          '<path d="M -4.5,-11.5 L 6,-11.5 L 3.5,-14.5 L -2,-14.5 Z" fill="#e4ca93" stroke="#18222f" stroke-width="0.6"/>' +
+          '<path d="M 4,-4 Q 15,-15 26,-10" fill="none" stroke="#fef08a" stroke-width="1.4" stroke-linecap="round"/>' +
+          '<path d="M 26,-10 Q 27,-2 26.5,8" fill="none" stroke="rgba(240,252,255,0.88)" stroke-width="0.9" stroke-dasharray="2 1"/>' +
+          '<path d="M -16,0 L 16,0 L 11.5,7 L -11.5,7 Z" fill="#9a6b3e" stroke="#f8fafc" stroke-width="0.9"/>' +
+        "</g>" +
+        '<g class="map-interactive" data-map-boat="1" transform="translate(1420, 338)" pointer-events="all">' +
+          '<ellipse cx="0" cy="7" rx="9" ry="2.2" fill="none" stroke="rgba(225,250,255,0.8)" stroke-width="1.1"/>' +
+          '<g transform="translate(0, -3) rotate(-28)">' +
+            '<path d="M -7,0 Q 0,-4.6 7.5,-0.5 Q 0,3.8 -7,0 Z" fill="#86efac" stroke="#14532d" stroke-width="0.8"/>' +
+            '<polygon points="-6.5,0 -10.5,-3 -10.5,3" fill="#4ade80" stroke="#14532d" stroke-width="0.7"/>' +
+            '<circle cx="4" cy="-0.8" r="0.8" fill="#18222f"/>' +
+          "</g>" +
+        "</g>" +
+        // Cute pair of Lake Ducks paddling in the quiet far cove
+        '<g class="map-interactive" data-map-ducks="1" transform="translate(1542, 316)" pointer-events="all">' +
+          '<circle r="18" fill="rgba(255,255,255,0.001)"/>' +
+          '<ellipse cx="-4" cy="4" rx="7" ry="1.8" fill="none" stroke="rgba(225,250,255,0.62)" stroke-width="0.9"/>' +
+          '<ellipse cx="-4" cy="1.5" rx="5.5" ry="3.2" fill="#f8fafc" stroke="#18222f" stroke-width="0.7"/>' +
+          '<circle cx="1.5" cy="-1.8" r="2.4" fill="#15803d" stroke="#18222f" stroke-width="0.7"/>' +
+          '<polygon points="3.5,-2 6.5,-1.2 3.5,-0.4" fill="#f59e0b"/>' +
+          '<ellipse cx="10" cy="6" rx="4.2" ry="2.4" fill="#fde68a" stroke="#18222f" stroke-width="0.6"/>' +
+          '<circle cx="14" cy="3.6" r="1.8" fill="#fde68a" stroke="#18222f" stroke-width="0.6"/>' +
+          '<polygon points="15.5,3.4 17.5,4 15.5,4.6" fill="#f59e0b"/>' +
+        "</g>" +
 
         // 3. Green Mountain Massif + Relief + Valley Meadow
         '<path d="M 0,530 C 120,445 275,355 435,272 C 535,218 615,164 670,148 C 728,162 818,220 935,268 C 986,282 1032,276 1082,296 C 1220,348 1395,418 1600,535 L 1600,960 L 0,960 Z" fill="url(#greenSlope)"/>' +
@@ -4976,6 +5149,75 @@ export function renderDashboardHtml(): string {
             escapeHtml(isJa ? "野尻湖テラス" : "Nojiriko Terrace") +
           "</text>" +
           '<text x="24" y="10" text-anchor="start" font-size="9" font-weight="600" letter-spacing="0.08em" fill="#fef08a" font-family="var(--font-sans)" style="paint-order:stroke;stroke:rgba(16,32,56,0.85);stroke-width:2.6px;">1,100 m</text>' +
+        "</g>" +
+
+        // 8b. Nagano Summer Wildlife & Outdoor Explorers (Kamoshika, Fox, Brown Summer Hare, Macaque, Hiker & Cyclist)
+        '<g class="map-interactive" data-map-hiker="1" transform="translate(736, 188)" pointer-events="all">' +
+          '<circle r="18" fill="rgba(255,255,255,0.001)"/>' +
+          '<rect x="-5.5" y="-7.5" width="4.5" height="7" rx="1.2" fill="#f59e0b" transform="rotate(-10)"/>' +
+          '<path d="M 0,4 L 2,-4.5 L 5.5,-3.5 L 3.5,3" fill="none" stroke="#ef4444" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '<circle cx="3.8" cy="-8.5" r="2.4" fill="#fde68a"/>' +
+          '<line x1="5.5" y1="-3.5" x2="10.5" y2="4" stroke="#f8fafc" stroke-width="1.1"/>' +
+        "</g>" +
+        '<g class="map-interactive" data-map-monkey="1" transform="translate(646, 434)" pointer-events="all">' +
+          '<circle r="18" fill="rgba(255,255,255,0.001)"/>' +
+          '<ellipse cx="0" cy="3" rx="6" ry="5.2" fill="#8c6d53" stroke="#18222f" stroke-width="0.8"/>' +
+          '<circle cx="0" cy="-4" r="4.2" fill="#a48367" stroke="#18222f" stroke-width="0.8"/>' +
+          '<circle cx="-4" cy="-4.5" r="1.6" fill="#d9a08b"/>' +
+          '<circle cx="4" cy="-4.5" r="1.6" fill="#d9a08b"/>' +
+          '<ellipse cx="0" cy="-3.4" rx="2.8" ry="2.3" fill="#e58a7b"/>' +
+          '<circle cx="-1.1" cy="-4" r="0.65" fill="#18222f"/>' +
+          '<circle cx="1.1" cy="-4" r="0.65" fill="#18222f"/>' +
+        "</g>" +
+        '<g class="map-interactive" data-map-kamoshika="1" transform="translate(316, 636)" pointer-events="all">' +
+          '<circle r="18" fill="rgba(255,255,255,0.001)"/>' +
+          '<line x1="-4.5" y1="4" x2="-5" y2="10" stroke="#2c2a29" stroke-width="1.5" stroke-linecap="round"/>' +
+          '<line x1="-1.5" y1="4" x2="-1.5" y2="10" stroke="#2c2a29" stroke-width="1.4" stroke-linecap="round"/>' +
+          '<line x1="2.5" y1="4" x2="2.5" y2="10" stroke="#2c2a29" stroke-width="1.4" stroke-linecap="round"/>' +
+          '<line x1="5" y1="4" x2="5.5" y2="10" stroke="#2c2a29" stroke-width="1.5" stroke-linecap="round"/>' +
+          '<ellipse cx="0" cy="1" rx="7.5" ry="4.6" fill="#bfb9ae" stroke="#2c2a29" stroke-width="0.9"/>' +
+          '<ellipse cx="6.2" cy="-3.5" rx="3.8" ry="3" fill="#d8d3c9" stroke="#2c2a29" stroke-width="0.9"/>' +
+          '<path d="M 5,-6 Q 4,-10 2.5,-10.5 M 7,-6 Q 7.5,-10 6,-11" fill="none" stroke="#18222f" stroke-width="1.3" stroke-linecap="round"/>' +
+          '<circle cx="7.4" cy="-4" r="0.8" fill="#18222f"/>' +
+        "</g>" +
+        '<g class="map-interactive" data-map-kamoshika="1" transform="translate(926, 356) scale(-0.92, 0.92)" pointer-events="all">' +
+          '<circle r="18" fill="rgba(255,255,255,0.001)"/>' +
+          '<line x1="-4.5" y1="4" x2="-5" y2="10" stroke="#2c2a29" stroke-width="1.5" stroke-linecap="round"/>' +
+          '<line x1="2.5" y1="4" x2="2.5" y2="10" stroke="#2c2a29" stroke-width="1.4" stroke-linecap="round"/>' +
+          '<ellipse cx="0" cy="1" rx="7.5" ry="4.6" fill="#c9c4ba" stroke="#2c2a29" stroke-width="0.9"/>' +
+          '<ellipse cx="6.2" cy="-3.5" rx="3.8" ry="3" fill="#e2ddd4" stroke="#2c2a29" stroke-width="0.9"/>' +
+          '<path d="M 5,-6 Q 4,-10 2.5,-10.5 M 7,-6 Q 7.5,-10 6,-11" fill="none" stroke="#18222f" stroke-width="1.3" stroke-linecap="round"/>' +
+          '<circle cx="7.4" cy="-4" r="0.8" fill="#18222f"/>' +
+        "</g>" +
+        '<g class="map-interactive" data-map-fox="1" transform="translate(824, 774)" pointer-events="all">' +
+          '<circle r="18" fill="rgba(255,255,255,0.001)"/>' +
+          '<path d="M -5,1 Q -13,-1 -15,-5 Q -11,-6 -6,-2 Z" fill="#d9713f" stroke="#18222f" stroke-width="0.7"/>' +
+          '<path d="M -13,-3.8 Q -15.5,-4.8 -14.5,-6.2 Q -12,-5.5 -11.5,-3.8 Z" fill="#f9f8f6"/>' +
+          '<line x1="-4" y1="3" x2="-4.5" y2="8.5" stroke="#18222f" stroke-width="1.3" stroke-linecap="round"/>' +
+          '<line x1="3" y1="3" x2="4" y2="8.5" stroke="#18222f" stroke-width="1.3" stroke-linecap="round"/>' +
+          '<ellipse cx="0" cy="1.2" rx="6.2" ry="3.4" fill="#d9713f" stroke="#18222f" stroke-width="0.8"/>' +
+          '<polygon points="4,-2 10.5,-1.5 6,-5.5" fill="#ea7d48" stroke="#18222f" stroke-width="0.8" stroke-linejoin="round"/>' +
+          '<polygon points="4.5,-4.5 3.8,-8.5 6.8,-5.5" fill="#d9713f" stroke="#18222f" stroke-width="0.7"/>' +
+          '<circle cx="7.2" cy="-2.6" r="0.7" fill="#18222f"/>' +
+        "</g>" +
+        // Brown summer coat mountain hare (changes from snow-white winter coat!)
+        '<g class="map-interactive" data-map-hare="1" transform="translate(176, 654)" pointer-events="all">' +
+          '<circle r="16" fill="rgba(255,255,255,0.001)"/>' +
+          '<ellipse cx="0" cy="2" rx="5.2" ry="3.8" fill="#b08968" stroke="#3b2818" stroke-width="0.9"/>' +
+          '<circle cx="4" cy="-1.2" r="2.8" fill="#b08968" stroke="#3b2818" stroke-width="0.9"/>' +
+          '<ellipse cx="3" cy="-5.8" rx="1.1" ry="3.2" fill="#c69c77" stroke="#3b2818" stroke-width="0.8" transform="rotate(-12 3 -5.8)"/>' +
+          '<ellipse cx="5" cy="-5.5" rx="1.1" ry="3" fill="#c69c77" stroke="#3b2818" stroke-width="0.8" transform="rotate(10 5 -5.5)"/>' +
+          '<circle cx="5.2" cy="-1.6" r="0.7" fill="#18222f"/>' +
+          '<circle cx="-5.2" cy="1.8" r="1.5" fill="#f5ebe0" stroke="#3b2818" stroke-width="0.7"/>' +
+        "</g>" +
+        // Road/E-Bike Cyclist pedaling along Route 504
+        '<g class="map-interactive" data-map-cyclist="1" transform="translate(1014, 874)" pointer-events="all">' +
+          '<circle r="18" fill="rgba(255,255,255,0.001)"/>' +
+          '<circle cx="-6" cy="4" r="4.2" fill="none" stroke="#18222f" stroke-width="1.5"/>' +
+          '<circle cx="6" cy="4" r="4.2" fill="none" stroke="#18222f" stroke-width="1.5"/>' +
+          '<path d="M -6,4 L 0,-2 L 6,4 M -1,-2 L 4,-3" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round"/>' +
+          '<path d="M -1,-2 L 2,-7 L 5,-5" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '<circle cx="3.2" cy="-9.8" r="2.2" fill="#f8fafc" stroke="#18222f" stroke-width="0.7"/>' +
         "</g>" +
 
         // 9. Glowing Shiki Enclave Home Beacon + Kuma Bear
@@ -5034,6 +5276,17 @@ export function renderDashboardHtml(): string {
       [
         ["[data-map-shiki]", "shiki"],
         ["[data-map-kuma]", "kuma"],
+        ["[data-map-balloon]", "balloon"],
+        ["[data-map-plane]", "plane"],
+        ["[data-map-boat]", "boat"],
+        ["[data-map-sup]", "sup"],
+        ["[data-map-ducks]", "ducks"],
+        ["[data-map-hiker]", "hiker"],
+        ["[data-map-monkey]", "monkey"],
+        ["[data-map-kamoshika]", "kamoshika"],
+        ["[data-map-fox]", "fox"],
+        ["[data-map-hare]", "hare"],
+        ["[data-map-cyclist]", "cyclist"],
       ].forEach(([sel, kind]) => {
         trailSvgEl.querySelectorAll(sel).forEach((el) => {
           el.addEventListener("click", (e) => {
