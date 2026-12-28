@@ -634,8 +634,8 @@ export function renderCommercialEmbedHtml(): string {
           const base = rf.bands.base;
           const name = isJa ? rf.resort.japaneseName : rf.resort.shortName;
           if (green) {
-            const r24 = mid.days?.[0]?.rainMm ?? 0;
-            const r72 = (mid.days || []).slice(0, 3).reduce((a, d) => a + (d.rainMm || 0), 0);
+            const r24 = mid.totals?.next24hRainMm ?? 0;
+            const r72 = mid.totals?.next72hRainMm ?? 0;
             const wind = Math.round(mid.current.windKmh || 0);
             const greenName = rf.resort.id === "tangram"
               ? isJa ? "タングラム・野尻湖" : "Tangram & Lake Nojiri"

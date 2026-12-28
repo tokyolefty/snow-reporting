@@ -6139,7 +6139,7 @@ export function renderDashboardHtml(): string {
         const sub = getGreenSubSeason();
         const sun = computeSunTimesJst();
         const mid = tangram.bands.mid;
-        const rain24 = (mid.days[0]?.rainMm || 0);
+        const rain24 = mid.totals?.next24hRainMm ?? 0;
         const wind = Math.round(mid.current.windKmh || 0);
         const subTag =
           sub === "summer"
@@ -6272,8 +6272,8 @@ export function renderDashboardHtml(): string {
         const mid = tangram.bands.mid;
         const base = tangram.bands.base;
         const sun = computeSunTimesJst();
-        const rain24 = (mid.days[0]?.rainMm || 0);
-        const rain72 = (mid.days.slice(0, 3).reduce((acc, d) => acc + (d.rainMm || 0), 0));
+        const rain24 = mid.totals?.next24hRainMm ?? 0;
+        const rain72 = mid.totals?.next72hRainMm ?? 0;
         const lakeWind = Math.round(base.current.windKmh || 0);
         const lakeStatus =
           lakeWind <= 12
@@ -7269,7 +7269,7 @@ export function renderDashboardHtml(): string {
           .map((trip) => {
             const rf = summaries.find((r) => r.resort.id === trip.weatherResortId) || summaries[0];
             const b = rf.bands[trip.weatherBand] || rf.bands.base;
-            const rain24 = b.days?.[0]?.rainMm ?? 0;
+            const rain24 = b.totals?.next24hRainMm ?? 0;
             const wind = Math.round(b.current.windKmh || 0);
             return (
               '<tr data-resort="' +
