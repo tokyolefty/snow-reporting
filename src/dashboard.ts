@@ -3952,6 +3952,12 @@ export function renderDashboardHtml(): string {
 
     function resortLocationSubtitle(resort) {
       const t = tr();
+      if (resort.id === "tangram") {
+        return t.homeMountain + " · " + t.tangramTag;
+      }
+      if (resort.id === "madarao") {
+        return t.madaraoTag;
+      }
       if (resort.driveMinutesFromMadarao === 0) return t.homeMountain;
       if (resort.group === "home" || resort.group === "nearby") {
         return state.lang === "ja"
@@ -7400,6 +7406,9 @@ export function renderDashboardHtml(): string {
             snowVal(b.bands.mid.totals, "next72hSnowCm") -
             snowVal(a.bands.mid.totals, "next72hSnowCm")
         );
+      } else {
+        const homeOrder = (id) => (id === "tangram" ? 0 : id === "madarao" ? 1 : 2);
+        list = [...list].sort((a, b) => homeOrder(a.resort.id) - homeOrder(b.resort.id));
       }
 
       const countLabel = document.getElementById("resort-count-label");
