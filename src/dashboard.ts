@@ -6292,53 +6292,81 @@ export function renderDashboardHtml(): string {
 
         const homeGrid = document.getElementById("home-grid");
         homeGrid.innerHTML =
-          '<article class="mountain-pill ' + (state.selectedBand !== "base" ? "active" : "") + '" data-green-band="mid">' +
-            '<div class="mp-head">' +
-              '<div>' +
-                '<div class="mp-title-row"><h2>' + escapeHtml(isJa ? "タングラム・斑尾山" : "Tangram & Mt. Madarao") + '</h2><span class="mp-prox">' + escapeHtml(isJa ? "徒歩6分" : "6 min walk") + '</span></div>' +
-                '<div class="mp-sub">' + escapeHtml(seasonHighlight) + " &middot; 1,060 m</div>" +
+          '<article class="mountain-panel ' + (state.selectedBand !== "base" ? "active" : "") + '" data-green-band="mid">' +
+            '<div class="mp-header">' +
+              '<div class="mp-title">' +
+                "<h2>" +
+                escapeHtml(isJa ? "タングラム・斑尾山" : "Tangram & Mt. Madarao") +
+                ' <span class="mp-proximity">' + escapeHtml(isJa ? "徒歩6分" : "6 min walk") + "</span></h2>" +
+                '<span style="font-size:0.76rem;color:var(--ink-muted);">' + escapeHtml(seasonHighlight) + " &middot; 1,060 m</span>" +
               "</div>" +
               '<div class="mp-hero-weather">' +
                 weatherIcon(mid.current.condition, 40) +
                 '<div class="mp-hero-temp-col">' +
                   '<span class="mp-hero-temp num">' + fmtTemp(mid.current.tempC) + "</span>" +
-                  '<span class="mp-hero-cond">' + escapeHtml(condLabel(mid.current.condition, true)) + "</span>" +
+                  '<span class="mp-hero-cond">' + escapeHtml(condLabel(mid.current.condition)) + "</span>" +
                 "</div>" +
               "</div>" +
-            "</div>" +
-            '<div class="kpi-row">' +
-              '<div class="kpi-box"><div class="kpi-label">' + escapeHtml(isJa ? "24時間降水量" : "24h Rain") + '</div><div class="kpi-val num">' + rain24.toFixed(1) + '<span class="kpi-unit"> mm</span></div></div>' +
-              '<div class="kpi-box"><div class="kpi-label">' + escapeHtml(isJa ? "3日間降水量" : "72h Rain") + '</div><div class="kpi-val num">' + rain72.toFixed(1) + '<span class="kpi-unit"> mm</span></div></div>' +
-              '<div class="kpi-box"><div class="kpi-label">' + escapeHtml(isJa ? "山頂風速" : "Ridge Wind") + '</div><div class="kpi-val num">' + Math.round(mid.current.windKmh) + '<span class="kpi-unit"> km/h</span></div></div>' +
             "</div>" +
             '<div class="ops-hero-grid">' +
               '<div class="ops-kpi is-open ops-kpi-clickable" data-open-green="hiking"><div class="ops-kpi-top"><span>' + escapeHtml(isJa ? "ハイキング" : "Hiking") + '</span>' + uiIcon("trails", 15) + '</div><div class="ops-kpi-val">' + escapeHtml(isJa ? "斑尾山・湿原" : "Summit & Marsh") + '</div></div>' +
               '<div class="ops-kpi is-open ops-kpi-clickable" data-open-green="cycling"><div class="ops-kpi-top"><span>' + escapeHtml(isJa ? "サイクリング" : "Cycling") + '</span>' + uiIcon("car", 15) + '</div><div class="ops-kpi-val">' + escapeHtml(isJa ? "県道504・MTB" : "Rt.504 & MTB") + '</div></div>' +
               '<div class="ops-kpi is-open ops-kpi-clickable" data-open-green="activity"><div class="ops-kpi-top"><span>' + escapeHtml(isJa ? "野尻湖テラス" : "Terrace & Golf") + '</span>' + uiIcon("sun", 15) + '</div><div class="ops-kpi-val">' + escapeHtml(isJa ? "徒歩6分" : "6 min walk") + '</div></div>' +
             "</div>" +
+            '<div class="totals-row">' +
+              '<div class="total-cell">' +
+                '<span class="total-label">' + uiIcon("raindrop", 13) + escapeHtml(isJa ? "24時間降水" : "24h Rain") + "</span>" +
+                '<span class="total-val num">' + rain24.toFixed(1) + '<span style="font-size:0.86rem;font-weight:600;"> mm</span></span>' +
+                '<span class="total-sub">' + escapeHtml(isJa ? "斑尾中腹" : "Mt. Madarao") + "</span>" +
+              "</div>" +
+              '<div class="total-cell">' +
+                '<span class="total-label">' + uiIcon("raindrop", 13) + escapeHtml(isJa ? "3日間降水" : "72h Rain") + "</span>" +
+                '<span class="total-val num">' + rain72.toFixed(1) + '<span style="font-size:0.86rem;font-weight:600;"> mm</span></span>' +
+                '<span class="total-sub num">1,060 m</span>' +
+              "</div>" +
+              '<div class="total-cell">' +
+                '<span class="total-label">' + uiIcon("wind", 13) + escapeHtml(isJa ? "稜線の風" : "Ridge Wind") + "</span>" +
+                '<span class="total-val num">' + Math.round(mid.current.windKmh) + '<span style="font-size:0.86rem;font-weight:600;"> km/h</span></span>' +
+                '<span class="total-sub">' + escapeHtml(cardinalLabel(mid.current.windCardinal)) + "</span>" +
+              "</div>" +
+            "</div>" +
           "</article>" +
-          '<article class="mountain-pill ' + (state.selectedBand === "base" ? "active" : "") + '" data-green-band="base">' +
-            '<div class="mp-head">' +
-              '<div>' +
-                '<div class="mp-title-row"><h2>' + escapeHtml(isJa ? "野尻湖・湖畔エリア" : "Lake Nojiri & Valley") + '</h2><span class="mp-prox">' + escapeHtml(isJa ? "車で約10分" : "10 min drive") + '</span></div>' +
-                '<div class="mp-sub">' + escapeHtml(isJa ? "バス釣り · SUP · 湖畔1周16km" : "Smallmouth Bass · SUP · 16km Loop") + " &middot; 654 m</div>" +
+          '<article class="mountain-panel ' + (state.selectedBand === "base" ? "active" : "") + '" data-green-band="base">' +
+            '<div class="mp-header">' +
+              '<div class="mp-title">' +
+                "<h2>" +
+                escapeHtml(isJa ? "野尻湖・湖畔エリア" : "Lake Nojiri & Valley") +
+                ' <span class="mp-proximity">' + escapeHtml(isJa ? "車10分" : "10 min drive") + "</span></h2>" +
+                '<span style="font-size:0.76rem;color:var(--ink-muted);">' + escapeHtml(isJa ? "バス釣り · SUP · 湖畔1周16km" : "Smallmouth Bass · SUP · 16km Loop") + " &middot; 654 m</span>" +
               "</div>" +
               '<div class="mp-hero-weather">' +
                 weatherIcon(base.current.condition, 40) +
                 '<div class="mp-hero-temp-col">' +
                   '<span class="mp-hero-temp num">' + fmtTemp(base.current.tempC) + "</span>" +
-                  '<span class="mp-hero-cond">' + escapeHtml(condLabel(base.current.condition, true)) + "</span>" +
+                  '<span class="mp-hero-cond">' + escapeHtml(condLabel(base.current.condition)) + "</span>" +
                 "</div>" +
               "</div>" +
             "</div>" +
-            '<div class="kpi-row">' +
-              '<div class="kpi-box"><div class="kpi-label">' + escapeHtml(isJa ? "湖面の風" : "Lake Wind") + '</div><div class="kpi-val num">' + lakeWind + '<span class="kpi-unit"> km/h ' + escapeHtml(cardinalLabel(base.current.windCardinal)) + "</span></div></div>" +
-              '<div class="kpi-box"><div class="kpi-label">' + escapeHtml(isJa ? "日の出" : "Sunrise") + '</div><div class="kpi-val num">' + sun.sunrise + '</div></div>' +
-              '<div class="kpi-box"><div class="kpi-label">' + escapeHtml(isJa ? "日の入" : "Sunset") + '</div><div class="kpi-val num">' + sun.sunset + '</div></div>' +
-            "</div>" +
             '<div class="ops-hero-grid">' +
-              '<div class="ops-kpi is-open ops-kpi-clickable" data-open-green="fishing" style="grid-column:span 2;"><div class="ops-kpi-top"><span>' + escapeHtml(isJa ? "湖面コンディション" : "Water & Fishing Outlook") + '</span>' + uiIcon("wind", 15) + '</div><div class="ops-kpi-val">' + escapeHtml(lakeStatus) + '</div></div>' +
+              '<div class="ops-kpi is-open ops-kpi-clickable" data-open-green="fishing" style="grid-column:span 2;"><div class="ops-kpi-top"><span>' + escapeHtml(isJa ? "湖面・フィッシング状況" : "Water & Fishing Outlook") + '</span>' + uiIcon("wind", 15) + '</div><div class="ops-kpi-val">' + escapeHtml(lakeStatus) + '</div></div>' +
               '<div class="ops-kpi is-open ops-kpi-clickable" data-open-green="onsen"><div class="ops-kpi-top"><span>' + escapeHtml(isJa ? "日帰り温泉" : "Hot Springs") + '</span>' + uiIcon("sun", 15) + '</div><div class="ops-kpi-val">' + escapeHtml(isJa ? "タングラム他" : "Tangram+") + '</div></div>' +
+            "</div>" +
+            '<div class="totals-row">' +
+              '<div class="total-cell">' +
+                '<span class="total-label">' + uiIcon("wind", 13) + escapeHtml(isJa ? "湖面の風" : "Lake Wind") + "</span>" +
+                '<span class="total-val num">' + lakeWind + '<span style="font-size:0.86rem;font-weight:600;"> km/h</span></span>' +
+                '<span class="total-sub">' + escapeHtml(cardinalLabel(base.current.windCardinal)) + "</span>" +
+              "</div>" +
+              '<div class="total-cell">' +
+                '<span class="total-label">' + uiIcon("sun", 13) + escapeHtml(isJa ? "日の出" : "Sunrise") + "</span>" +
+                '<span class="total-val num">' + sun.sunrise + "</span>" +
+                '<span class="total-sub">JST</span>' +
+              "</div>" +
+              '<div class="total-cell">' +
+                '<span class="total-label">' + uiIcon("moon", 13) + escapeHtml(isJa ? "日の入" : "Sunset") + "</span>" +
+                '<span class="total-val num">' + sun.sunset + "</span>" +
+                '<span class="total-sub">JST</span>' +
+              "</div>" +
             "</div>" +
           "</article>";
 
