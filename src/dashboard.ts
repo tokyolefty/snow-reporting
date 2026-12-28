@@ -2998,6 +2998,7 @@ export function renderDashboardHtml(): string {
       expandedDays: new Set(),
       trailFilter: "all",
       greenActivityFilter: "all",
+      selectedGreenTripId: null,
       mapMode: params.get("mapMode") === "weather" ? "weather" : "trails",
       mapLayer: validMapLayers.includes(params.get("mapLayer")) ? params.get("mapLayer") : "rain",
       mapViewPreset: "full",
@@ -6291,8 +6292,9 @@ export function renderDashboardHtml(): string {
             : isJa ? "新緑ハイク・高原ゴルフ" : "Spring Trails & Highland Golf";
 
         const homeGrid = document.getElementById("home-grid");
+        const homeSelected = !state.selectedGreenTripId;
         homeGrid.innerHTML =
-          '<article class="mountain-panel ' + (state.selectedBand !== "base" ? "active" : "") + '" data-green-band="mid">' +
+          '<article class="mountain-panel ' + (homeSelected && state.selectedBand !== "base" ? "active" : "") + '" data-green-band="mid">' +
             '<div class="mp-header">' +
               '<div class="mp-title">' +
                 "<h2>" +
@@ -6331,7 +6333,7 @@ export function renderDashboardHtml(): string {
               "</div>" +
             "</div>" +
           "</article>" +
-          '<article class="mountain-panel ' + (state.selectedBand === "base" ? "active" : "") + '" data-green-band="base">' +
+          '<article class="mountain-panel ' + (homeSelected && state.selectedBand === "base" ? "active" : "") + '" data-green-band="base">' +
             '<div class="mp-header">' +
               '<div class="mp-title">' +
                 "<h2>" +
@@ -6372,9 +6374,11 @@ export function renderDashboardHtml(): string {
 
         homeGrid.querySelectorAll("[data-green-band]").forEach((card) => {
           card.addEventListener("click", () => {
+            state.selectedGreenTripId = null;
             state.selectedBand = card.getAttribute("data-green-band");
             state.selectedResortId = "tangram";
             renderHomeMountains();
+            renderAreaTable();
             renderDetailForecast();
           });
         });
@@ -6705,12 +6709,23 @@ export function renderDashboardHtml(): string {
         escapeHtml(t.conf[mc.confidence] || mc.confidence) +
         "</strong></span>";
 
+      const activeGreenTrip = isGreen && state.selectedGreenTripId
+        ? GREEN_SEASON_DATA.dayTrips.find((dt) => dt.id === state.selectedGreenTripId) || null
+        : null;
       const bandLabelMap = isGreen
-        ? { mid: isJa ? "斑尾・タングラム" : "Mt. Madarao", base: isJa ? "野尻湖・山麓" : "Lake Nojiri / Base" }
+        ? activeGreenTrip
+          ? { mid: isJa ? "高原" : "Highland", base: isJa ? "エリア標高" : "Base / Valley" }
+          : { mid: isJa ? "斑尾・タングラム" : "Mt. Madarao", base: isJa ? "野尻湖" : "Lake Nojiri" }
         : { top: t.top, mid: t.mid, base: t.base, custom: t.custom };
       const bandButtons = availableBands
         .map((key) => {
           const b = rf.bands[key];
+          const displayElev =
+            isGreen && !activeGreenTrip && key === "base"
+              ? 654
+              : isGreen && activeGreenTrip && key === activeGreenTrip.weatherBand
+              ? activeGreenTrip.elevationM
+              : b.elevationM;
           return (
             '<button type="button" data-band="' +
             key +
@@ -6719,7 +6734,7 @@ export function renderDashboardHtml(): string {
             '">' +
             escapeHtml(bandLabelMap[key] || b.label) +
             " " +
-            (isGreen && key === "base" ? 654 : b.elevationM) +
+            displayElev +
             "m</button>"
           );
         })
@@ -6883,19 +6898,29 @@ export function renderDashboardHtml(): string {
         "</div>";
 
       const panel = document.getElementById("detail-panel");
-      const isNonHome = rf.resort.group !== "home";
+      const isNonHome = isGreen ? Boolean(activeGreenTrip) : rf.resort.group !== "home";
+      const detailTitleText = isGreen
+        ? activeGreenTrip
+          ? isJa ? activeGreenTrip.nameJa : activeGreenTrip.nameEn
+          : state.selectedBand === "base"
+          ? isJa ? "野尻湖・湖畔エリア" : "Lake Nojiri & Valley"
+          : isJa ? "タングラム・斑尾山" : "Tangram & Mt. Madarao"
+        : resortPrimaryName(rf.resort, true);
+      const detailPrefText = isGreen && activeGreenTrip
+        ? isJa ? activeGreenTrip.prefectureJa : activeGreenTrip.prefectureEn
+        : prefLabel(rf.resort.prefecture);
       panel.innerHTML =
         '<div class="section-head">' +
         '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
         (isNonHome
           ? '<button type="button" class="btn" id="back-tangram-btn">&larr; ' +
-            escapeHtml(t.backToTangram) +
+            escapeHtml(isGreen ? (isJa ? "タングラム・斑尾" : "Tangram & Madarao") : t.backToTangram) +
             "</button>"
           : "") +
         "<h3>" +
-        escapeHtml(resortPrimaryName(rf.resort, true)) +
+        escapeHtml(detailTitleText) +
         ' <span class="region-pill">' +
-        escapeHtml(prefLabel(rf.resort.prefecture)) +
+        escapeHtml(detailPrefText) +
         "</span></h3>" +
         '<div class="segmented" role="group" aria-label="Elevation band">' +
         bandButtons +
@@ -6933,12 +6958,17 @@ export function renderDashboardHtml(): string {
 
       const backBtn = document.getElementById("back-tangram-btn");
       if (backBtn) {
-        backBtn.addEventListener("click", () => selectResort("tangram", false));
+        backBtn.addEventListener("click", () => {
+          state.selectedGreenTripId = null;
+          state.selectedBand = "mid";
+          selectResort("tangram", false);
+        });
       }
 
       panel.querySelectorAll("[data-band]").forEach((btn) => {
         btn.addEventListener("click", () => {
           state.selectedBand = btn.getAttribute("data-band");
+          renderHomeMountains();
           renderDetailForecast();
         });
       });
@@ -7300,10 +7330,10 @@ export function renderDashboardHtml(): string {
             const rain24 = b.totals?.next24hRainMm ?? 0;
             const wind = Math.round(b.current.windKmh || 0);
             return (
-              '<tr data-resort="' +
-              rf.resort.id +
+              '<tr data-green-trip="' +
+              trip.id +
               '" class="' +
-              (rf.resort.id === state.selectedResortId ? "selected" : "") +
+              (trip.id === state.selectedGreenTripId ? "selected" : "") +
               '">' +
               "<td>" +
               '<div class="resort-cell-name">' + escapeHtml(isJa ? trip.nameJa : trip.nameEn) + "</div>" +
@@ -7323,10 +7353,15 @@ export function renderDashboardHtml(): string {
             );
           })
           .join("");
-        tbody.querySelectorAll("tr[data-resort]").forEach((row) => {
+        tbody.querySelectorAll("tr[data-green-trip]").forEach((row) => {
           row.addEventListener("click", () => {
-            selectResort(row.getAttribute("data-resort"), false);
+            const tripId = row.getAttribute("data-green-trip");
+            const trip = GREEN_SEASON_DATA.dayTrips.find((dt) => dt.id === tripId);
+            if (!trip) return;
+            state.selectedGreenTripId = trip.id;
+            state.selectedBand = trip.weatherBand || "base";
             setActiveTab("forecast");
+            selectResort(trip.weatherResortId, true);
           });
         });
         return;
@@ -7570,12 +7605,14 @@ export function renderDashboardHtml(): string {
       idleTimer = setTimeout(() => {
         const needsReset =
           state.mapFullscreen ||
+          state.selectedGreenTripId !== null ||
           state.activeTab !== "forecast" ||
           state.selectedResortId !== DEFAULT_RESORT_ID ||
           state.selectedBand !== "mid" ||
           state.expandedDays.size > 0;
         if (needsReset) {
           if (state.mapFullscreen) closeMapFullscreen();
+          state.selectedGreenTripId = null;
           state.expandedDays.clear();
           state.selectedBand = "mid";
           setActiveTab("forecast");
