@@ -243,13 +243,15 @@ export function renderTrailMapEmbedHtml(): string {
       position: relative;
       width: 100%;
       aspect-ratio: 1600 / 960;
-      max-height: 760px;
+      max-height: min(74vh, 720px);
       background: #122742;
       overflow: hidden;
-      touch-action: none;
+      touch-action: pan-y;
       user-select: none;
       -webkit-user-select: none;
     }
+
+    .custom-trail-stage.is-zoomed { touch-action: none; }
 
     .custom-trail-stage svg {
       width: 100%;
@@ -609,6 +611,7 @@ export function renderTrailMapEmbedHtml(): string {
       viewPreset: validViews.includes(params.get("view")) ? params.get("view") : "full",
       trailFilter: "all",
       viewBox: [0, 0, 1600, 960],
+      committedViewBox: [0, 0, 1600, 960],
       selectedFeature: null,
     };
 
@@ -659,27 +662,57 @@ export function renderTrailMapEmbedHtml(): string {
 
     let mapRafId = 0;
     let mapNextAnimate = false;
+    let mapCommitTimer = null;
+
+    function syncTouchAction() {
+      stageEl.classList.toggle("is-zoomed", state.viewBox[2] < 1590);
+    }
+
+    function commitViewBox() {
+      if (mapCommitTimer) {
+        clearTimeout(mapCommitTimer);
+        mapCommitTimer = null;
+      }
+      if (mapRafId) {
+        cancelAnimationFrame(mapRafId);
+        mapRafId = 0;
+      }
+      const [x, y, w, h] = state.viewBox;
+      state.committedViewBox = [x, y, w, h];
+      svgEl.style.transition = "none";
+      svgEl.style.transform = "none";
+      svgEl.setAttribute("viewBox", x.toFixed(1) + " " + y.toFixed(1) + " " + w.toFixed(1) + " " + h.toFixed(1));
+      syncTouchAction();
+    }
+
+    function scheduleCommit(delayMs = 140) {
+      if (mapCommitTimer) clearTimeout(mapCommitTimer);
+      mapCommitTimer = setTimeout(commitViewBox, delayMs);
+    }
 
     function flushMapTransform() {
       mapRafId = 0;
       const [x, y, w] = state.viewBox;
-      const { baseScale, offX, offY } = getMapGeometry();
-      const zoom = 1600 / w;
-      const tx = offX * (1 - zoom) - x * baseScale * zoom;
-      const ty = offY * (1 - zoom) - y * baseScale * zoom;
+      const [cx, cy, cw] = state.committedViewBox;
+      const { drawW, offX, offY } = getMapGeometry();
+      const relZoom = cw / w;
+      const tx = offX * (1 - relZoom) - (x - cx) * (drawW / w);
+      const ty = offY * (1 - relZoom) - (y - cy) * (drawW / w);
       svgEl.style.transition = mapNextAnimate
-        ? "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)"
+        ? "transform 200ms cubic-bezier(0.22, 1, 0.36, 1)"
         : "none";
       svgEl.style.transform =
-        "translate3d(" + tx.toFixed(2) + "px," + ty.toFixed(2) + "px,0) scale(" + zoom.toFixed(4) + ")";
+        "translate3d(" + tx.toFixed(2) + "px," + ty.toFixed(2) + "px,0) scale(" + relZoom.toFixed(4) + ")";
+      syncTouchAction();
       mapNextAnimate = false;
     }
 
-    function applyViewBox(animate = false) {
+    function applyViewBox(animate = false, commitDelay = 0) {
       if (animate) mapNextAnimate = true;
       if (!mapRafId) {
         mapRafId = requestAnimationFrame(flushMapTransform);
       }
+      if (commitDelay > 0) scheduleCommit(commitDelay);
     }
 
     function clampViewBox(x, y, w, h) {
@@ -697,7 +730,7 @@ export function renderTrailMapEmbedHtml(): string {
       viewPresetsEl.querySelectorAll("[data-map-view]").forEach((btn) => {
         btn.setAttribute("aria-pressed", String(btn.getAttribute("data-map-view") === found.id));
       });
-      applyViewBox(true);
+      applyViewBox(true, 220);
     }
 
     function zoomMap(factor, clientX = null, clientY = null, animate = false) {
@@ -714,7 +747,7 @@ export function renderTrailMapEmbedHtml(): string {
         }
       }
       state.viewBox = clampViewBox(x + (w - nw) * fx, y + (h - nh) * fy, nw, nh);
-      applyViewBox(animate);
+      applyViewBox(animate, animate ? 220 : 140);
     }
 
     function setFilter(f) {
@@ -756,7 +789,9 @@ export function renderTrailMapEmbedHtml(): string {
       activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (activePointers.size === 1) {
         pinchState = null;
-        singleDrag = { id: e.pointerId, startX: e.clientX, startY: e.clientY, origBox: [...state.viewBox], moved: false };
+        singleDrag = state.viewBox[2] < 1590
+          ? { id: e.pointerId, startX: e.clientX, startY: e.clientY, origBox: [...state.viewBox], moved: false }
+          : null;
       } else if (activePointers.size === 2) {
         singleDrag = null;
         const pts = [...activePointers.values()];
@@ -814,12 +849,18 @@ export function renderTrailMapEmbedHtml(): string {
     function endPointer(e) {
       activePointers.delete(e.pointerId);
       if (singleDrag && e.pointerId === singleDrag.id) {
-        if (singleDrag.moved) markJustDragged();
+        if (singleDrag.moved) {
+          markJustDragged();
+          commitViewBox();
+        }
         singleDrag = null;
         stageEl.classList.remove("dragging");
       }
       if (activePointers.size < 2 && pinchState) {
-        if (pinchState.moved) markJustDragged();
+        if (pinchState.moved) {
+          markJustDragged();
+          commitViewBox();
+        }
         pinchState = null;
       }
     }
@@ -834,11 +875,11 @@ export function renderTrailMapEmbedHtml(): string {
         return;
       }
       const [ox, oy, ow, oh] = state.viewBox;
-      if (ow < 1598 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+      if (ow < 1590) {
         e.preventDefault();
         const scale = svgScalePerPixel();
         state.viewBox = clampViewBox(ox + e.deltaX * scale, oy + e.deltaY * scale, ow, oh);
-        applyViewBox();
+        applyViewBox(false, 140);
       }
     }, { passive: false });
 
@@ -1329,7 +1370,7 @@ export function renderTrailMapEmbedHtml(): string {
         '<g class="map-interactive" data-map-kuma="1" transform="translate(1118, 898)" pointer-events="all"><circle r="20" fill="rgba(255,255,255,0.001)"/><ellipse cx="0" cy="4" rx="7.5" ry="6.5" fill="#8b693c" stroke="#18222f" stroke-width="0.9"/><circle cx="0" cy="-4.5" r="5" fill="#9c7744" stroke="#18222f" stroke-width="0.9"/><circle cx="-4.2" cy="-8.2" r="2" fill="#8b693c" stroke="#18222f" stroke-width="0.8"/><circle cx="4.2" cy="-8.2" r="2" fill="#8b693c" stroke="#18222f" stroke-width="0.8"/><ellipse cx="0" cy="-3.2" rx="2.4" ry="1.8" fill="#d9c198"/><circle cx="0" cy="-3.8" r="0.9" fill="#18222f"/><circle cx="-1.8" cy="-5.4" r="0.7" fill="#18222f"/><circle cx="1.8" cy="-5.4" r="0.7" fill="#18222f"/><path d="M 6,1 Q 11,-2 10,-6" fill="none" stroke="#8b693c" stroke-width="2.8" stroke-linecap="round"/></g>' +
         '<g class="map-interactive" data-map-shiki="1" transform="translate(1158, 902)" pointer-events="all"><circle class="shiki-pulse" cy="-12" r="18" fill="#cdae72" opacity="0.65"/><g transform="translate(0, -12)"><rect x="-15" y="-6" width="30" height="20" rx="2" fill="#18222f" stroke="#f6f1e7" stroke-width="1.8"/><polygon points="-19,-5 0,-20 19,-5" fill="#cdae72" stroke="#18222f" stroke-width="1.5"/><rect x="7" y="-17" width="4" height="8" fill="#cdae72" stroke="#18222f" stroke-width="1"/><rect x="-9" y="-1" width="6" height="6" rx="0.5" fill="#f3cd7a"/><rect x="3" y="-1" width="6" height="6" rx="0.5" fill="#f3cd7a"/><rect x="-2.5" y="6" width="5" height="8" fill="#cdae72"/></g><g transform="translate(0, 8)"><rect x="-72" y="0" width="144" height="27" rx="4" fill="#18222f" stroke="#cdae72" stroke-width="2"/><text x="0" y="17.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#f9f8f6" font-family="var(--font-sans)">&#9733; Shiki Enclave</text></g></g>';
 
-      applyViewBox();
+      commitViewBox();
 
       svgEl.querySelectorAll("[data-map-lift]").forEach((el) => {
         el.addEventListener("click", (e) => {
@@ -1409,7 +1450,7 @@ export function renderTrailMapEmbedHtml(): string {
     loadStatuses();
     setInterval(loadStatuses, 15 * 60 * 1000);
     window.addEventListener("resize", () => {
-      applyViewBox(false);
+      commitViewBox();
       notifyHeight();
     });
   </script>

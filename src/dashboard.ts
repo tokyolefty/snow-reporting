@@ -1410,12 +1410,16 @@ export function renderDashboardHtml(): string {
       position: relative;
       width: 100%;
       aspect-ratio: 1600 / 960;
-      max-height: 760px;
+      max-height: min(66vh, 640px);
       background: #122742;
       overflow: hidden;
-      touch-action: none;
+      touch-action: pan-y;
       user-select: none;
       -webkit-user-select: none;
+    }
+
+    .custom-trail-stage.is-zoomed {
+      touch-action: none;
     }
 
     .custom-trail-stage svg {
@@ -2712,6 +2716,7 @@ export function renderDashboardHtml(): string {
       mapViewPreset: "full",
       mapTrailFilter: "all",
       mapViewBox: [0, 0, 1600, 960],
+      committedViewBox: [0, 0, 1600, 960],
       selectedMapFeature: null,
       lastWeatherMapUrl: "",
       lastTrailMapUrl: "",
@@ -3136,30 +3141,66 @@ export function renderDashboardHtml(): string {
 
     let mapRafId = 0;
     let mapNextAnimate = false;
+    let mapCommitTimer = null;
+
+    function syncMapTouchAction() {
+      const isZoomed = state.mapViewBox[2] < 1590;
+      customTrailStageEl.classList.toggle("is-zoomed", isZoomed);
+    }
+
+    function commitMapViewBox() {
+      if (mapCommitTimer) {
+        clearTimeout(mapCommitTimer);
+        mapCommitTimer = null;
+      }
+      if (mapRafId) {
+        cancelAnimationFrame(mapRafId);
+        mapRafId = 0;
+      }
+      const [x, y, w, h] = state.mapViewBox;
+      state.committedViewBox = [x, y, w, h];
+      trailSvgEl.style.transition = "none";
+      trailSvgEl.style.transform = "none";
+      trailSvgEl.setAttribute(
+        "viewBox",
+        x.toFixed(1) + " " + y.toFixed(1) + " " + w.toFixed(1) + " " + h.toFixed(1)
+      );
+      syncMapTouchAction();
+    }
+
+    function scheduleMapCommit(delayMs = 140) {
+      if (mapCommitTimer) clearTimeout(mapCommitTimer);
+      mapCommitTimer = setTimeout(commitMapViewBox, delayMs);
+    }
 
     function flushMapTransform() {
       mapRafId = 0;
       const [x, y, w] = state.mapViewBox;
-      const { baseScale, offX, offY } = getMapGeometry();
-      const zoom = 1600 / w;
-      const tx = offX * (1 - zoom) - x * baseScale * zoom;
-      const ty = offY * (1 - zoom) - y * baseScale * zoom;
+      const [cx, cy, cw] = state.committedViewBox;
+      const { drawW, offX, offY } = getMapGeometry();
+      const relZoom = cw / w;
+      const tx = offX * (1 - relZoom) - (x - cx) * (drawW / w);
+      const ty = offY * (1 - relZoom) - (y - cy) * (drawW / w);
       trailSvgEl.style.transition = mapNextAnimate
-        ? "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)"
+        ? "transform 200ms cubic-bezier(0.22, 1, 0.36, 1)"
         : "none";
       trailSvgEl.style.transform =
-        "translate3d(" + tx.toFixed(2) + "px," + ty.toFixed(2) + "px,0) scale(" + zoom.toFixed(4) + ")";
+        "translate3d(" + tx.toFixed(2) + "px," + ty.toFixed(2) + "px,0) scale(" + relZoom.toFixed(4) + ")";
+      syncMapTouchAction();
       mapNextAnimate = false;
     }
 
-    function applyMapViewBox(animate = false) {
+    function applyMapViewBox(animate = false, commitDelay = 0) {
       if (animate) mapNextAnimate = true;
       if (!mapRafId) {
         mapRafId = requestAnimationFrame(flushMapTransform);
       }
+      if (commitDelay > 0) {
+        scheduleMapCommit(commitDelay);
+      }
     }
 
-    window.addEventListener("resize", () => applyMapViewBox(false));
+    window.addEventListener("resize", () => commitMapViewBox());
 
     function clampViewBox(x, y, w, h) {
       const cw = Math.max(480, Math.min(1600, w));
@@ -3182,7 +3223,7 @@ export function renderDashboardHtml(): string {
       mapViewPresetsEl.querySelectorAll("[data-map-view]").forEach((btn) => {
         btn.setAttribute("aria-pressed", String(btn.getAttribute("data-map-view") === found.id));
       });
-      applyMapViewBox(true);
+      applyMapViewBox(true, 220);
     }
 
     function zoomCustomMap(factor, clientX = null, clientY = null, animate = false) {
@@ -3202,7 +3243,7 @@ export function renderDashboardHtml(): string {
       const nx = x + (w - nw) * anchorFracX;
       const ny = y + (h - nh) * anchorFracY;
       state.mapViewBox = clampViewBox(nx, ny, nw, nh);
-      applyMapViewBox(animate);
+      applyMapViewBox(animate, animate ? 220 : 140);
     }
 
     function setMapTrailFilter(filter) {
@@ -3274,13 +3315,18 @@ export function renderDashboardHtml(): string {
 
       if (activePointers.size === 1) {
         pinchState = null;
-        singleDrag = {
-          id: e.pointerId,
-          startX: e.clientX,
-          startY: e.clientY,
-          origBox: [...state.mapViewBox],
-          moved: false,
-        };
+        // At 1x full view, let single-finger vertical swipe scroll the main page naturally
+        if (state.mapViewBox[2] < 1590) {
+          singleDrag = {
+            id: e.pointerId,
+            startX: e.clientX,
+            startY: e.clientY,
+            origBox: [...state.mapViewBox],
+            moved: false,
+          };
+        } else {
+          singleDrag = null;
+        }
       } else if (activePointers.size === 2) {
         singleDrag = null;
         const pts = [...activePointers.values()];
@@ -3345,12 +3391,18 @@ export function renderDashboardHtml(): string {
     function endPointer(e) {
       activePointers.delete(e.pointerId);
       if (singleDrag && e.pointerId === singleDrag.id) {
-        if (singleDrag.moved) markJustDragged();
+        if (singleDrag.moved) {
+          markJustDragged();
+          commitMapViewBox();
+        }
         singleDrag = null;
         customTrailStageEl.classList.remove("dragging");
       }
       if (activePointers.size < 2 && pinchState) {
-        if (pinchState.moved) markJustDragged();
+        if (pinchState.moved) {
+          markJustDragged();
+          commitMapViewBox();
+        }
         pinchState = null;
       }
     }
@@ -3369,11 +3421,11 @@ export function renderDashboardHtml(): string {
       }
       // Two-finger scroll pans the map smoothly when zoomed in
       const [ox, oy, ow, oh] = state.mapViewBox;
-      if (ow < 1598 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+      if (ow < 1590) {
         e.preventDefault();
         const scale = svgScalePerPixel();
         state.mapViewBox = clampViewBox(ox + e.deltaX * scale, oy + e.deltaY * scale, ow, oh);
-        applyMapViewBox();
+        applyMapViewBox(false, 140);
       }
     }, { passive: false });
 
@@ -4771,7 +4823,7 @@ export function renderDashboardHtml(): string {
           "</g>" +
         "</g>";
 
-      applyMapViewBox();
+      commitMapViewBox();
 
       // Bind interactive click handlers on lifts, trails, boat, and Shiki 4 pin
       trailSvgEl.querySelectorAll("[data-map-lift]").forEach((el) => {
