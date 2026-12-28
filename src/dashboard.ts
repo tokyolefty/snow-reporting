@@ -1423,6 +1423,9 @@ export function renderDashboardHtml(): string {
       height: 100%;
       display: block;
       cursor: grab;
+      transform-origin: 0 0;
+      will-change: transform;
+      backface-visibility: hidden;
     }
 
     .custom-trail-stage.dragging svg {
@@ -3119,10 +3122,44 @@ export function renderDashboardHtml(): string {
       return state.selectedResortId === "tangram" || state.selectedResortId === "madarao";
     }
 
-    function applyMapViewBox() {
-      const [x, y, w, h] = state.mapViewBox;
-      trailSvgEl.setAttribute("viewBox", x.toFixed(1) + " " + y.toFixed(1) + " " + w.toFixed(1) + " " + h.toFixed(1));
+    function getMapGeometry() {
+      const rect = customTrailStageEl.getBoundingClientRect();
+      const sw = rect.width || 1600;
+      const sh = rect.height || 960;
+      const baseScale = Math.min(sw / 1600, sh / 960);
+      const drawW = 1600 * baseScale;
+      const drawH = 960 * baseScale;
+      const offX = (sw - drawW) / 2;
+      const offY = (sh - drawH) / 2;
+      return { rect, baseScale, drawW, drawH, offX, offY };
     }
+
+    let mapRafId = 0;
+    let mapNextAnimate = false;
+
+    function flushMapTransform() {
+      mapRafId = 0;
+      const [x, y, w] = state.mapViewBox;
+      const { baseScale, offX, offY } = getMapGeometry();
+      const zoom = 1600 / w;
+      const tx = offX * (1 - zoom) - x * baseScale * zoom;
+      const ty = offY * (1 - zoom) - y * baseScale * zoom;
+      trailSvgEl.style.transition = mapNextAnimate
+        ? "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)"
+        : "none";
+      trailSvgEl.style.transform =
+        "translate3d(" + tx.toFixed(2) + "px," + ty.toFixed(2) + "px,0) scale(" + zoom.toFixed(4) + ")";
+      mapNextAnimate = false;
+    }
+
+    function applyMapViewBox(animate = false) {
+      if (animate) mapNextAnimate = true;
+      if (!mapRafId) {
+        mapRafId = requestAnimationFrame(flushMapTransform);
+      }
+    }
+
+    window.addEventListener("resize", () => applyMapViewBox(false));
 
     function clampViewBox(x, y, w, h) {
       const cw = Math.max(480, Math.min(1600, w));
@@ -3145,10 +3182,10 @@ export function renderDashboardHtml(): string {
       mapViewPresetsEl.querySelectorAll("[data-map-view]").forEach((btn) => {
         btn.setAttribute("aria-pressed", String(btn.getAttribute("data-map-view") === found.id));
       });
-      applyMapViewBox();
+      applyMapViewBox(true);
     }
 
-    function zoomCustomMap(factor, clientX = null, clientY = null) {
+    function zoomCustomMap(factor, clientX = null, clientY = null, animate = false) {
       const [x, y, w, h] = state.mapViewBox;
       const clampedFactor = Math.max(0.75, Math.min(1.33, factor));
       const nw = Math.max(520, Math.min(1600, w * clampedFactor));
@@ -3156,16 +3193,16 @@ export function renderDashboardHtml(): string {
       let anchorFracX = 0.5;
       let anchorFracY = 0.5;
       if (clientX !== null && clientY !== null) {
-        const rect = trailSvgEl.getBoundingClientRect();
-        if (rect.width > 0 && rect.height > 0) {
-          anchorFracX = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-          anchorFracY = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+        const { rect, drawW, drawH, offX, offY } = getMapGeometry();
+        if (drawW > 0 && drawH > 0) {
+          anchorFracX = Math.max(0, Math.min(1, (clientX - rect.left - offX) / drawW));
+          anchorFracY = Math.max(0, Math.min(1, (clientY - rect.top - offY) / drawH));
         }
       }
       const nx = x + (w - nw) * anchorFracX;
       const ny = y + (h - nh) * anchorFracY;
       state.mapViewBox = clampViewBox(nx, ny, nw, nh);
-      applyMapViewBox();
+      applyMapViewBox(animate);
     }
 
     function setMapTrailFilter(filter) {
@@ -3207,8 +3244,8 @@ export function renderDashboardHtml(): string {
     mapTrailFiltersEl.querySelectorAll("[data-map-filter]").forEach((btn) => {
       btn.addEventListener("click", () => setMapTrailFilter(btn.getAttribute("data-map-filter")));
     });
-    document.getElementById("map-zoom-in").addEventListener("click", () => zoomCustomMap(0.82));
-    document.getElementById("map-zoom-out").addEventListener("click", () => zoomCustomMap(1.22));
+    document.getElementById("map-zoom-in").addEventListener("click", () => zoomCustomMap(0.82, null, null, true));
+    document.getElementById("map-zoom-out").addEventListener("click", () => zoomCustomMap(1.22, null, null, true));
     document.getElementById("map-zoom-reset").addEventListener("click", () => setMapViewPreset("full"));
     document.getElementById("back-home-map-btn").addEventListener("click", () => {
       selectResort("tangram", false);
@@ -3221,10 +3258,9 @@ export function renderDashboardHtml(): string {
     let pinchState = null;
 
     function svgScalePerPixel() {
-      const rect = trailSvgEl.getBoundingClientRect();
-      if (!rect.width || !rect.height) return 1;
-      const [, , ow, oh] = state.mapViewBox;
-      return Math.max(ow / rect.width, oh / rect.height);
+      const { drawW } = getMapGeometry();
+      if (!drawW) return 1;
+      return state.mapViewBox[2] / drawW;
     }
 
     function markJustDragged() {
@@ -3297,12 +3333,12 @@ export function renderDashboardHtml(): string {
         if (!singleDrag.moved && Math.hypot(dxPx, dyPx) < 7) return;
         singleDrag.moved = true;
         customTrailStageEl.classList.add("dragging");
-        const rect = trailSvgEl.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
+        const { drawW } = getMapGeometry();
+        if (!drawW) return;
         const [ox, oy, ow, oh] = singleDrag.origBox;
-        const scale = Math.max(ow / rect.width, oh / rect.height);
+        const scale = ow / drawW;
         state.mapViewBox = clampViewBox(ox - dxPx * scale, oy - dyPx * scale, ow, oh);
-        applyMapViewBox();
+        applyMapViewBox(false);
       }
     });
 
@@ -4003,6 +4039,113 @@ export function renderDashboardHtml(): string {
       }
     }
 
+    // Precompute alpine forests ONCE into 12 merged <path> layers (zero per-click rebuild, zero blur filter)
+    const PRECOMPUTED_DASHBOARD_FOREST = (() => {
+      const forestMassPaths = (TRAIL_MAP_DATA.forestPolygons || [])
+        .map((z) => '<path d="' + z.canopyPath + '" fill="url(#forestCanopy)"/>')
+        .join("");
+
+      function makePrng(seed) {
+        let a = seed >>> 0;
+        return () => {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function pointInPoly(px, py, poly) {
+        let inside = false;
+        for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+          const xi = poly[i][0], yi = poly[i][1];
+          const xj = poly[j][0], yj = poly[j][1];
+          const intersect =
+            yi > py !== yj > py &&
+            px < ((xj - xi) * (py - yi)) / (yj - yi + 1e-9) + xi;
+          if (intersect) inside = !inside;
+        }
+        return inside;
+      }
+
+      const rand = makePrng(20261225);
+      const generatedTrees = [];
+
+      function fillPolyWithTrees(poly, minS, maxS, dx, dy) {
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        for (const [px, py] of poly) {
+          if (px < minX) minX = px;
+          if (px > maxX) maxX = px;
+          if (py < minY) minY = py;
+          if (py > maxY) maxY = py;
+        }
+        let row = 0;
+        for (let gy = minY + dy * 0.4; gy <= maxY - dy * 0.3; gy += dy, row++) {
+          const xOffset = (row % 2) * (dx * 0.5);
+          for (let gx = minX + xOffset; gx <= maxX; gx += dx) {
+            const tx = gx + (rand() - 0.5) * dx * 0.42;
+            const ty = gy + (rand() - 0.5) * dy * 0.42;
+            if (tx < 10 || tx > 1590 || ty < 185 || ty > 854) continue;
+            if (!pointInPoly(tx, ty, poly) || !pointInPoly(tx, ty - 7, poly)) continue;
+            const scale = minS + rand() * (maxS - minS);
+            const widthStretch = 0.9 + rand() * 0.2;
+            const toneIdx = Math.floor(rand() * 4);
+            generatedTrees.push({ tx, ty, scale, widthStretch, toneIdx });
+          }
+        }
+      }
+
+      (TRAIL_MAP_DATA.forestPolygons || []).forEach((zone) => {
+        fillPolyWithTrees(zone.polygon, zone.scale[0], zone.scale[1], zone.spacing[0], zone.spacing[1]);
+      });
+      (TRAIL_MAP_DATA.treeBowls || []).forEach((bowl) => {
+        fillPolyWithTrees(bowl.polygon, bowl.scale[0], bowl.scale[1], 18, 16);
+      });
+      generatedTrees.sort((a, b) => a.ty - b.ty);
+
+      const treePalette = [
+        ["#1d4e3a", "#143a2a", "#eaf4fc"],
+        ["#255c44", "#194533", "#e4f1fb"],
+        ["#2d684d", "#1e4f3a", "#eef7fe"],
+        ["#194231", "#113023", "#dcebf8"],
+      ];
+
+      const DARK_PTS = [[0,-13],[-5.5,-3],[-3,-3.5],[-7.5,5],[-4,4.5],[-8.5,12],[8.5,12],[4,4.5],[7.5,5],[3,-3.5],[5.5,-3]];
+      const MID_PTS  = [[0,-13],[-4.5,-3.5],[-2,-3.8],[-5.8,4.2],[-1,3.5],[2,11.5],[6.5,11.5],[3.2,4.5],[6.2,4.8],[2.2,-3.5],[4.5,-3.2]];
+      const SNOW1_PTS = [[0,-13],[-3.5,-6.2],[1.6,-7.2]];
+      const SNOW2_PTS = [[-1,-5.2],[-4.6,0.5],[1.4,-0.8]];
+
+      function bakePoly(pts, tx, ty, sx, sy) {
+        let s = "M" + (tx + pts[0][0] * sx).toFixed(1) + "," + (ty + pts[0][1] * sy).toFixed(1);
+        for (let i = 1; i < pts.length; i++) {
+          s += "L" + (tx + pts[i][0] * sx).toFixed(1) + "," + (ty + pts[i][1] * sy).toFixed(1);
+        }
+        return s + "Z";
+      }
+
+      const darkBuckets = ["", "", "", ""];
+      const midBuckets = ["", "", "", ""];
+      const snowBuckets = ["", "", "", ""];
+      for (const { tx, ty, scale, widthStretch, toneIdx } of generatedTrees) {
+        const sx = scale * widthStretch;
+        const sy = scale;
+        darkBuckets[toneIdx] += bakePoly(DARK_PTS, tx, ty, sx, sy);
+        midBuckets[toneIdx] += bakePoly(MID_PTS, tx, ty, sx, sy);
+        snowBuckets[toneIdx] += bakePoly(SNOW1_PTS, tx, ty, sx, sy) + bakePoly(SNOW2_PTS, tx, ty, sx, sy);
+      }
+
+      let mergedTrees = "";
+      for (let i = 0; i < 4; i++) {
+        const [midC, darkC, snowC] = treePalette[i];
+        if (darkBuckets[i]) mergedTrees += '<path d="' + darkBuckets[i] + '" fill="' + darkC + '"/>';
+        if (midBuckets[i]) mergedTrees += '<path d="' + midBuckets[i] + '" fill="' + midC + '" opacity="0.88"/>';
+        if (snowBuckets[i]) mergedTrees += '<path d="' + snowBuckets[i] + '" fill="' + snowC + '" opacity="0.72"/>';
+      }
+
+      return "<g>" + forestMassPaths + '</g><g opacity="0.96">' + mergedTrees + "</g>";
+    })();
+
     function renderCustomTrailMap() {
       const t = tr();
       const isJa = state.lang === "ja";
@@ -4075,114 +4218,7 @@ export function renderDashboardHtml(): string {
         });
       });
 
-      // 2. Render evenly distributed alpine forests strictly clipped to the mountain silhouette
-      const forestMassPaths = (TRAIL_MAP_DATA.forestPolygons || [])
-        .map(
-          (z) =>
-            '<path d="' +
-            z.canopyPath +
-            '" fill="url(#forestCanopy)" filter="url(#softForest)"/>'
-        )
-        .join("");
-
-      function makePrng(seed) {
-        let a = seed >>> 0;
-        return () => {
-          a |= 0;
-          a = (a + 0x6d2b79f5) | 0;
-          let t = Math.imul(a ^ (a >>> 15), 1 | a);
-          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-        };
-      }
-
-      function pointInPoly(px, py, poly) {
-        let inside = false;
-        for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-          const xi = poly[i][0], yi = poly[i][1];
-          const xj = poly[j][0], yj = poly[j][1];
-          const intersect =
-            yi > py !== yj > py &&
-            px < ((xj - xi) * (py - yi)) / (yj - yi + 1e-9) + xi;
-          if (intersect) inside = !inside;
-        }
-        return inside;
-      }
-
-      const rand = makePrng(20261225);
-      const generatedTrees = [];
-
-      function fillPolyWithTrees(poly, minS, maxS, dx, dy) {
-        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-        for (const [px, py] of poly) {
-          if (px < minX) minX = px;
-          if (px > maxX) maxX = px;
-          if (py < minY) minY = py;
-          if (py > maxY) maxY = py;
-        }
-        let row = 0;
-        for (let gy = minY + dy * 0.4; gy <= maxY - dy * 0.3; gy += dy, row++) {
-          const xOffset = (row % 2) * (dx * 0.5);
-          for (let gx = minX + xOffset; gx <= maxX; gx += dx) {
-            const tx = gx + (rand() - 0.5) * dx * 0.42;
-            const ty = gy + (rand() - 0.5) * dy * 0.42;
-            if (tx < 10 || tx > 1590 || ty < 185 || ty > 854) continue;
-            // Require both the base AND upper crown to sit inside the polygon so no treetop leaks out
-            if (!pointInPoly(tx, ty, poly) || !pointInPoly(tx, ty - 7, poly)) continue;
-            const scale = minS + rand() * (maxS - minS);
-            const widthStretch = 0.9 + rand() * 0.2;
-            const toneIdx = Math.floor(rand() * 4);
-            generatedTrees.push({ tx, ty, scale, widthStretch, toneIdx });
-          }
-        }
-      }
-
-      (TRAIL_MAP_DATA.forestPolygons || []).forEach((zone) => {
-        fillPolyWithTrees(zone.polygon, zone.scale[0], zone.scale[1], zone.spacing[0], zone.spacing[1]);
-      });
-
-      (TRAIL_MAP_DATA.treeBowls || []).forEach((bowl) => {
-        fillPolyWithTrees(bowl.polygon, bowl.scale[0], bowl.scale[1], 18, 16);
-      });
-
-      // Sort top-to-bottom so closer trees naturally layer over farther trees
-      generatedTrees.sort((a, b) => a.ty - b.ty);
-
-      const treePalette = [
-        ["#1d4e3a", "#143a2a", "#eaf4fc"],
-        ["#255c44", "#194533", "#e4f1fb"],
-        ["#2d684d", "#1e4f3a", "#eef7fe"],
-        ["#194231", "#113023", "#dcebf8"],
-      ];
-
-      const treeInstances = generatedTrees
-        .map(({ tx, ty, scale, widthStretch, toneIdx }) => {
-          const [midC, darkC, snowC] = treePalette[toneIdx];
-          const sx = (scale * widthStretch).toFixed(2);
-          const sy = scale.toFixed(2);
-          return (
-            '<g transform="translate(' +
-            tx.toFixed(1) +
-            "," +
-            ty.toFixed(1) +
-            ") scale(" +
-            sx +
-            "," +
-            sy +
-            ')">' +
-            '<path d="M 0,-13 L -5.5,-3 L -3,-3.5 L -7.5,5 L -4,4.5 L -8.5,12 L 8.5,12 L 4,4.5 L 7.5,5 L 3,-3.5 L 5.5,-3 Z" fill="' +
-            darkC +
-            '"/>' +
-            '<path d="M 0,-13 L -4.5,-3.5 L -2,-3.8 L -5.8,4.2 L -1,3.5 L 2,11.5 L 6.5,11.5 L 3.2,4.5 L 6.2,4.8 L 2.2,-3.5 L 4.5,-3.2 Z" fill="' +
-            midC +
-            '" opacity="0.88"/>' +
-            '<path d="M 0,-13 L -3.5,-6.2 L 1.6,-7.2 Z M -1,-5.2 L -4.6,0.5 L 1.4,-0.8 Z" fill="' +
-            snowC +
-            '" opacity="0.72"/>' +
-            "</g>"
-          );
-        })
-        .join("");
+      // 2. Precomputed evergreen forest layer (12 merged GPU-friendly paths)
 
       const zoneLabels = [];
       const zoneElements = TRAIL_MAP_DATA.trails
@@ -4379,9 +4415,6 @@ export function renderDashboardHtml(): string {
             '<stop offset="55%" stop-color="#22523e" stop-opacity="0.46"/>' +
             '<stop offset="100%" stop-color="#173b2c" stop-opacity="0.54"/>' +
           "</linearGradient>" +
-          '<filter id="softForest" x="-5%" y="-5%" width="110%" height="110%">' +
-            '<feGaussianBlur stdDeviation="4.5"/>' +
-          "</filter>" +
           '<clipPath id="mountainClip">' +
             '<path d="M 0,534 C 120,449 275,359 435,276 C 535,222 615,168 670,152 C 728,166 818,224 935,272 C 986,286 1032,280 1082,300 C 1220,352 1395,422 1600,539 L 1600,860 L 0,860 Z"/>' +
           "</clipPath>" +
@@ -4500,8 +4533,7 @@ export function renderDashboardHtml(): string {
 
         // 4. Lush Evenly Distributed Evergreen Pine Forests (strictly clipped to the mountain silhouette)
         '<g clip-path="url(#mountainClip)">' +
-          "<g>" + forestMassPaths + "</g>" +
-          '<g opacity="0.96">' + treeInstances + "</g>" +
+          PRECOMPUTED_DASHBOARD_FOREST +
         "</g>" +
 
         // 5. Shaded Tree-Run & Powder Area Bowls

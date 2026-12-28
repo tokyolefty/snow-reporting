@@ -256,6 +256,9 @@ export function renderTrailMapEmbedHtml(): string {
       height: 100%;
       display: block;
       cursor: grab;
+      transform-origin: 0 0;
+      will-change: transform;
+      backface-visibility: hidden;
     }
 
     .custom-trail-stage.dragging svg { cursor: grabbing; }
@@ -642,9 +645,41 @@ export function renderTrailMapEmbedHtml(): string {
       filterEl.querySelector('[data-map-filter="groomed"]').textContent = t.filterGroomed;
     }
 
-    function applyViewBox() {
-      const [x, y, w, h] = state.viewBox;
-      svgEl.setAttribute("viewBox", x.toFixed(1) + " " + y.toFixed(1) + " " + w.toFixed(1) + " " + h.toFixed(1));
+    function getMapGeometry() {
+      const rect = stageEl.getBoundingClientRect();
+      const sw = rect.width || 1600;
+      const sh = rect.height || 960;
+      const baseScale = Math.min(sw / 1600, sh / 960);
+      const drawW = 1600 * baseScale;
+      const drawH = 960 * baseScale;
+      const offX = (sw - drawW) / 2;
+      const offY = (sh - drawH) / 2;
+      return { rect, baseScale, drawW, drawH, offX, offY };
+    }
+
+    let mapRafId = 0;
+    let mapNextAnimate = false;
+
+    function flushMapTransform() {
+      mapRafId = 0;
+      const [x, y, w] = state.viewBox;
+      const { baseScale, offX, offY } = getMapGeometry();
+      const zoom = 1600 / w;
+      const tx = offX * (1 - zoom) - x * baseScale * zoom;
+      const ty = offY * (1 - zoom) - y * baseScale * zoom;
+      svgEl.style.transition = mapNextAnimate
+        ? "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)"
+        : "none";
+      svgEl.style.transform =
+        "translate3d(" + tx.toFixed(2) + "px," + ty.toFixed(2) + "px,0) scale(" + zoom.toFixed(4) + ")";
+      mapNextAnimate = false;
+    }
+
+    function applyViewBox(animate = false) {
+      if (animate) mapNextAnimate = true;
+      if (!mapRafId) {
+        mapRafId = requestAnimationFrame(flushMapTransform);
+      }
     }
 
     function clampViewBox(x, y, w, h) {
@@ -662,24 +697,24 @@ export function renderTrailMapEmbedHtml(): string {
       viewPresetsEl.querySelectorAll("[data-map-view]").forEach((btn) => {
         btn.setAttribute("aria-pressed", String(btn.getAttribute("data-map-view") === found.id));
       });
-      applyViewBox();
+      applyViewBox(true);
     }
 
-    function zoomMap(factor, clientX = null, clientY = null) {
+    function zoomMap(factor, clientX = null, clientY = null, animate = false) {
       const [x, y, w, h] = state.viewBox;
       const cf = Math.max(0.75, Math.min(1.33, factor));
       const nw = Math.max(520, Math.min(1600, w * cf));
       const nh = nw * (960 / 1600);
       let fx = 0.5, fy = 0.5;
       if (clientX !== null && clientY !== null) {
-        const rect = svgEl.getBoundingClientRect();
-        if (rect.width > 0 && rect.height > 0) {
-          fx = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-          fy = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+        const { rect, drawW, drawH, offX, offY } = getMapGeometry();
+        if (drawW > 0 && drawH > 0) {
+          fx = Math.max(0, Math.min(1, (clientX - rect.left - offX) / drawW));
+          fy = Math.max(0, Math.min(1, (clientY - rect.top - offY) / drawH));
         }
       }
       state.viewBox = clampViewBox(x + (w - nw) * fx, y + (h - nh) * fy, nw, nh);
-      applyViewBox();
+      applyViewBox(animate);
     }
 
     function setFilter(f) {
@@ -696,8 +731,8 @@ export function renderTrailMapEmbedHtml(): string {
     filterEl.querySelectorAll("[data-map-filter]").forEach((btn) =>
       btn.addEventListener("click", () => setFilter(btn.getAttribute("data-map-filter")))
     );
-    document.getElementById("map-zoom-in").addEventListener("click", () => zoomMap(0.82));
-    document.getElementById("map-zoom-out").addEventListener("click", () => zoomMap(1.22));
+    document.getElementById("map-zoom-in").addEventListener("click", () => zoomMap(0.82, null, null, true));
+    document.getElementById("map-zoom-out").addEventListener("click", () => zoomMap(1.22, null, null, true));
     document.getElementById("map-zoom-reset").addEventListener("click", () => setViewPreset("full"));
 
     // Multi-touch pinch-to-zoom + 1/2-finger scroll/pan
@@ -706,10 +741,9 @@ export function renderTrailMapEmbedHtml(): string {
     let pinchState = null;
 
     function svgScalePerPixel() {
-      const rect = svgEl.getBoundingClientRect();
-      if (!rect.width || !rect.height) return 1;
-      const [, , ow, oh] = state.viewBox;
-      return Math.max(ow / rect.width, oh / rect.height);
+      const { drawW } = getMapGeometry();
+      if (!drawW) return 1;
+      return state.viewBox[2] / drawW;
     }
 
     function markJustDragged() {
@@ -768,12 +802,12 @@ export function renderTrailMapEmbedHtml(): string {
         if (!singleDrag.moved && Math.hypot(dxPx, dyPx) < 7) return;
         singleDrag.moved = true;
         stageEl.classList.add("dragging");
-        const rect = svgEl.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
+        const { drawW } = getMapGeometry();
+        if (!drawW) return;
         const [ox, oy, ow, oh] = singleDrag.origBox;
-        const scale = Math.max(ow / rect.width, oh / rect.height);
+        const scale = ow / drawW;
         state.viewBox = clampViewBox(ox - dxPx * scale, oy - dyPx * scale, ow, oh);
-        applyViewBox();
+        applyViewBox(false);
       }
     });
 
@@ -1065,21 +1099,40 @@ export function renderTrailMapEmbedHtml(): string {
       ];
 
       const canopySvg = (TRAIL_MAP_DATA.forestPolygons || [])
-        .map((z) => '<path d="' + z.canopyPath + '" fill="url(#forestCanopy)" filter="url(#softForest)"/>')
+        .map((z) => '<path d="' + z.canopyPath + '" fill="url(#forestCanopy)"/>')
         .join("");
 
-      const treesSvg = trees
-        .map(({ tx, ty, scale, widthStretch, toneIdx }) => {
-          const [midC, darkC, snowC] = palette[toneIdx];
-          return (
-            '<g transform="translate(' + tx.toFixed(1) + "," + ty.toFixed(1) + ") scale(" + (scale * widthStretch).toFixed(2) + "," + scale.toFixed(2) + ')">' +
-            '<path d="M 0,-13 L -5.5,-3 L -3,-3.5 L -7.5,5 L -4,4.5 L -8.5,12 L 8.5,12 L 4,4.5 L 7.5,5 L 3,-3.5 L 5.5,-3 Z" fill="' + darkC + '"/>' +
-            '<path d="M 0,-13 L -4.5,-3.5 L -2,-3.8 L -5.8,4.2 L -1,3.5 L 2,11.5 L 6.5,11.5 L 3.2,4.5 L 6.2,4.8 L 2.2,-3.5 L 4.5,-3.2 Z" fill="' + midC + '" opacity="0.88"/>' +
-            '<path d="M 0,-13 L -3.5,-6.2 L 1.6,-7.2 Z M -1,-5.2 L -4.6,0.5 L 1.4,-0.8 Z" fill="' + snowC + '" opacity="0.72"/>' +
-            "</g>"
-          );
-        })
-        .join("");
+      const DARK_PTS = [[0,-13],[-5.5,-3],[-3,-3.5],[-7.5,5],[-4,4.5],[-8.5,12],[8.5,12],[4,4.5],[7.5,5],[3,-3.5],[5.5,-3]];
+      const MID_PTS  = [[0,-13],[-4.5,-3.5],[-2,-3.8],[-5.8,4.2],[-1,3.5],[2,11.5],[6.5,11.5],[3.2,4.5],[6.2,4.8],[2.2,-3.5],[4.5,-3.2]];
+      const SNOW1_PTS = [[0,-13],[-3.5,-6.2],[1.6,-7.2]];
+      const SNOW2_PTS = [[-1,-5.2],[-4.6,0.5],[1.4,-0.8]];
+
+      function bakePoly(pts, tx, ty, sx, sy) {
+        let s = "M" + (tx + pts[0][0] * sx).toFixed(1) + "," + (ty + pts[0][1] * sy).toFixed(1);
+        for (let i = 1; i < pts.length; i++) {
+          s += "L" + (tx + pts[i][0] * sx).toFixed(1) + "," + (ty + pts[i][1] * sy).toFixed(1);
+        }
+        return s + "Z";
+      }
+
+      const darkB = ["", "", "", ""];
+      const midB = ["", "", "", ""];
+      const snowB = ["", "", "", ""];
+      for (const { tx, ty, scale, widthStretch, toneIdx } of trees) {
+        const sx = scale * widthStretch;
+        const sy = scale;
+        darkB[toneIdx] += bakePoly(DARK_PTS, tx, ty, sx, sy);
+        midB[toneIdx] += bakePoly(MID_PTS, tx, ty, sx, sy);
+        snowB[toneIdx] += bakePoly(SNOW1_PTS, tx, ty, sx, sy) + bakePoly(SNOW2_PTS, tx, ty, sx, sy);
+      }
+
+      let treesSvg = "";
+      for (let i = 0; i < 4; i++) {
+        const [midC, darkC, snowC] = palette[i];
+        if (darkB[i]) treesSvg += '<path d="' + darkB[i] + '" fill="' + darkC + '"/>';
+        if (midB[i]) treesSvg += '<path d="' + midB[i] + '" fill="' + midC + '" opacity="0.88"/>';
+        if (snowB[i]) treesSvg += '<path d="' + snowB[i] + '" fill="' + snowC + '" opacity="0.72"/>';
+      }
 
       return canopySvg + '<g opacity="0.96">' + treesSvg + "</g>";
     })();
@@ -1205,7 +1258,6 @@ export function renderTrailMapEmbedHtml(): string {
           '<linearGradient id="lakeNojiri" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1c4e82"/><stop offset="100%" stop-color="#3a7ab5"/></linearGradient>' +
           '<linearGradient id="valleySnow" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#d7e6f4"/><stop offset="100%" stop-color="#bacfe3"/></linearGradient>' +
           '<linearGradient id="forestCanopy" x1="0" y1="0" x2="0.5" y2="1"><stop offset="0%" stop-color="#356e56" stop-opacity="0.34"/><stop offset="55%" stop-color="#22523e" stop-opacity="0.46"/><stop offset="100%" stop-color="#173b2c" stop-opacity="0.54"/></linearGradient>' +
-          '<filter id="softForest" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="4.5"/></filter>' +
           '<clipPath id="mountainClip"><path d="M 0,534 C 120,449 275,359 435,276 C 535,222 615,168 670,152 C 728,166 818,224 935,272 C 986,286 1032,280 1082,300 C 1220,352 1395,422 1600,539 L 1600,860 L 0,860 Z"/></clipPath>' +
         "</defs>" +
 
@@ -1356,7 +1408,10 @@ export function renderTrailMapEmbedHtml(): string {
     renderMap();
     loadStatuses();
     setInterval(loadStatuses, 15 * 60 * 1000);
-    window.addEventListener("resize", notifyHeight);
+    window.addEventListener("resize", () => {
+      applyViewBox(false);
+      notifyHeight();
+    });
   </script>
 </body>
 </html>`;
