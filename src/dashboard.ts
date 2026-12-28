@@ -1408,14 +1408,24 @@ export function renderDashboardHtml(): string {
 
     .custom-trail-stage {
       position: relative;
-      width: 100%;
+      width: min(calc(100% - 56px), calc(min(74vh, 680px) * 1600 / 960));
+      margin: 10px auto;
       aspect-ratio: 1600 / 960;
-      max-height: min(66vh, 640px);
       background: #122742;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
       overflow: hidden;
       touch-action: pan-y;
       user-select: none;
       -webkit-user-select: none;
+    }
+
+    @media (max-width: 640px) {
+      .custom-trail-stage {
+        width: calc(100% - 28px);
+        margin: 8px auto;
+      }
     }
 
     .custom-trail-stage.is-zoomed {

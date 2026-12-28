@@ -241,14 +241,23 @@ export function renderTrailMapEmbedHtml(): string {
 
     .custom-trail-stage {
       position: relative;
-      width: 100%;
+      width: min(calc(100% - 44px), calc(min(78vh, 720px) * 1600 / 960));
+      margin: 10px auto;
       aspect-ratio: 1600 / 960;
-      max-height: min(74vh, 720px);
       background: #122742;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
       overflow: hidden;
       touch-action: pan-y;
       user-select: none;
       -webkit-user-select: none;
+    }
+
+    @media (max-width: 640px) {
+      .custom-trail-stage {
+        width: calc(100% - 24px);
+        margin: 8px auto;
+      }
     }
 
     .custom-trail-stage.is-zoomed { touch-action: none; }
