@@ -5233,8 +5233,13 @@ export function renderDashboardHtml(): string {
           "</text>" +
           '<text y="-17" text-anchor="middle" font-size="11.5" font-weight="600" letter-spacing="0.14em" fill="#fef08a" font-family="var(--font-sans)">1,382 m</text>' +
         "</g>" +
-        '<g transform="translate(1044, 290)">' +
+        '<g class="map-interactive" data-map-terrace="1" transform="translate(1044, 290)" pointer-events="all">' +
+          '<rect x="-24" y="-18" width="162" height="40" rx="6" fill="rgba(255,255,255,0.001)"/>' +
+          (state.selectedMapFeature?.kind === "terrace" ? '<circle cy="2" r="24" fill="rgba(254,240,138,0.28)" stroke="#fef08a" stroke-width="2.4"/>' : "") +
           '<path d="M -18,2 L 18,2 L 14,9 L -14,9 Z" fill="#8b633c" stroke="#18222f" stroke-width="1"/>' +
+          '<line x1="-15" y1="2" x2="-15" y2="-6" stroke="#cdae72" stroke-width="1.5"/>' +
+          '<line x1="15" y1="2" x2="15" y2="-6" stroke="#cdae72" stroke-width="1.5"/>' +
+          '<line x1="-16" y1="-6" x2="16" y2="-6" stroke="#e4ca93" stroke-width="1.6" stroke-linecap="round"/>' +
           '<text x="24" y="-2" text-anchor="start" font-size="12.5" font-weight="700" fill="#f9f8f6" font-family="var(--font-display)" style="paint-order:stroke;stroke:rgba(16,32,56,0.85);stroke-width:3.5px;">' +
             escapeHtml(isJa ? "野尻湖テラス" : "Nojiriko Terrace") +
           "</text>" +
@@ -5290,6 +5295,7 @@ export function renderDashboardHtml(): string {
 
       [
         ["[data-map-shiki]", "shiki"],
+        ["[data-map-terrace]", "terrace"],
         ["[data-map-kuma]", "kuma"],
         ["[data-map-balloon]", "balloon"],
         ["[data-map-plane]", "plane"],
@@ -5804,8 +5810,10 @@ export function renderDashboardHtml(): string {
           '<text y="-17" text-anchor="middle" font-size="11.5" font-weight="600" letter-spacing="0.14em" fill="#e4ca93" font-family="var(--font-sans)">1,382 m</text>' +
         "</g>" +
 
-        // Illustrated Wooden Lookout Deck: Nojiriko Terrace overlooking Lake Nojiri
-        '<g transform="translate(1044, 290)">' +
+        // Illustrated Wooden Lookout Deck: Nojiriko Terrace overlooking Lake Nojiri (clickable)
+        '<g class="map-interactive" data-map-terrace="1" transform="translate(1044, 290)" pointer-events="all">' +
+          '<rect x="-24" y="-18" width="166" height="40" rx="6" fill="rgba(255,255,255,0.001)"/>' +
+          (state.selectedMapFeature?.kind === "terrace" ? '<circle cy="2" r="24" fill="rgba(254,240,138,0.28)" stroke="#fef08a" stroke-width="2.4"/>' : "") +
           '<path d="M -18,2 L 18,2 L 14,9 L -14,9 Z" fill="#8b633c" stroke="#18222f" stroke-width="1"/>' +
           '<line x1="-15" y1="2" x2="-15" y2="-6" stroke="#cdae72" stroke-width="1.5"/>' +
           '<line x1="15" y1="2" x2="15" y2="-6" stroke="#cdae72" stroke-width="1.5"/>' +
@@ -5951,6 +5959,7 @@ export function renderDashboardHtml(): string {
       });
 
       [
+        ["[data-map-terrace]", "terrace"],
         ["[data-map-hiker]", "hiker"],
         ["[data-map-skier]", "skier"],
         ["[data-map-snowboarder]", "snowboarder"],

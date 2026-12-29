@@ -119,6 +119,22 @@ export const WILDLIFE_CARDS: Record<string, WildlifeCardInfo> = {
     greenNoteJa:
       "春〜夏はかわいい赤ちゃんザルが見られるベストシーズン！斑尾の森でもまれに群れを見かけることがあります。",
   },
+  terrace: {
+    titleEn: "Nojiriko Terrace (1,100 m)",
+    titleJa: "野尻湖テラス（標高1,100m）",
+    subEn: "Panoramic Observation Deck & Lounge · Top of Tangram Quad #5",
+    subJa: "タングラム第5クワッド山頂・絶景展望デッキ＆ラウンジ",
+    noteEn:
+      "Elevated wooden outlook deck 1,100 m up Mt. Madarao with sweeping views over Lake Nojiri, Mt. Myoko, and the Northern Alps. Skiers and foot passengers can ride Tangram Quad #5 straight to the terrace and warm up at the Nojiriko Lounge café.",
+    noteJa:
+      "標高1,100mから野尻湖・妙高連山・北アルプスを一望する木製展望デッキ。タングラム第5クワッドでスキーヤーも観光の方も気軽に上がれ、併設の野尻湖ラウンジで温かいドリンクを楽しめます。",
+    greenSubEn: "Panoramic Outlook & Café · 10 min Tangram Scenic Lift",
+    greenSubJa: "野尻湖と妙高連山を一望する展望ラウンジ（観光リフト約10分）",
+    greenNoteEn:
+      "Ride the 10-minute Nojiriko Terrace Scenic Lift from Hotel Tangram to this stylish 1,100 m wooden outlook and lounge café—famous for morning coffee above the clouds and the trailhead to Mt. Madarao's 1,382 m summit.",
+    greenNoteJa:
+      "ホテルタングラムから観光リフトで約10分。野尻湖と妙高連山の大パノラマを望む絶景テラス＆カフェで、斑尾山山頂（1,382m）トレッキングの出発点にもなっています。",
+  },
 };
 
 function kamoshikaSvg(x: number, y: number, sx: number, sy: number, coat = "#bfb9ae", head = "#d8d3c9"): string {
@@ -395,74 +411,76 @@ function cyclistSvg(x: number, y: number, sx: number, sy: number): string {
 }
 
 export const WINTER_MAP_CRITTERS_SVG: string = [
-  // Soaring Golden Eagle over the alpine skyline
+  // Soaring Golden Eagle over the alpine skyline (open sky)
   eagleSvg(612, 108, 1.45, 1.45),
-  // Powder Skier (Madarao Crystal Bowl) & Powder Snowboarder (Tangram side)
-  skierSvg(500, 526, 1.65, 1.65),
-  snowboarderSvg(1078, 536, 1.65, 1.65),
-  // Beech-Forest Snowshoer
-  snowshoerSvg(438, 720, 1.6, 1.6),
-  // Japanese Serows (Kamoshika) across Madarao, upper Tangram & eastern woods
-  kamoshikaSvg(332, 616, 1.65, 1.65, "#bfb9ae", "#d8d3c9"),
-  kamoshikaSvg(932, 348, -1.55, 1.55, "#c9c4ba", "#e2ddd4"),
-  kamoshikaSvg(1348, 558, -1.55, 1.55, "#bfb9ae", "#d8d3c9"),
-  // Japanese Red Foxes (Kitsune)
-  foxSvg(824, 774, 1.65, 1.65, "#cc6333"),
-  foxSvg(248, 766, -1.55, 1.55, "#d9713f"),
-  // Japanese Snow Hares (pure white winter coat)
-  hareSvg(178, 636, 1.7, 1.7, true),
-  hareSvg(618, 356, -1.6, 1.6, true),
-  // Japanese Snow Monkeys (Macaques)
-  monkeySvg(646, 446, 1.65, 1.65, true),
-  monkeySvg(1198, 434, -1.55, 1.55, true),
-  // Japanese Tanuki (Raccoon Dogs)
-  tanukiSvg(684, 678, 1.65, 1.65),
-  tanukiSvg(1020, 686, -1.55, 1.55),
-  // Ural Snow Owls perched in evergreens
-  owlSvg(462, 368, 1.65, 1.65, true),
-  owlSvg(876, 474, 1.6, 1.6, true),
-  // Japanese Squirrels (tufted winter ears)
-  squirrelSvg(1306, 650, 1.65, 1.65, true),
-  squirrelSvg(392, 488, -1.6, 1.6, true),
-  // Friendly Kuma Bear right next to Shiki Enclave
-  kumaBearSvg(1094, 898, 1.65, 1.65),
+  // Powder Skier (open Madarao lower-left snow apron) & Powder Snowboarder (open Tangram snow pocket)
+  skierSvg(348, 880, 1.65, 1.65),
+  snowboarderSvg(1336, 704, 1.65, 1.65),
+  // Beech-Forest Snowshoer (central non-ski beech forest glade)
+  snowshoerSvg(698, 734, 1.6, 1.6),
+  // Ural Snow Owls — strictly perched inside real evergreen forest canopies (Forests 1, 3, 4)
+  owlSvg(92, 484, 1.65, 1.65, true),
+  owlSvg(956, 356, 1.65, 1.65, true),
+  owlSvg(1516, 516, 1.65, 1.65, true),
+  // Japanese Squirrels — strictly inside dense conifer forests (Forests 1, 4)
+  squirrelSvg(42, 540, 1.65, 1.65, true),
+  squirrelSvg(1506, 610, -1.6, 1.6, true),
+  // Japanese Serows (Kamoshika) — strictly inside mountain forests (Forests 1, 3, 4)
+  kamoshikaSvg(42, 640, 1.65, 1.65, "#bfb9ae", "#d8d3c9"),
+  kamoshikaSvg(956, 434, -1.55, 1.55, "#c9c4ba", "#e2ddd4"),
+  kamoshikaSvg(1554, 574, -1.55, 1.55, "#bfb9ae", "#d8d3c9"),
+  // Japanese Snow Monkeys (Macaques) — strictly inside non-ski forests (Forests 2, 4)
+  monkeySvg(744, 678, 1.65, 1.65, true),
+  monkeySvg(1484, 678, -1.55, 1.55, true),
+  // Japanese Tanuki (Raccoon Dogs) — lower forest edges (Forests 2, 4)
+  tanukiSvg(756, 826, 1.65, 1.65),
+  tanukiSvg(1548, 706, -1.55, 1.55),
+  // Japanese Red Foxes (Kitsune) — quiet wooded edges (Forests 2, 1)
+  foxSvg(948, 804, 1.65, 1.65, "#cc6333"),
+  foxSvg(42, 804, 1.55, 1.55, "#d9713f"),
+  // Japanese Snow Hares (pure white winter coat) — wooded glades (Forests 1, 2)
+  hareSvg(156, 452, 1.7, 1.7, true),
+  hareSvg(1024, 804, -1.6, 1.6, true),
+  // Friendly Kuma Bear right beside Shiki Enclave (below Route 504)
+  kumaBearSvg(1078, 920, 1.65, 1.65),
 ].join("");
 
 export const GREEN_MAP_CRITTERS_SVG: string = [
-  // Soaring Golden Eagle over the summer peaks
+  // Soaring Golden Eagle over the summer peaks (open sky)
   eagleSvg(612, 108, 1.45, 1.45),
-  // Hikers on Mt. Madarao Summit & Dai-Madarao beech loop
-  hikerSvg(736, 188, 1.6, 1.6, "#ef4444"),
+  // Hikers on open hillsides (clear of clickable route strokes & labels)
+  hikerSvg(784, 304, 1.6, 1.6, "#ef4444"),
   hikerSvg(416, 436, -1.55, 1.55, "#2563eb"),
-  // Highland Road / E-Bike Cyclist on Route 504
-  cyclistSvg(1004, 874, 1.65, 1.65),
-  // Japanese Macaques
-  monkeySvg(646, 434, 1.65, 1.65, false),
-  monkeySvg(1198, 448, -1.55, 1.55, false),
-  // Japanese Serows (Kamoshika) across three forest slopes
-  kamoshikaSvg(316, 636, 1.65, 1.65, "#bfb9ae", "#d8d3c9"),
-  kamoshikaSvg(926, 356, -1.55, 1.55, "#c9c4ba", "#e2ddd4"),
-  kamoshikaSvg(1466, 566, -1.55, 1.55, "#bfb9ae", "#d8d3c9"),
-  // Japanese Red Foxes (Kitsune)
-  foxSvg(824, 774, 1.65, 1.65, "#d9713f"),
-  foxSvg(272, 742, -1.55, 1.55, "#ea7d48"),
-  // Summer Brown Mountain Hares (Nousagi)
-  hareSvg(176, 654, 1.7, 1.7, false),
-  hareSvg(596, 336, -1.6, 1.6, false),
-  // Japanese Tanuki (Raccoon Dogs)
-  tanukiSvg(690, 668, 1.65, 1.65),
-  tanukiSvg(1266, 562, -1.55, 1.55),
-  // Tawny Forest Owls
-  owlSvg(462, 368, 1.65, 1.65, false),
-  owlSvg(876, 474, 1.6, 1.6, false),
-  // Summer Chestnut Squirrels
-  squirrelSvg(1320, 682, 1.65, 1.65, false),
-  squirrelSvg(402, 514, -1.6, 1.6, false),
-  // Japanese Wild Boars (Inoshishi) in lower oak/beech woods
-  boarSvg(524, 754, 1.65, 1.65),
-  boarSvg(1096, 754, -1.55, 1.55),
-  // Friendly Kuma Bear right next to Shiki Enclave
-  kumaBearSvg(1094, 898, 1.65, 1.65),
+  // Highland Road / E-Bike Cyclist beside Route 504 (clear of clickable route line)
+  cyclistSvg(1296, 878, 1.65, 1.65),
+  // Tawny Forest Owls — strictly perched inside real beech/pine forests (Forests 1, 3, 4)
+  owlSvg(92, 484, 1.65, 1.65, false),
+  owlSvg(956, 356, 1.65, 1.65, false),
+  owlSvg(1516, 516, 1.65, 1.65, false),
+  // Summer Chestnut Squirrels — strictly inside pine & beech forests (Forests 1, 4)
+  squirrelSvg(42, 540, 1.65, 1.65, false),
+  squirrelSvg(1506, 610, -1.6, 1.6, false),
+  // Japanese Serows (Kamoshika) — strictly inside mountain forests (Forests 1, 3, 4)
+  kamoshikaSvg(42, 640, 1.65, 1.65, "#bfb9ae", "#d8d3c9"),
+  kamoshikaSvg(956, 434, -1.55, 1.55, "#c9c4ba", "#e2ddd4"),
+  kamoshikaSvg(1554, 574, -1.55, 1.55, "#bfb9ae", "#d8d3c9"),
+  // Japanese Macaques — strictly inside central & eastern forests (Forests 2, 4)
+  monkeySvg(738, 608, 1.65, 1.65, false),
+  monkeySvg(1484, 678, -1.55, 1.55, false),
+  // Japanese Tanuki (Raccoon Dogs) — woodland margins (Forests 2, 4)
+  tanukiSvg(756, 826, 1.65, 1.65),
+  tanukiSvg(1550, 686, -1.55, 1.55),
+  // Japanese Red Foxes (Kitsune) — forest edges (Forests 2, 1)
+  foxSvg(948, 804, 1.65, 1.65, "#d9713f"),
+  foxSvg(42, 804, 1.55, 1.55, "#ea7d48"),
+  // Summer Brown Mountain Hares (Nousagi) — wooded glades (Forests 1, 2)
+  hareSvg(156, 452, 1.7, 1.7, false),
+  hareSvg(1024, 804, -1.6, 1.6, false),
+  // Japanese Wild Boars (Inoshishi) — shaded lower woodland (Forests 2, 4)
+  boarSvg(684, 826, 1.65, 1.65),
+  boarSvg(1544, 742, -1.55, 1.55),
+  // Friendly Kuma Bear right beside Shiki Enclave (clear of Route 504)
+  kumaBearSvg(1078, 920, 1.65, 1.65),
 ].join("");
 
 export const WILDLIFE_CLICK_BINDINGS: Array<[string, string]> = [
