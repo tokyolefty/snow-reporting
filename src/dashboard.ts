@@ -1,5 +1,11 @@
 import { serializeGreenSeasonBundle } from "./greenSeason.ts";
+import {
+  GREEN_MAP_CRITTERS_SVG,
+  serializeWildlifeCards,
+  WINTER_MAP_CRITTERS_SVG,
+} from "./mapWildlife.ts";
 import { serializeTrailMapBundle } from "./trailMap.ts";
+import { serializeWinterActivitiesBundle } from "./winterActivities.ts";
 
 export function renderDashboardHtml(): string {
   return `<!DOCTYPE html>
@@ -529,8 +535,12 @@ export function renderDashboardHtml(): string {
     /* Tactile Main-Stage Action Buttons for Stand Tablet (clear tap affordance without hover) */
     .stage-tabs {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 10px;
+    }
+
+    .stage-tabs.tabs-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
     .stage-tab {
@@ -1468,26 +1478,36 @@ export function renderDashboardHtml(): string {
     }
 
     .map-fs-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 12;
       appearance: none;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      min-height: 40px;
-      padding: 0 18px;
-      border-radius: var(--radius-sm);
-      border: 1.5px solid #e4ca93;
-      background: #cdae72;
+      gap: 7px;
+      min-height: 44px;
+      padding: 0 20px;
+      border-radius: 999px;
+      border: 2px solid #fef08a;
+      background: linear-gradient(135deg, #e8d29e 0%, #cdae72 100%);
       color: #141d28;
       font-family: inherit;
-      font-size: 0.88rem;
+      font-size: 0.94rem;
       font-weight: 800;
       letter-spacing: 0.03em;
       cursor: pointer;
-      flex-shrink: 0;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 0 3px rgba(20, 31, 45, 0.72);
+      transition: transform 140ms ease-out, filter 140ms ease-out;
     }
 
     .map-fs-close:hover {
-      background: #e4ca93;
+      filter: brightness(1.06);
+      transform: scale(1.03);
+    }
+
+    .map-fs-close:active {
+      transform: scale(0.97);
     }
 
     .map-preview-cta {
@@ -1526,7 +1546,8 @@ export function renderDashboardHtml(): string {
     }
 
     #custom-trail-wrap:not(.is-fullscreen) .map-zoom-controls,
-    #custom-trail-wrap:not(.is-fullscreen) .map-inspector {
+    #custom-trail-wrap:not(.is-fullscreen) .map-inspector,
+    #custom-trail-wrap:not(.is-fullscreen) .map-fs-close {
       display: none !important;
     }
 
@@ -1645,12 +1666,18 @@ export function renderDashboardHtml(): string {
     .green-tag.cycling { border-color: rgba(34, 197, 94, 0.5); color: #4ade80; background: rgba(34, 197, 94, 0.12); }
     .green-tag.activity { border-color: rgba(168, 85, 247, 0.5); color: #c084fc; background: rgba(168, 85, 247, 0.12); }
     .green-tag.onsen { border-color: rgba(244, 63, 94, 0.5); color: #fb7185; background: rgba(244, 63, 94, 0.12); }
+    .green-tag.snow { border-color: rgba(56, 189, 248, 0.5); color: #38bdf8; background: rgba(56, 189, 248, 0.12); }
+    .green-tag.family { border-color: rgba(245, 158, 11, 0.5); color: #fbbf24; background: rgba(245, 158, 11, 0.12); }
+    .green-tag.culture { border-color: rgba(192, 132, 252, 0.5); color: #c084fc; background: rgba(192, 132, 252, 0.12); }
 
     :root:not([data-theme="dark"]) .green-tag.fishing { color: #0369a1; }
     :root:not([data-theme="dark"]) .green-tag.hiking { color: #b45309; }
     :root:not([data-theme="dark"]) .green-tag.cycling { color: #15803d; }
     :root:not([data-theme="dark"]) .green-tag.activity { color: #7e22ce; }
     :root:not([data-theme="dark"]) .green-tag.onsen { color: #be123c; }
+    :root:not([data-theme="dark"]) .green-tag.snow { color: #0369a1; }
+    :root:not([data-theme="dark"]) .green-tag.family { color: #b45309; }
+    :root:not([data-theme="dark"]) .green-tag.culture { color: #7e22ce; }
 
     .custom-trail-stage {
       position: relative;
@@ -2276,8 +2303,12 @@ export function renderDashboardHtml(): string {
       .lower-grid {
         grid-template-columns: 1fr;
       }
-      .stage-tabs {
+      .stage-tabs,
+      .stage-tabs.tabs-4 {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .stage-tabs:not(.tabs-4) #tab-btn-activities {
+        grid-column: 1 / -1;
       }
     }
 
@@ -2396,6 +2427,9 @@ export function renderDashboardHtml(): string {
         <span class="tab-label">Lifts &amp; Trails</span>
         <span class="tab-pill num" id="tab-ops-badge" style="display:none;"></span>
       </button>
+      <button type="button" class="stage-tab" role="tab" data-tab="activities" aria-selected="false" id="tab-btn-activities">
+        <span class="tab-label">Off-Slope &amp; Onsen</span>
+      </button>
       <button type="button" class="stage-tab" role="tab" data-tab="trips" aria-selected="false" id="tab-btn-trips">
         <span class="tab-label">Day Trips &amp; Roads</span>
       </button>
@@ -2455,11 +2489,11 @@ export function renderDashboardHtml(): string {
               </div>
             </div>
           </div>
-          <button type="button" class="map-fs-close" id="map-fs-close" aria-label="Close full-screen map">&times; <span id="map-fs-close-label">Close</span></button>
         </div>
         <div class="link-status-bar" id="link-status-bar"></div>
         <div class="custom-trail-stage" id="custom-trail-stage">
           <button type="button" class="map-preview-cta" id="map-open-fs-btn">&#8599; <span id="map-open-fs-label">Explore Interactive Map</span></button>
+          <button type="button" class="map-fs-close" id="map-fs-close" aria-label="Close full-screen map"><span style="font-size:1.25rem;line-height:1;">&times;</span> <span id="map-fs-close-label">Close Map</span></button>
           <svg id="madarao-trail-svg" viewBox="0 0 1600 960" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mt. Madarao and Tangram Interactive Trail Map"></svg>
           <div class="map-inspector" id="map-inspector" role="dialog" aria-live="polite"></div>
           <div class="map-zoom-controls">
@@ -2490,6 +2524,8 @@ export function renderDashboardHtml(): string {
     </section>
 
     <section class="section-panel stage-pane" id="ops-panel" data-pane="ops" role="tabpanel" aria-label="Live lift and trail status"></section>
+
+    <section class="section-panel stage-pane" id="activities-panel" data-pane="activities" role="tabpanel" aria-label="Off-slope winter activities and onsen"></section>
 
     <section class="lower-grid stage-pane" id="trips-panel" data-pane="trips" role="tabpanel" aria-label="Nearby day trips and road conditions">
       <div class="section-panel">
@@ -2574,6 +2610,10 @@ export function renderDashboardHtml(): string {
   <script>
     const TRAIL_MAP_DATA = ${serializeTrailMapBundle()};
     const GREEN_SEASON_DATA = ${serializeGreenSeasonBundle()};
+    const WINTER_ACTIVITIES = ${serializeWinterActivitiesBundle()};
+    const WILDLIFE_CARDS = ${serializeWildlifeCards()};
+    const WINTER_CRITTERS_SVG = ${JSON.stringify(WINTER_MAP_CRITTERS_SVG).replace(/</g, "\\u003c")};
+    const GREEN_CRITTERS_SVG = ${JSON.stringify(GREEN_MAP_CRITTERS_SVG).replace(/</g, "\\u003c")};
 
     const I18N = {
       en: {
@@ -2959,7 +2999,7 @@ export function renderDashboardHtml(): string {
     };
 
     const params = new URLSearchParams(window.location.search);
-    const validTabs = ["forecast", "map", "ops", "trips"];
+    const validTabs = ["forecast", "map", "ops", "activities", "trips"];
     const validRegions = ["nearby", "honshu", "north", "all"];
     const validSorts = ["default", "24h", "72h"];
     const validMapLayers = ["snowAccu", "radar", "rain", "wind", "temp850"];
@@ -2998,6 +3038,7 @@ export function renderDashboardHtml(): string {
       expandedDays: new Set(),
       trailFilter: "all",
       greenActivityFilter: "all",
+      winterActivityFilter: "all",
       selectedGreenTripId: null,
       mapMode: params.get("mapMode") === "weather" ? "weather" : "trails",
       mapLayer: validMapLayers.includes(params.get("mapLayer")) ? params.get("mapLayer") : "rain",
@@ -3128,6 +3169,8 @@ export function renderDashboardHtml(): string {
           return "<svg " + s + '><path d="M5 17H3v-5l2.2-5h13.6L21 12v5h-2"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/><line x1="9.5" y1="17" x2="14.5" y2="17"/><line x1="4" y1="12" x2="20" y2="12"/></svg>';
         case "calendar":
           return "<svg " + s + '><rect x="3" y="5" width="18" height="16" rx="2" fill="currentColor" fill-opacity="0.1"/><line x1="16" y1="3" x2="16" y2="7"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
+        case "onsen":
+          return "<svg " + s + '><path d="M4 15.5c0 3 3.6 5 8 5s8-2 8-5c0-1.6-1.2-3-3-3.8" fill="currentColor" fill-opacity="0.14"/><path d="M7 11.7c-1.8.8-3 2.2-3 3.8"/><path d="M8.5 11.5c0-2 1.2-2.8 1.2-4.5s-1.2-2.2-1.2-3.5"/><path d="M12 11.5c0-2 1.2-2.8 1.2-4.5S12 4.8 12 3.5"/><path d="M15.5 11.5c0-2 1.2-2.8 1.2-4.5s-1.2-2.2-1.2-3.5"/></svg>';
         default:
           return "";
       }
@@ -3276,6 +3319,20 @@ export function renderDashboardHtml(): string {
         ">" +
         escapeHtml(existingOpsBadge) +
         '</span><span class="tab-chevron" aria-hidden="true">&#8250;</span>';
+      const activitiesTabBtn = document.getElementById("tab-btn-activities");
+      if (activitiesTabBtn) {
+        activitiesTabBtn.style.display = green ? "none" : "";
+        activitiesTabBtn.innerHTML =
+          uiIcon("onsen", 16) +
+          '<span class="tab-label">' +
+          escapeHtml(isJa ? "温泉・雪遊び" : "Off-Slope & Onsen") +
+          '</span><span class="tab-chevron" aria-hidden="true">&#8250;</span>';
+      }
+      const tabsNav = document.getElementById("stage-tabs");
+      if (tabsNav) tabsNav.classList.toggle("tabs-4", green);
+      if (green && state.activeTab === "activities") {
+        setActiveTab("ops");
+      }
       document.getElementById("tab-btn-trips").innerHTML =
         uiIcon("car", 16) +
         '<span class="tab-label">' +
@@ -3333,7 +3390,7 @@ export function renderDashboardHtml(): string {
       document.getElementById("map-open-fs-label").textContent = green
         ? isJa ? "アウトドアマップを全画面で開く" : "Explore Interactive Area Map"
         : isJa ? "コースマップを全画面で開く" : "Explore Interactive Map";
-      document.getElementById("map-fs-close-label").textContent = isJa ? "閉じる" : "Close";
+      document.getElementById("map-fs-close-label").textContent = isJa ? "地図を閉じる" : "Close Map";
       document.getElementById("map-fs-title").textContent = green
         ? isJa ? "斑尾山・タングラム・野尻湖マップ" : "Mt. Madarao, Tangram & Lake Nojiri"
         : isJa ? "斑尾高原・タングラム コースマップ" : "Mt. Madarao & Tangram Trail Map";
@@ -3755,7 +3812,7 @@ export function renderDashboardHtml(): string {
 
     customTrailStageEl.addEventListener("pointerdown", (e) => {
       if (!state.mapFullscreen) return;
-      if (e.target.closest(".map-zoom-controls") || e.target.closest(".map-inspector")) return;
+      if (e.target.closest(".map-zoom-controls") || e.target.closest(".map-inspector") || e.target.closest(".map-fs-close")) return;
       activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
       if (activePointers.size === 1) {
@@ -4064,6 +4121,7 @@ export function renderDashboardHtml(): string {
       renderHomeMountains();
       renderDetailForecast();
       renderOpsPanel();
+      renderWinterActivitiesPanel();
       renderAreaTable();
       renderObservations();
       renderWeatherMap();
@@ -4273,6 +4331,30 @@ export function renderDashboardHtml(): string {
               : "Madarao's beech-tree bowls trap deep Sea-of-Japan lake-effect powder—one of the highest counts of official tree runs in Japan."
           ) +
           "</div>";
+        mapInspectorEl.classList.add("visible");
+        document.getElementById("close-map-inspector").addEventListener("click", () => {
+          state.selectedMapFeature = null;
+          renderCustomTrailMap();
+        });
+        return;
+      }
+
+      if (WILDLIFE_CARDS[feat.kind]) {
+        const w = WILDLIFE_CARDS[feat.kind];
+        const greenNow = isGreenSeason();
+        const title = isJa ? w.titleJa : w.titleEn;
+        const sub = greenNow
+          ? isJa ? (w.greenSubJa || w.subJa) : (w.greenSubEn || w.subEn)
+          : isJa ? w.subJa : w.subEn;
+        const note = greenNow
+          ? isJa ? (w.greenNoteJa || w.noteJa) : (w.greenNoteEn || w.noteEn)
+          : isJa ? w.noteJa : w.noteEn;
+        mapInspectorEl.innerHTML =
+          '<div class="map-inspector-head"><div>' +
+          '<div class="map-inspector-title">' + escapeHtml(title) + "</div>" +
+          '<div class="map-inspector-sub">' + escapeHtml(sub) + "</div>" +
+          '</div><button type="button" class="map-inspector-close" id="close-map-inspector">&times;</button></div>' +
+          '<div class="map-inspector-note">' + escapeHtml(note) + "</div>";
         mapInspectorEl.classList.add("visible");
         document.getElementById("close-map-inspector").addEventListener("click", () => {
           state.selectedMapFeature = null;
@@ -5019,8 +5101,8 @@ export function renderDashboardHtml(): string {
           '<path d="M 28,5 Q 31,2 34,4 Q 37,2 40,5" opacity="0.72"/>' +
         "</g>" +
 
-        // Colorful Hot Air Balloon floating in the morning sky (left)
-        '<g class="map-interactive" data-map-balloon="1" transform="translate(128, 122)" pointer-events="all">' +
+        // Colorful Hot Air Balloon floating in the morning sky (left, enlarged)
+        '<g class="map-interactive" data-map-balloon="1" transform="translate(128, 122) scale(1.32)" pointer-events="all">' +
           '<circle r="32" fill="rgba(255,255,255,0.001)"/>' +
           '<path d="M 0,-26 C 14,-26 22,-15 20,-2 C 18,9 9,15 6,21 L -6,21 C -9,15 -18,9 -20,-2 C -22,-15 -14,-26 0,-26 Z" fill="#d9483b" stroke="#18222f" stroke-width="1.2"/>' +
           '<path d="M 0,-26 C 8,-26 12,-14 10,-2 C 9,9 4,15 3,21 L -3,21 C -4,15 -9,9 -10,-2 C -12,-14 -8,-26 0,-26 Z" fill="#f5c518"/>' +
@@ -5030,8 +5112,8 @@ export function renderDashboardHtml(): string {
           '<rect x="-5" y="27" width="10" height="7" rx="1.5" fill="#9a6b3e" stroke="#18222f" stroke-width="1"/>' +
         "</g>" +
 
-        // Little Jet Airplane cruising high in the upper-right sky
-        '<g class="map-interactive" data-map-plane="1" transform="translate(1432, 78)" pointer-events="all">' +
+        // Little Jet Airplane cruising high in the upper-right sky (enlarged)
+        '<g class="map-interactive" data-map-plane="1" transform="translate(1432, 78) scale(1.35)" pointer-events="all">' +
           '<circle r="24" fill="rgba(255,255,255,0.001)"/>' +
           '<path d="M -86,25 Q -46,13 -12,3" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2" stroke-linecap="round"/>' +
           '<path d="M -78,28 Q -42,17 -10,6" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="1.3" stroke-linecap="round"/>' +
@@ -5069,9 +5151,9 @@ export function renderDashboardHtml(): string {
         '<text x="1430" y="290" text-anchor="middle" font-size="14" font-weight="800" letter-spacing="0.12em" fill="rgba(240,252,255,0.92)" font-family="var(--font-sans)">' +
           escapeHtml(isJa ? "野尻湖" : "LAKE NOJIRI") +
         "</text>" +
-        // SUP Paddler gliding across calm Lake Nojiri
-        '<g class="map-interactive" data-map-sup="1" transform="translate(1258, 294)" pointer-events="all">' +
-          '<circle r="20" fill="rgba(255,255,255,0.001)"/>' +
+        // SUP Paddler gliding across calm Lake Nojiri (enlarged)
+        '<g class="map-interactive" data-map-sup="1" transform="translate(1258, 294) scale(1.48)" pointer-events="all">' +
+          '<circle r="24" fill="rgba(255,255,255,0.001)"/>' +
           '<ellipse cx="0" cy="7" rx="18" ry="2.6" fill="none" stroke="rgba(225,250,255,0.65)" stroke-width="1.1"/>' +
           '<ellipse cx="0" cy="4" rx="14" ry="2.8" fill="#fbbf24" stroke="#18222f" stroke-width="0.8"/>' +
           '<line x1="-1" y1="3" x2="-1" y2="-6" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round"/>' +
@@ -5079,9 +5161,9 @@ export function renderDashboardHtml(): string {
           '<line x1="-3" y1="-5" x2="7" y2="8" stroke="#f8fafc" stroke-width="1.3" stroke-linecap="round"/>' +
           '<ellipse cx="7.5" cy="8.5" rx="2.4" ry="1" fill="#38bdf8"/>' +
         "</g>" +
-        // Summer Bass Fishing Boat & Leaping Smallmouth Bass
-        '<g class="map-interactive" data-map-boat="1" transform="translate(1378, 326)" pointer-events="all">' +
-          '<circle r="22" fill="rgba(255,255,255,0.001)"/>' +
+        // Summer Bass Fishing Boat & Leaping Smallmouth Bass (enlarged)
+        '<g class="map-interactive" data-map-boat="1" transform="translate(1374, 326) scale(1.38)" pointer-events="all">' +
+          '<circle r="26" fill="rgba(255,255,255,0.001)"/>' +
           '<ellipse cx="0" cy="8" rx="20" ry="3" fill="none" stroke="rgba(225,250,255,0.58)" stroke-width="1.1"/>' +
           '<path d="M -4,1 C -4,-4 -1,-7 1.5,-7 C 4,-7 5.5,-4 5.5,1 Z" fill="#2563eb"/>' +
           '<circle cx="0.8" cy="-10" r="3" fill="#f3d6b8"/>' +
@@ -5090,7 +5172,8 @@ export function renderDashboardHtml(): string {
           '<path d="M 26,-10 Q 27,-2 26.5,8" fill="none" stroke="rgba(240,252,255,0.88)" stroke-width="0.9" stroke-dasharray="2 1"/>' +
           '<path d="M -16,0 L 16,0 L 11.5,7 L -11.5,7 Z" fill="#9a6b3e" stroke="#f8fafc" stroke-width="0.9"/>' +
         "</g>" +
-        '<g class="map-interactive" data-map-boat="1" transform="translate(1420, 338)" pointer-events="all">' +
+        '<g class="map-interactive" data-map-boat="1" transform="translate(1432, 340) scale(1.45)" pointer-events="all">' +
+          '<circle r="18" fill="rgba(255,255,255,0.001)"/>' +
           '<ellipse cx="0" cy="7" rx="9" ry="2.2" fill="none" stroke="rgba(225,250,255,0.8)" stroke-width="1.1"/>' +
           '<g transform="translate(0, -3) rotate(-28)">' +
             '<path d="M -7,0 Q 0,-4.6 7.5,-0.5 Q 0,3.8 -7,0 Z" fill="#86efac" stroke="#14532d" stroke-width="0.8"/>' +
@@ -5098,9 +5181,9 @@ export function renderDashboardHtml(): string {
             '<circle cx="4" cy="-0.8" r="0.8" fill="#18222f"/>' +
           "</g>" +
         "</g>" +
-        // Cute pair of Lake Ducks paddling in the quiet far cove
-        '<g class="map-interactive" data-map-ducks="1" transform="translate(1542, 316)" pointer-events="all">' +
-          '<circle r="18" fill="rgba(255,255,255,0.001)"/>' +
+        // Cute pair of Lake Ducks paddling in the quiet far cove (enlarged)
+        '<g class="map-interactive" data-map-ducks="1" transform="translate(1538, 316) scale(1.55)" pointer-events="all">' +
+          '<circle r="22" fill="rgba(255,255,255,0.001)"/>' +
           '<ellipse cx="-4" cy="4" rx="7" ry="1.8" fill="none" stroke="rgba(225,250,255,0.62)" stroke-width="0.9"/>' +
           '<ellipse cx="-4" cy="1.5" rx="5.5" ry="3.2" fill="#f8fafc" stroke="#18222f" stroke-width="0.7"/>' +
           '<circle cx="1.5" cy="-1.8" r="2.4" fill="#15803d" stroke="#18222f" stroke-width="0.7"/>' +
@@ -5158,85 +5241,10 @@ export function renderDashboardHtml(): string {
           '<text x="24" y="10" text-anchor="start" font-size="9" font-weight="600" letter-spacing="0.08em" fill="#fef08a" font-family="var(--font-sans)" style="paint-order:stroke;stroke:rgba(16,32,56,0.85);stroke-width:2.6px;">1,100 m</text>' +
         "</g>" +
 
-        // 8b. Nagano Summer Wildlife & Outdoor Explorers (Kamoshika, Fox, Brown Summer Hare, Macaque, Hiker & Cyclist)
-        '<g class="map-interactive" data-map-hiker="1" transform="translate(736, 188)" pointer-events="all">' +
-          '<circle r="18" fill="rgba(255,255,255,0.001)"/>' +
-          '<rect x="-5.5" y="-7.5" width="4.5" height="7" rx="1.2" fill="#f59e0b" transform="rotate(-10)"/>' +
-          '<path d="M 0,4 L 2,-4.5 L 5.5,-3.5 L 3.5,3" fill="none" stroke="#ef4444" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' +
-          '<circle cx="3.8" cy="-8.5" r="2.4" fill="#fde68a"/>' +
-          '<line x1="5.5" y1="-3.5" x2="10.5" y2="4" stroke="#f8fafc" stroke-width="1.1"/>' +
-        "</g>" +
-        '<g class="map-interactive" data-map-monkey="1" transform="translate(646, 434)" pointer-events="all">' +
-          '<circle r="18" fill="rgba(255,255,255,0.001)"/>' +
-          '<ellipse cx="0" cy="3" rx="6" ry="5.2" fill="#8c6d53" stroke="#18222f" stroke-width="0.8"/>' +
-          '<circle cx="0" cy="-4" r="4.2" fill="#a48367" stroke="#18222f" stroke-width="0.8"/>' +
-          '<circle cx="-4" cy="-4.5" r="1.6" fill="#d9a08b"/>' +
-          '<circle cx="4" cy="-4.5" r="1.6" fill="#d9a08b"/>' +
-          '<ellipse cx="0" cy="-3.4" rx="2.8" ry="2.3" fill="#e58a7b"/>' +
-          '<circle cx="-1.1" cy="-4" r="0.65" fill="#18222f"/>' +
-          '<circle cx="1.1" cy="-4" r="0.65" fill="#18222f"/>' +
-        "</g>" +
-        '<g class="map-interactive" data-map-kamoshika="1" transform="translate(316, 636)" pointer-events="all">' +
-          '<circle r="18" fill="rgba(255,255,255,0.001)"/>' +
-          '<line x1="-4.5" y1="4" x2="-5" y2="10" stroke="#2c2a29" stroke-width="1.5" stroke-linecap="round"/>' +
-          '<line x1="-1.5" y1="4" x2="-1.5" y2="10" stroke="#2c2a29" stroke-width="1.4" stroke-linecap="round"/>' +
-          '<line x1="2.5" y1="4" x2="2.5" y2="10" stroke="#2c2a29" stroke-width="1.4" stroke-linecap="round"/>' +
-          '<line x1="5" y1="4" x2="5.5" y2="10" stroke="#2c2a29" stroke-width="1.5" stroke-linecap="round"/>' +
-          '<ellipse cx="0" cy="1" rx="7.5" ry="4.6" fill="#bfb9ae" stroke="#2c2a29" stroke-width="0.9"/>' +
-          '<ellipse cx="6.2" cy="-3.5" rx="3.8" ry="3" fill="#d8d3c9" stroke="#2c2a29" stroke-width="0.9"/>' +
-          '<path d="M 5,-6 Q 4,-10 2.5,-10.5 M 7,-6 Q 7.5,-10 6,-11" fill="none" stroke="#18222f" stroke-width="1.3" stroke-linecap="round"/>' +
-          '<circle cx="7.4" cy="-4" r="0.8" fill="#18222f"/>' +
-        "</g>" +
-        '<g class="map-interactive" data-map-kamoshika="1" transform="translate(926, 356) scale(-0.92, 0.92)" pointer-events="all">' +
-          '<circle r="18" fill="rgba(255,255,255,0.001)"/>' +
-          '<line x1="-4.5" y1="4" x2="-5" y2="10" stroke="#2c2a29" stroke-width="1.5" stroke-linecap="round"/>' +
-          '<line x1="2.5" y1="4" x2="2.5" y2="10" stroke="#2c2a29" stroke-width="1.4" stroke-linecap="round"/>' +
-          '<ellipse cx="0" cy="1" rx="7.5" ry="4.6" fill="#c9c4ba" stroke="#2c2a29" stroke-width="0.9"/>' +
-          '<ellipse cx="6.2" cy="-3.5" rx="3.8" ry="3" fill="#e2ddd4" stroke="#2c2a29" stroke-width="0.9"/>' +
-          '<path d="M 5,-6 Q 4,-10 2.5,-10.5 M 7,-6 Q 7.5,-10 6,-11" fill="none" stroke="#18222f" stroke-width="1.3" stroke-linecap="round"/>' +
-          '<circle cx="7.4" cy="-4" r="0.8" fill="#18222f"/>' +
-        "</g>" +
-        '<g class="map-interactive" data-map-fox="1" transform="translate(824, 774)" pointer-events="all">' +
-          '<circle r="18" fill="rgba(255,255,255,0.001)"/>' +
-          '<path d="M -5,1 Q -13,-1 -15,-5 Q -11,-6 -6,-2 Z" fill="#d9713f" stroke="#18222f" stroke-width="0.7"/>' +
-          '<path d="M -13,-3.8 Q -15.5,-4.8 -14.5,-6.2 Q -12,-5.5 -11.5,-3.8 Z" fill="#f9f8f6"/>' +
-          '<line x1="-4" y1="3" x2="-4.5" y2="8.5" stroke="#18222f" stroke-width="1.3" stroke-linecap="round"/>' +
-          '<line x1="3" y1="3" x2="4" y2="8.5" stroke="#18222f" stroke-width="1.3" stroke-linecap="round"/>' +
-          '<ellipse cx="0" cy="1.2" rx="6.2" ry="3.4" fill="#d9713f" stroke="#18222f" stroke-width="0.8"/>' +
-          '<polygon points="4,-2 10.5,-1.5 6,-5.5" fill="#ea7d48" stroke="#18222f" stroke-width="0.8" stroke-linejoin="round"/>' +
-          '<polygon points="4.5,-4.5 3.8,-8.5 6.8,-5.5" fill="#d9713f" stroke="#18222f" stroke-width="0.7"/>' +
-          '<circle cx="7.2" cy="-2.6" r="0.7" fill="#18222f"/>' +
-        "</g>" +
-        // Brown summer coat mountain hare (changes from snow-white winter coat!)
-        '<g class="map-interactive" data-map-hare="1" transform="translate(176, 654)" pointer-events="all">' +
-          '<circle r="16" fill="rgba(255,255,255,0.001)"/>' +
-          '<ellipse cx="0" cy="2" rx="5.2" ry="3.8" fill="#b08968" stroke="#3b2818" stroke-width="0.9"/>' +
-          '<circle cx="4" cy="-1.2" r="2.8" fill="#b08968" stroke="#3b2818" stroke-width="0.9"/>' +
-          '<ellipse cx="3" cy="-5.8" rx="1.1" ry="3.2" fill="#c69c77" stroke="#3b2818" stroke-width="0.8" transform="rotate(-12 3 -5.8)"/>' +
-          '<ellipse cx="5" cy="-5.5" rx="1.1" ry="3" fill="#c69c77" stroke="#3b2818" stroke-width="0.8" transform="rotate(10 5 -5.5)"/>' +
-          '<circle cx="5.2" cy="-1.6" r="0.7" fill="#18222f"/>' +
-          '<circle cx="-5.2" cy="1.8" r="1.5" fill="#f5ebe0" stroke="#3b2818" stroke-width="0.7"/>' +
-        "</g>" +
-        // Road/E-Bike Cyclist pedaling along Route 504
-        '<g class="map-interactive" data-map-cyclist="1" transform="translate(1014, 874)" pointer-events="all">' +
-          '<circle r="18" fill="rgba(255,255,255,0.001)"/>' +
-          '<circle cx="-6" cy="4" r="4.2" fill="none" stroke="#18222f" stroke-width="1.5"/>' +
-          '<circle cx="6" cy="4" r="4.2" fill="none" stroke="#18222f" stroke-width="1.5"/>' +
-          '<path d="M -6,4 L 0,-2 L 6,4 M -1,-2 L 4,-3" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round"/>' +
-          '<path d="M -1,-2 L 2,-7 L 5,-5" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
-          '<circle cx="3.2" cy="-9.8" r="2.2" fill="#f8fafc" stroke="#18222f" stroke-width="0.7"/>' +
-        "</g>" +
+        // 8b. Enlarged Nagano Summer Wildlife & Outdoor Explorers (shared module)
+        GREEN_CRITTERS_SVG +
 
-        // 9. Glowing Shiki Enclave Home Beacon + Kuma Bear
-        '<g class="map-interactive" data-map-kuma="1" transform="translate(1118, 898)" pointer-events="all">' +
-          '<circle r="20" fill="rgba(255,255,255,0.001)"/>' +
-          '<ellipse cx="0" cy="4" rx="7.5" ry="6.5" fill="#8b693c" stroke="#18222f" stroke-width="0.9"/>' +
-          '<circle cx="0" cy="-4.5" r="5" fill="#9c7744" stroke="#18222f" stroke-width="0.9"/>' +
-          '<circle cx="-4.2" cy="-8.2" r="2" fill="#8b693c" stroke="#18222f" stroke-width="0.8"/>' +
-          '<circle cx="4.2" cy="-8.2" r="2" fill="#8b693c" stroke="#18222f" stroke-width="0.8"/>' +
-          '<ellipse cx="0" cy="-3.2" rx="2.4" ry="1.8" fill="#d9c198"/>' +
-          '<circle cx="0" cy="-3.8" r="0.9" fill="#18222f"/>' +
-        "</g>" +
+        // 9. Glowing Shiki Enclave Home Beacon
         '<g class="map-interactive" data-map-shiki="1" transform="translate(1158, 902)" pointer-events="all">' +
           '<circle class="shiki-pulse" cy="-12" r="22" fill="rgba(245,158,11,0.34)" stroke="#f59e0b" stroke-width="4.2"/>' +
           '<circle class="shiki-pulse-delay" cy="-12" r="22" fill="rgba(254,240,138,0.28)" stroke="#fef08a" stroke-width="3.4"/>' +
@@ -5294,6 +5302,11 @@ export function renderDashboardHtml(): string {
         ["[data-map-fox]", "fox"],
         ["[data-map-hare]", "hare"],
         ["[data-map-cyclist]", "cyclist"],
+        ["[data-map-eagle]", "eagle"],
+        ["[data-map-tanuki]", "tanuki"],
+        ["[data-map-owl]", "owl"],
+        ["[data-map-squirrel]", "squirrel"],
+        ["[data-map-boar]", "boar"],
       ].forEach(([sel, kind]) => {
         trailSvgEl.querySelectorAll(sel).forEach((el) => {
           el.addEventListener("click", (e) => {
@@ -5639,9 +5652,9 @@ export function renderDashboardHtml(): string {
           '<path d="M 28,-5 Q 31,-8 34,-6 Q 37,-8 40,-5" opacity="0.65"/>' +
         "</g>" +
 
-        // Easter Egg 5: Little Jet Plane cruising across the high winter sky with delicate contrail
-        '<g class="map-interactive" data-map-plane="1" transform="translate(1372, 86)" pointer-events="all">' +
-          '<circle r="24" fill="rgba(255,255,255,0.001)"/>' +
+        // Easter Egg 5: Little Jet Plane cruising across the high winter sky with delicate contrail (enlarged)
+        '<g class="map-interactive" data-map-plane="1" transform="translate(1372, 86) scale(1.35)" pointer-events="all">' +
+          '<circle r="26" fill="rgba(255,255,255,0.001)"/>' +
           // Soft fading contrails behind the plane
           '<path d="M -86,25 Q -46,13 -12,3" fill="none" stroke="rgba(235,246,255,0.45)" stroke-width="2" stroke-linecap="round"/>' +
           '<path d="M -78,28 Q -42,17 -10,6" fill="none" stroke="rgba(235,246,255,0.28)" stroke-width="1.3" stroke-linecap="round"/>' +
@@ -5654,9 +5667,9 @@ export function renderDashboardHtml(): string {
           "</g>" +
         "</g>" +
 
-        // Easter Egg 2: Tiny Alpine Hiker climbing the left-hand background mountain peak (off the ski mountain)
-        '<g class="map-interactive" data-map-hiker="1" transform="translate(316, 192)" pointer-events="all">' +
-          '<circle r="20" fill="rgba(255,255,255,0.001)"/>' +
+        // Easter Egg 2: Alpine Hiker climbing the left-hand background mountain peak (enlarged)
+        '<g class="map-interactive" data-map-hiker="1" transform="translate(316, 192) scale(1.55)" pointer-events="all">' +
+          '<circle r="24" fill="rgba(255,255,255,0.001)"/>' +
           // Subtle bootpack tracks ascending the left background ridge toward peak (350, 176)
           '<path d="M -30,15 Q -14,7 -3,2" fill="none" stroke="rgba(237,246,254,0.65)" stroke-width="1.3" stroke-dasharray="2.5 2.5" stroke-linecap="round"/>' +
           // Tiny hiker with gold backpack & trekking poles
@@ -5673,8 +5686,8 @@ export function renderDashboardHtml(): string {
         '<text x="1456" y="294" text-anchor="middle" font-size="13" font-weight="700" letter-spacing="0.12em" fill="rgba(232,244,255,0.88)" font-family="var(--font-sans)">' +
           escapeHtml(isJa ? "野尻湖" : "LAKE NOJIRI") +
         "</text>" +
-        '<g class="map-interactive" data-map-boat="1" transform="translate(1332, 314)" pointer-events="all">' +
-          '<circle r="22" fill="rgba(255,255,255,0.001)"/>' +
+        '<g class="map-interactive" data-map-boat="1" transform="translate(1332, 314) scale(1.38)" pointer-events="all">' +
+          '<circle r="26" fill="rgba(255,255,255,0.001)"/>' +
           // Gentle water ripples under the boat
           '<ellipse cx="0" cy="8.5" rx="22" ry="3.2" fill="none" stroke="rgba(220,242,255,0.52)" stroke-width="1.2"/>' +
           '<path d="M -14,12.5 Q 0,14.5 14,12.5" fill="none" stroke="rgba(220,242,255,0.35)" stroke-width="1" stroke-linecap="round"/>' +
@@ -5691,8 +5704,9 @@ export function renderDashboardHtml(): string {
           '<path d="M -18,0 L 18,0 L 13,7.5 L -13,7.5 Z" fill="#9a6b3e" stroke="#f6f1e7" stroke-width="0.9" stroke-linejoin="round"/>' +
           '<line x1="-16" y1="2.2" x2="16" y2="2.2" stroke="#d4aa72" stroke-width="1.1"/>' +
         "</g>" +
-        // Cute leaping fish arcing out of Lake Nojiri near the fisherman
-        '<g class="map-interactive" data-map-boat="1" transform="translate(1392, 326)" pointer-events="all">' +
+        // Cute leaping fish arcing out of Lake Nojiri near the fisherman (enlarged)
+        '<g class="map-interactive" data-map-boat="1" transform="translate(1412, 330) scale(1.45)" pointer-events="all">' +
+          '<circle r="18" fill="rgba(255,255,255,0.001)"/>' +
           '<ellipse cx="0" cy="8" rx="9" ry="2.2" fill="none" stroke="rgba(225,244,255,0.75)" stroke-width="1.1"/>' +
           '<path d="M -4,6 L -6,2 M 3,6 L 6,2 M 0,5 L 0,1" stroke="rgba(235,248,255,0.85)" stroke-width="1" stroke-linecap="round"/>' +
           '<g transform="translate(0, -3) rotate(-26)">' +
@@ -5700,6 +5714,17 @@ export function renderDashboardHtml(): string {
             '<polygon points="-6.5,0 -10.5,-3.2 -10.5,3.2" fill="#93c5fd" stroke="#1e3a5f" stroke-width="0.7"/>' +
             '<circle cx="4.2" cy="-0.8" r="0.8" fill="#18222f"/>' +
           "</g>" +
+        "</g>" +
+        // Winter Ducks paddling in the quiet far cove of Lake Nojiri
+        '<g class="map-interactive" data-map-ducks="1" transform="translate(1538, 316) scale(1.55)" pointer-events="all">' +
+          '<circle r="22" fill="rgba(255,255,255,0.001)"/>' +
+          '<ellipse cx="-4" cy="4" rx="7" ry="1.8" fill="none" stroke="rgba(225,250,255,0.62)" stroke-width="0.9"/>' +
+          '<ellipse cx="-4" cy="1.5" rx="5.5" ry="3.2" fill="#f8fafc" stroke="#18222f" stroke-width="0.7"/>' +
+          '<circle cx="1.5" cy="-1.8" r="2.4" fill="#15803d" stroke="#18222f" stroke-width="0.7"/>' +
+          '<polygon points="3.5,-2 6.5,-1.2 3.5,-0.4" fill="#f59e0b"/>' +
+          '<ellipse cx="10" cy="6" rx="4.2" ry="2.4" fill="#fde68a" stroke="#18222f" stroke-width="0.6"/>' +
+          '<circle cx="14" cy="3.6" r="1.8" fill="#fde68a" stroke="#18222f" stroke-width="0.6"/>' +
+          '<polygon points="15.5,3.4 17.5,4 15.5,4.6" fill="#f59e0b"/>' +
         "</g>" +
 
         // 3. Main Painted Mt. Madarao + Tangram Mountain Massif
@@ -5850,90 +5875,10 @@ export function renderDashboardHtml(): string {
           "</text>" +
         "</g>" +
 
-        // 11b. Fun Tappable Mountain Easter Eggs (Madapow Tree Skier, Friendly Kuma Bear)
+        // 11b. Enlarged Nagano Winter Wildlife & Riders (shared module)
+        WINTER_CRITTERS_SVG +
 
-        // Easter Egg 3: Powder Skier Carving a Madapow Rooster-Tail in Crystal Bowl
-        '<g class="map-interactive" data-map-skier="1" transform="translate(500, 526)" pointer-events="all">' +
-          '<circle r="20" fill="rgba(255,255,255,0.001)"/>' +
-          // Powder spray arc
-          '<path d="M 6,4 Q 15,-2 17,-10 Q 12,-4 5,-2 Z" fill="#ffffff" opacity="0.92"/>' +
-          '<circle cx="15" cy="-11" r="2" fill="#ffffff" opacity="0.85"/>' +
-          '<circle cx="19" cy="-6" r="1.6" fill="#ffffff" opacity="0.78"/>' +
-          // Skis & dynamic carving skier
-          '<line x1="-6" y1="8" x2="7" y2="3" stroke="#18222f" stroke-width="2.2" stroke-linecap="round"/>' +
-          '<path d="M 0,5 L -3,-3 L 2,-6" fill="none" stroke="#2563eb" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' +
-          '<circle cx="1" cy="-9" r="2.5" fill="#f5c518"/>' +
-          '<line x1="-3" y1="-2" x2="-10" y2="2" stroke="#18222f" stroke-width="1.1"/>' +
-        "</g>" +
-
-        // Easter Egg 4: Japanese Serow (Kamoshika) #1 peeking near Kamoshika Course
-        '<g class="map-interactive" data-map-kamoshika="1" transform="translate(332, 616)" pointer-events="all">' +
-          '<circle r="18" fill="rgba(255,255,255,0.001)"/>' +
-          '<line x1="-4.5" y1="4" x2="-5" y2="10" stroke="#2c2a29" stroke-width="1.5" stroke-linecap="round"/>' +
-          '<line x1="-1.5" y1="4" x2="-1.5" y2="10" stroke="#2c2a29" stroke-width="1.4" stroke-linecap="round"/>' +
-          '<line x1="2.5" y1="4" x2="2.5" y2="10" stroke="#2c2a29" stroke-width="1.4" stroke-linecap="round"/>' +
-          '<line x1="5" y1="4" x2="5.5" y2="10" stroke="#2c2a29" stroke-width="1.5" stroke-linecap="round"/>' +
-          '<ellipse cx="0" cy="1" rx="7.5" ry="4.6" fill="#bfb9ae" stroke="#2c2a29" stroke-width="0.9"/>' +
-          '<ellipse cx="6.2" cy="-3.5" rx="3.8" ry="3" fill="#d8d3c9" stroke="#2c2a29" stroke-width="0.9"/>' +
-          '<path d="M 5,-6 Q 4,-10 2.5,-10.5 M 7,-6 Q 7.5,-10 6,-11" fill="none" stroke="#18222f" stroke-width="1.3" stroke-linecap="round"/>' +
-          '<circle cx="7.4" cy="-4" r="0.8" fill="#18222f"/>' +
-        "</g>" +
-
-        // Easter Egg 5: Japanese Serow (Kamoshika) #2 in the Tangram upper pine ridge
-        '<g class="map-interactive" data-map-kamoshika="1" transform="translate(932, 348) scale(-0.92, 0.92)" pointer-events="all">' +
-          '<circle r="18" fill="rgba(255,255,255,0.001)"/>' +
-          '<line x1="-4.5" y1="4" x2="-5" y2="10" stroke="#2c2a29" stroke-width="1.5" stroke-linecap="round"/>' +
-          '<line x1="-1.5" y1="4" x2="-1.5" y2="10" stroke="#2c2a29" stroke-width="1.4" stroke-linecap="round"/>' +
-          '<line x1="2.5" y1="4" x2="2.5" y2="10" stroke="#2c2a29" stroke-width="1.4" stroke-linecap="round"/>' +
-          '<line x1="5" y1="4" x2="5.5" y2="10" stroke="#2c2a29" stroke-width="1.5" stroke-linecap="round"/>' +
-          '<ellipse cx="0" cy="1" rx="7.5" ry="4.6" fill="#c9c4ba" stroke="#2c2a29" stroke-width="0.9"/>' +
-          '<ellipse cx="6.2" cy="-3.5" rx="3.8" ry="3" fill="#e2ddd4" stroke="#2c2a29" stroke-width="0.9"/>' +
-          '<path d="M 5,-6 Q 4,-10 2.5,-10.5 M 7,-6 Q 7.5,-10 6,-11" fill="none" stroke="#18222f" stroke-width="1.3" stroke-linecap="round"/>' +
-          '<circle cx="7.4" cy="-4" r="0.8" fill="#18222f"/>' +
-        "</g>" +
-
-        // Easter Egg 6: Japanese Red Fox (Kitsune) trotting by the central pine forest edge
-        '<g class="map-interactive" data-map-fox="1" transform="translate(824, 774)" pointer-events="all">' +
-          '<circle r="18" fill="rgba(255,255,255,0.001)"/>' +
-          // Fluffy rust tail with white tip
-          '<path d="M -5,1 Q -13,-1 -15,-5 Q -11,-6 -6,-2 Z" fill="#cc6333" stroke="#18222f" stroke-width="0.7"/>' +
-          '<path d="M -13,-3.8 Q -15.5,-4.8 -14.5,-6.2 Q -12,-5.5 -11.5,-3.8 Z" fill="#f9f8f6"/>' +
-          '<line x1="-4" y1="3" x2="-4.5" y2="8.5" stroke="#18222f" stroke-width="1.3" stroke-linecap="round"/>' +
-          '<line x1="3" y1="3" x2="4" y2="8.5" stroke="#18222f" stroke-width="1.3" stroke-linecap="round"/>' +
-          '<ellipse cx="0" cy="1.2" rx="6.2" ry="3.4" fill="#cc6333" stroke="#18222f" stroke-width="0.8"/>' +
-          '<polygon points="4,-2 10.5,-1.5 6,-5.5" fill="#d9713f" stroke="#18222f" stroke-width="0.8" stroke-linejoin="round"/>' +
-          '<polygon points="4.5,-4.5 3.8,-8.5 6.8,-5.5" fill="#cc6333" stroke="#18222f" stroke-width="0.7"/>' +
-          '<circle cx="7.2" cy="-2.6" r="0.7" fill="#18222f"/>' +
-          '<circle cx="10.4" cy="-1.5" r="0.8" fill="#18222f"/>' +
-        "</g>" +
-
-        // Easter Egg 7: Japanese Snow Hare (Nousagi) perched quietly near Rabbit Course
-        '<g class="map-interactive" data-map-hare="1" transform="translate(178, 636)" pointer-events="all">' +
-          '<circle r="16" fill="rgba(255,255,255,0.001)"/>' +
-          '<ellipse cx="0" cy="2" rx="5.2" ry="3.8" fill="#ffffff" stroke="#334155" stroke-width="0.9"/>' +
-          '<circle cx="4" cy="-1.2" r="2.8" fill="#ffffff" stroke="#334155" stroke-width="0.9"/>' +
-          '<ellipse cx="3" cy="-5.8" rx="1.1" ry="3.2" fill="#ffffff" stroke="#334155" stroke-width="0.8" transform="rotate(-12 3 -5.8)"/>' +
-          '<ellipse cx="5" cy="-5.5" rx="1.1" ry="3" fill="#ffffff" stroke="#334155" stroke-width="0.8" transform="rotate(10 5 -5.5)"/>' +
-          '<circle cx="2.5" cy="-8.2" r="0.9" fill="#18222f"/>' +
-          '<circle cx="5.4" cy="-7.8" r="0.9" fill="#18222f"/>' +
-          '<circle cx="5.2" cy="-1.6" r="0.7" fill="#18222f"/>' +
-          '<circle cx="-5.2" cy="1.8" r="1.5" fill="#ffffff" stroke="#334155" stroke-width="0.7"/>' +
-        "</g>" +
-
-        // 12. SIGNATURE LANDMARK: Shiki 4 · Maison de Kuma (across/under Route 504) + Friendly Kuma Bear right beside it!
-        '<g class="map-interactive" data-map-kuma="1" transform="translate(1118, 898)" pointer-events="all">' +
-          '<circle r="20" fill="rgba(255,255,255,0.001)"/>' +
-          '<ellipse cx="0" cy="4" rx="7.5" ry="6.5" fill="#8b693c" stroke="#18222f" stroke-width="0.9"/>' +
-          '<circle cx="0" cy="-4.5" r="5" fill="#9c7744" stroke="#18222f" stroke-width="0.9"/>' +
-          '<circle cx="-4.2" cy="-8.2" r="2" fill="#8b693c" stroke="#18222f" stroke-width="0.8"/>' +
-          '<circle cx="4.2" cy="-8.2" r="2" fill="#8b693c" stroke="#18222f" stroke-width="0.8"/>' +
-          '<ellipse cx="0" cy="-3.2" rx="2.4" ry="1.8" fill="#d9c198"/>' +
-          '<circle cx="0" cy="-3.8" r="0.9" fill="#18222f"/>' +
-          '<circle cx="-1.8" cy="-5.4" r="0.7" fill="#18222f"/>' +
-          '<circle cx="1.8" cy="-5.4" r="0.7" fill="#18222f"/>' +
-          '<path d="M 6,1 Q 11,-2 10,-6" fill="none" stroke="#8b693c" stroke-width="2.8" stroke-linecap="round"/>' +
-        "</g>" +
-
+        // 12. SIGNATURE LANDMARK: Shiki 4 · Maison de Kuma (across/under Route 504)
         '<g class="map-interactive" data-map-shiki="1" transform="translate(1158, 902)" pointer-events="all">' +
           '<circle class="shiki-pulse" cy="-12" r="22" fill="rgba(245,158,11,0.34)" stroke="#f59e0b" stroke-width="4.2"/>' +
           '<circle class="shiki-pulse-delay" cy="-12" r="22" fill="rgba(254,240,138,0.28)" stroke="#fef08a" stroke-width="3.4"/>' +
@@ -6008,11 +5953,19 @@ export function renderDashboardHtml(): string {
       [
         ["[data-map-hiker]", "hiker"],
         ["[data-map-skier]", "skier"],
+        ["[data-map-snowboarder]", "snowboarder"],
+        ["[data-map-snowshoer]", "snowshoer"],
         ["[data-map-kuma]", "kuma"],
         ["[data-map-plane]", "plane"],
+        ["[data-map-eagle]", "eagle"],
+        ["[data-map-ducks]", "ducks"],
         ["[data-map-kamoshika]", "kamoshika"],
         ["[data-map-fox]", "fox"],
         ["[data-map-hare]", "hare"],
+        ["[data-map-monkey]", "monkey"],
+        ["[data-map-tanuki]", "tanuki"],
+        ["[data-map-owl]", "owl"],
+        ["[data-map-squirrel]", "squirrel"],
       ].forEach(([sel, kind]) => {
         trailSvgEl.querySelectorAll(sel).forEach((el) => {
           el.addEventListener("click", (e) => {
@@ -6991,6 +6944,80 @@ export function renderDashboardHtml(): string {
           if (state.expandedDays.has(date)) state.expandedDays.delete(date);
           else state.expandedDays.add(date);
           renderDetailForecast();
+        });
+      });
+    }
+
+    function renderWinterActivitiesPanel() {
+      const panel = document.getElementById("activities-panel");
+      if (!panel) return;
+      if (isGreenSeason()) {
+        panel.innerHTML = "";
+        return;
+      }
+      const isJa = state.lang === "ja";
+      const activeCat = state.winterActivityFilter || "all";
+      const cats = [
+        ["all", isJa ? "すべて" : "All"],
+        ["onsen", isJa ? "温泉" : "Onsen"],
+        ["snow", isJa ? "スノーシュー・モービル" : "Snow Tours"],
+        ["family", isJa ? "雪遊び・釣り" : "Family & Fishing"],
+        ["culture", isJa ? "観光・グルメ" : "Culture & Sights"],
+      ];
+      const catNames = Object.fromEntries(cats);
+      const items = WINTER_ACTIVITIES.filter(
+        (a) => activeCat === "all" || a.category === activeCat
+      );
+
+      panel.innerHTML =
+        '<div class="section-head">' +
+        '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
+        "<h3>" + escapeHtml(isJa ? "冬の温泉・スノーシュー＆周辺アクティビティ" : "Winter Off-Slope Activities & Onsen") + "</h3>" +
+        '<span class="region-pill">' + escapeHtml(isJa ? "スキー以外の楽しみ方" : "Beyond the Slopes") + "</span>" +
+        "</div>" +
+        '<div class="segmented" role="group" aria-label="Filter winter activities">' +
+        cats
+          .map(
+            ([k, lbl]) =>
+              '<button type="button" data-winter-act="' +
+              k +
+              '" aria-pressed="' +
+              String(activeCat === k) +
+              '">' +
+              escapeHtml(lbl) +
+              "</button>"
+          )
+          .join("") +
+        "</div>" +
+        "</div>" +
+        '<div class="green-activity-grid">' +
+        items
+          .map(
+            (a) =>
+              '<article class="green-activity-card ' +
+              (a.featured ? "featured" : "") +
+              '">' +
+              '<div class="green-activity-head">' +
+              "<div>" +
+              '<div class="green-activity-title">' + escapeHtml(isJa ? a.nameJa : a.nameEn) + "</div>" +
+              '<div class="green-activity-sub">' + escapeHtml((isJa ? a.areaJa : a.areaEn) + " · " + (isJa ? a.travelJa : a.travelEn)) + "</div>" +
+              "</div>" +
+              '<span class="green-tag ' + a.category + '">' + escapeHtml(catNames[a.category] || a.category) + "</span>" +
+              "</div>" +
+              '<div class="green-activity-body">' + escapeHtml(isJa ? a.highlightsJa : a.highlightsEn) + "</div>" +
+              '<div class="green-activity-meta">' +
+              '<span class="green-tag">' + escapeHtml(isJa ? a.seasonJa : a.seasonEn) + "</span>" +
+              '<span class="green-tag num">' + escapeHtml(isJa ? a.hoursJa : a.hoursEn) + "</span>" +
+              "</div>" +
+              "</article>"
+          )
+          .join("") +
+        "</div>";
+
+      panel.querySelectorAll("[data-winter-act]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.winterActivityFilter = btn.getAttribute("data-winter-act") || "all";
+          renderWinterActivitiesPanel();
         });
       });
     }
