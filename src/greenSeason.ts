@@ -4,6 +4,8 @@
  * and curated Nagano/Myoko day trips.
  */
 
+import { DINING_CATALOG } from "./diningCatalog.ts";
+
 export type GreenCategory = "fishing" | "hiking" | "cycling" | "activity" | "onsen" | "dining";
 
 export interface GreenMapRoute {
@@ -519,40 +521,27 @@ export const GREEN_ACTIVITIES: GreenActivity[] = [
     highlightsJa: "徒歩6分のタングラム露天風呂のほか、赤倉温泉（25分）や野沢温泉の外湯めぐり（45分）も日帰りで満喫。",
     mapsUrl: "https://maps.google.com/?q=Hotel+Tangram+Madarao",
   },
-  {
-    id: "act-dining-tangram",
-    category: "dining",
-    nameEn: "Hotel Tangram Dining, Nojiriko Terrace & Lake Cafés",
-    nameJa: "ホテルタングラム・野尻湖テラス＆湖畔カフェ",
-    areaEn: "Tangram & Lake Nojiri",
-    areaJa: "タングラム・野尻湖畔",
-    travelEn: "6–10 min",
-    travelJa: "徒歩6分〜車10分",
-    seasonEn: "Late Apr – Nov",
-    seasonJa: "4月下旬〜11月",
-    hoursEn: "09:30 – 21:00",
-    hoursJa: "9:30〜21:00",
-    highlightsEn: "Morning coffee above the clouds at Nojiriko Terrace Lounge, lakeside burgers at Guest House Lamp, handmade Shinshu soba, and evening buffet or cocktails at Hotel Tangram.",
-    highlightsJa: "雲の上の絶景カフェ「野尻湖テラス」、湖畔のLAMPや手打ち信州そばランチ、夜は徒歩6分のホテルタングラムでお食事やバーラウンジ。",
-    mapsUrl: "https://maps.google.com/?q=Hotel+Tangram+Madarao",
-  },
-  {
-    id: "act-dining-tsuruya",
-    category: "dining",
-    nameEn: "Tsuruya Gourmet Market & Local Dining (Iiyama / Obuse)",
-    nameJa: "ツルヤ飯山店（買出）＆ 小布施・飯山グルメ",
-    areaEn: "Iiyama & Obuse",
-    areaJa: "飯山・小布施エリア",
-    travelEn: "18–40 min drive",
-    travelJa: "車で18〜40分",
-    seasonEn: "Year-round",
-    seasonJa: "通年",
-    hoursEn: "Tsuruya 09:30 – 20:00",
-    hoursJa: "ツルヤ 9:30〜20:00",
-    highlightsEn: "Stock the Shiki 4 kitchen with fresh Nagano peaches, Shinshu wine, craft beer & wagyu at Tsuruya Iiyama, or enjoy Obuse chestnut sweets and historic brewery lunches.",
-    highlightsJa: "長野名物スーパー「ツルヤ」で信州ワインや旬の果物・地元食材を買い出してシャレーで自炊、または小布施の栗スイーツ＆蔵元ランチへ。",
-    mapsUrl: "https://maps.google.com/?q=Tsuruya+Iiyama+Nagano",
-  },
+  // Unified dining & lakeside cafés derived directly from DINING_CATALOG (shared with maisondekuma.com)
+  ...DINING_CATALOG.filter((d) => d.seasons.includes("green")).map(
+    (d): GreenActivity => ({
+      id: "g-" + d.id,
+      category: "dining",
+      nameEn: d.nameEn,
+      nameJa: d.nameJa,
+      areaEn: d.cuisineEn,
+      areaJa: d.cuisineJa,
+      travelEn: d.travelEn,
+      travelJa: d.travelJa,
+      seasonEn: d.seasonEn,
+      seasonJa: d.seasonJa,
+      hoursEn: d.noteEn,
+      hoursJa: d.noteJa,
+      highlightsEn: d.descriptionEn,
+      highlightsJa: d.descriptionJa,
+      mapsUrl: d.mapsUrl,
+      featured: Boolean(d.featuredGreen),
+    })
+  ),
 ];
 
 export const GREEN_DAY_TRIPS: GreenDayTrip[] = [

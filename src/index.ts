@@ -3,6 +3,7 @@ import { fetchNearbyAmedasObservations } from "./amedas.ts";
 import { getBrandLogoPng } from "./brandAssets.ts";
 import { renderDashboardHtml } from "./dashboard.ts";
 import { renderCommercialEmbedHtml } from "./embed.ts";
+import { getDiningApiPayload } from "./diningCatalog.ts";
 import { renderQrSvg } from "./qrCode.ts";
 import { renderTrailMapEmbedHtml } from "./trailMapEmbed.ts";
 import { getCommercialForecast } from "./metNorway.ts";
@@ -183,6 +184,11 @@ export default {
             },
           }
         );
+      }
+
+      // Unified dining & onsen catalog (shared single source of truth with maisondekuma.com)
+      if (pathname === "/api/dining") {
+        return jsonResponse(getDiningApiPayload(), 200, 3600);
       }
 
       // List configured resorts & nearby AMeDAS stations
@@ -376,6 +382,7 @@ export default {
               "/api/dashboard?resort=madarao&elevation=1000",
               "/api/status",
               "/api/resorts",
+              "/api/dining",
               "/api/forecast?resort=madarao&elevation=1000",
               "/api/forecast/all",
               "/api/observations",

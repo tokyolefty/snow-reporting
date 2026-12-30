@@ -4700,21 +4700,37 @@ export function renderDashboardHtml(): string {
         grocery: isJa ? "スーパー・買出" : "Groceries",
       };
 
-      const diningHtml = CHALET_GUIDE_DATA.dining
+      const seasonKey = green ? "green" : "winter";
+      const seasonalDining = CHALET_GUIDE_DATA.dining.filter(
+        (d) => !d.seasons || d.seasons.includes(seasonKey)
+      );
+
+      const diningHtml = seasonalDining
         .map(
-          (d) =>
-            '<div class="dining-item clickable" data-guide-dining="' + d.id + '">' +
-              '<div class="dining-item-head">' +
-                '<div class="dining-item-title">' + escapeHtml(isJa ? d.nameJa : d.nameEn) + "</div>" +
-                '<span class="green-tag">' + escapeHtml(isJa ? d.travelJa : d.travelEn) + "</span>" +
-              "</div>" +
-              '<div class="dining-item-note">' + escapeHtml(isJa ? d.noteJa : d.noteEn) + "</div>" +
-              '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:2px;">' +
-                '<span class="green-tag family">' + escapeHtml(catLabels[d.category] || d.category) + "</span>" +
-                '<span class="green-tag num">' + escapeHtml(isJa ? d.hoursJa : d.hoursEn) + "</span>" +
-                '<span class="card-qr-cue">' + uiIcon("qr", 12) + escapeHtml(isJa ? "地図QR ›" : "Maps QR ›") + "</span>" +
-              "</div>" +
-            "</div>"
+          (d) => {
+            const isFav = green ? d.featuredGreen : d.featuredWinter;
+            const cuisine = isJa ? d.cuisineJa : d.cuisineEn;
+            return (
+              '<div class="dining-item clickable" data-guide-dining="' + d.id + '">' +
+                '<div class="dining-item-head">' +
+                  '<div class="dining-item-title">' + escapeHtml(isJa ? d.nameJa : d.nameEn) + "</div>" +
+                  '<div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">' +
+                    (isFav ? '<span class="fav-badge">&#9733; ' + escapeHtml(isJa ? "おすすめ" : "Favorite") + "</span>" : "") +
+                    '<span class="green-tag">' + escapeHtml(isJa ? d.travelJa : d.travelEn) + "</span>" +
+                  "</div>" +
+                "</div>" +
+                (cuisine
+                  ? '<div style="font-size:0.75rem;font-weight:600;color:var(--gold-deep);margin-top:-2px;">' + escapeHtml(cuisine) + "</div>"
+                  : "") +
+                '<div class="dining-item-note">' + escapeHtml(isJa ? d.noteJa : d.noteEn) + "</div>" +
+                '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:2px;">' +
+                  '<span class="green-tag family">' + escapeHtml(catLabels[d.category] || d.category) + "</span>" +
+                  '<span class="green-tag num">' + escapeHtml(isJa ? d.hoursJa : d.hoursEn) + "</span>" +
+                  '<span class="card-qr-cue">' + uiIcon("qr", 12) + escapeHtml(isJa ? "地図QR ›" : "Maps QR ›") + "</span>" +
+                "</div>" +
+              "</div>"
+            );
+          }
         )
         .join("");
 
@@ -4748,7 +4764,7 @@ export function renderDashboardHtml(): string {
           '<div class="dining-item-note">' + escapeHtml(roadDetail) + "</div>" +
         "</div>" +
         "<div>" +
-          '<h3 class="drawer-section-title">' + escapeHtml(isJa ? "周辺レストラン・カフェ＆買い出し" : "Dining, Après-Ski & Groceries") + "</h3>" +
+          '<h3 class="drawer-section-title">' + escapeHtml((isJa ? "周辺レストラン・カフェ＆買い出し" : "Dining, Après-Ski & Groceries") + " (" + seasonalDining.length + ")") + "</h3>" +
           '<div class="dining-list">' + diningHtml + "</div>" +
         "</div>" +
         "<div>" +
@@ -4763,7 +4779,7 @@ export function renderDashboardHtml(): string {
           if (!d) return;
           openPlaceDirectionsModal({
             title: isJa ? d.nameJa : d.nameEn,
-            sub: isJa ? d.travelJa : d.travelEn,
+            sub: ((isJa ? d.cuisineJa : d.cuisineEn) ? (isJa ? d.cuisineJa : d.cuisineEn) + " · " : "") + (isJa ? d.travelJa : d.travelEn),
             hours: isJa ? d.hoursJa : d.hoursEn,
             mapsUrl: d.mapsUrl,
           });
@@ -8310,14 +8326,21 @@ export function renderDashboardHtml(): string {
         '<div class="segmented" role="group" aria-label="Filter winter activities">' +
         cats
           .map(
-            ([k, lbl]) =>
-              '<button type="button" data-winter-act="' +
-              k +
-              '" aria-pressed="' +
-              String(activeCat === k) +
-              '">' +
-              escapeHtml(lbl) +
-              "</button>"
+            ([k, lbl]) => {
+              const cnt = k === "all"
+                ? WINTER_ACTIVITIES.length
+                : WINTER_ACTIVITIES.filter((a) => a.category === k).length;
+              return (
+                '<button type="button" data-winter-act="' +
+                k +
+                '" aria-pressed="' +
+                String(activeCat === k) +
+                '">' +
+                escapeHtml(lbl) +
+                ' <span style="opacity:0.72;font-weight:500;">(' + cnt + ")</span>" +
+                "</button>"
+              );
+            }
           )
           .join("") +
         "</div>" +
@@ -8417,14 +8440,21 @@ export function renderDashboardHtml(): string {
           '<div class="segmented" role="group" aria-label="Filter green activities">' +
           cats
             .map(
-              ([k, lbl]) =>
-                '<button type="button" data-green-act="' +
-                k +
-                '" aria-pressed="' +
-                String(activeCat === k) +
-                '">' +
-                escapeHtml(lbl) +
-                "</button>"
+              ([k, lbl]) => {
+                const cnt = k === "all"
+                  ? GREEN_SEASON_DATA.activities.length
+                  : GREEN_SEASON_DATA.activities.filter((a) => a.category === k).length;
+                return (
+                  '<button type="button" data-green-act="' +
+                  k +
+                  '" aria-pressed="' +
+                  String(activeCat === k) +
+                  '">' +
+                  escapeHtml(lbl) +
+                  ' <span style="opacity:0.72;font-weight:500;">(' + cnt + ")</span>" +
+                  "</button>"
+                );
+              }
             )
             .join("") +
           "</div>" +

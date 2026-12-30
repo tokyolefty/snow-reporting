@@ -4,6 +4,8 @@
  * snow monkeys, kamakura snow-hut dining, and historic day outings.
  */
 
+import { DINING_CATALOG } from "./diningCatalog.ts";
+
 export type WinterActivityCategory = "onsen" | "dining" | "snow" | "family" | "culture";
 
 export interface WinterActivity {
@@ -220,64 +222,27 @@ export const WINTER_ACTIVITIES: WinterActivity[] = [
       "車10分の斑尾高原温泉でのんびり湯浴み、または吹雪の日に小布施へ足を伸ばして北斎館や桝一市村酒造場・栗スイーツ巡り。",
     mapsUrl: "https://maps.google.com/?q=Obuse+Nagano",
   },
-  {
-    id: "w-dining-tangram",
-    category: "dining",
-    nameEn: "Hotel Tangram — Restaurant Zigzag & THE GLADE",
-    nameJa: "ホテルタングラム（レストラン ジグザグ＆THE GLADE）",
-    areaEn: "Hotel Tangram",
-    areaJa: "ホテルタングラム館内",
-    travelEn: "6 min walk",
-    travelJa: "徒歩約6分",
-    seasonEn: "Open daily all winter",
-    seasonJa: "冬季毎日営業",
-    hoursEn: "Breakfast, Lunch, Dinner & Bar Lounge",
-    hoursJa: "朝食・ランチ・ディナー・バーラウンジ",
-    highlightsEn:
-      "Closest hot meal just up the lane from Shiki 4—seasonal Shinshu Japanese & Western buffet plus stylish Bar & Lounge 'THE GLADE' for après-ski drinks.",
-    highlightsJa:
-      "Shiki 4 から歩いてすぐ。信州食材の和洋バイキングや、スキー後に寛げるバー＆ラウンジ「THE GLADE」が楽しめます。",
-    mapsUrl: "https://maps.google.com/?q=Hotel+Tangram+Madarao",
-    featured: true,
-  },
-  {
-    id: "w-dining-madarao",
-    category: "dining",
-    nameEn: "Madarao Village — Aki's Pub, Rudolph & Izakayas",
-    nameJa: "斑尾高原ダイニング（パブ・居酒屋・ラーメン）",
-    areaEn: "Madarao Kogen Village",
-    areaJa: "斑尾高原中心部",
-    travelEn: "10 min drive",
-    travelJa: "車で約10分",
-    seasonEn: "Mid Dec – Mar",
-    seasonJa: "12月中旬〜3月",
-    hoursEn: "17:00–22:00 (Reserve ahead in peak season)",
-    hoursJa: "17:00〜22:00（繁忙期は事前予約推奨）",
-    highlightsEn:
-      "Lively après-ski dining: Aki's Pub & Café for craft beer & burgers, Rudolph, hearty ramen shops, and cozy Nagano izakayas. Book dinner early during peak powder weeks!",
-    highlightsJa:
-      "クラフトビールやバーガーのパブ、ラーメン、地元居酒屋が集まる斑尾ビレッジ。ハイシーズンの夕食は早めのご予約がおすすめです。",
-    mapsUrl: "https://maps.google.com/?q=Akis+Pub+Cafe+Madarao",
-  },
-  {
-    id: "w-dining-terrace",
-    category: "dining",
-    nameEn: "Nojiriko Terrace Lounge & Lake Nojiri Cafés",
-    nameJa: "野尻湖テラス ラウンジ＆湖畔カフェ・信州そば",
-    areaEn: "Quad #5 Summit (1,100 m) / Lake Nojiri",
-    areaJa: "タングラム第5山頂／野尻湖畔",
-    travelEn: "Lift / 10 min drive",
-    travelJa: "リフト／車で約10分",
-    seasonEn: "Winter & Green Season",
-    seasonJa: "通年（天候により変動）",
-    hoursEn: "10:00–15:30",
-    hoursJa: "10:00〜15:30",
-    highlightsEn:
-      "Sip hot cocoa or espresso 1,100 m up at Nojiriko Terrace overlooking Mt. Myoko, or drive 10 minutes down to Lake Nojiri for Guest House Lamp and handmade soba.",
-    highlightsJa:
-      "標高1,100mの野尻湖テラスで絶景カフェタイム、または車10分の野尻湖畔でLAMPや地元名物の手打ち信州そばランチを満喫。",
-    mapsUrl: "https://maps.google.com/?q=Nojiriko+Terrace+Tangram",
-  },
+  // Unified dining & après-ski spots derived directly from DINING_CATALOG (shared with maisondekuma.com)
+  ...DINING_CATALOG.filter((d) => d.seasons.includes("winter")).map(
+    (d): WinterActivity => ({
+      id: "w-" + d.id,
+      category: "dining",
+      nameEn: d.nameEn,
+      nameJa: d.nameJa,
+      areaEn: d.cuisineEn,
+      areaJa: d.cuisineJa,
+      travelEn: d.travelEn,
+      travelJa: d.travelJa,
+      seasonEn: d.seasonEn,
+      seasonJa: d.seasonJa,
+      hoursEn: d.noteEn,
+      hoursJa: d.noteJa,
+      highlightsEn: d.descriptionEn,
+      highlightsJa: d.descriptionJa,
+      mapsUrl: d.mapsUrl,
+      featured: Boolean(d.featuredWinter),
+    })
+  ),
 ];
 
 export function serializeWinterActivitiesBundle(): string {
