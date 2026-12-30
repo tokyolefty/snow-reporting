@@ -755,29 +755,48 @@ function buildPowderAlert(
   const s24 = mid.totals.next24hSnowCm;
   const s72 = mid.totals.next72hSnowCm;
   const top24 = top.totals.next24hSnowCm;
+  const top72 = top.totals.next72hSnowCm;
 
   if (s24 >= 30 || s72 >= 65) {
     return {
       active: true,
       level: "epic",
-      headline: `Deep storm incoming: ${round0(s24)} cm in 24h (${round0(s72)} cm / 72h) at ${resort.shortName} mid-mountain`,
-      headlineJa: `大雪予報：${resort.japaneseName}中腹で24時間 ${round0(s24)} cm（72時間 ${round0(s72)} cm）の見込み`,
+      headline:
+        s24 >= 20
+          ? `Deep storm incoming: ${round0(s24)} cm in 24h (${round0(s72)} cm / 72h) at ${resort.shortName} mid-mountain`
+          : `Big storm on the horizon: ${round0(s72)} cm over 72h (${round0(top72)} cm up top) at ${resort.shortName}`,
+      headlineJa:
+        s24 >= 20
+          ? `大雪予報：${resort.japaneseName}中腹で24時間 ${round0(s24)} cm（72時間 ${round0(s72)} cm）の見込み`
+          : `大雪接近中：${resort.japaneseName}で今後72時間 ${round0(s72)} cm（山頂 ${round0(top72)} cm）の見込み`,
     };
   }
   if (s24 >= 15 || s72 >= 35) {
     return {
       active: true,
       level: "powder",
-      headline: `Powder day shaping up: ${round0(s24)} cm in 24h (${round0(top24)} cm up top)`,
-      headlineJa: `パウダー予報：24時間で ${round0(s24)} cm（山頂 ${round0(top24)} cm）の降雪見込み`,
+      headline:
+        s24 >= 12
+          ? `Powder day shaping up: ${round0(s24)} cm in 24h (${round0(top24)} cm up top)`
+          : `Storm building over 72h: ${round0(s72)} cm expected (${round0(top72)} cm up top)`,
+      headlineJa:
+        s24 >= 12
+          ? `パウダー予報：24時間で ${round0(s24)} cm（山頂 ${round0(top24)} cm）の降雪見込み`
+          : `降雪接近中：今後72時間で ${round0(s72)} cm（山頂 ${round0(top72)} cm）の降雪見込み`,
     };
   }
   if (s24 >= 5 || s72 >= 15) {
     return {
       active: true,
       level: "fresh",
-      headline: `Fresh refill expected: ${round0(s24)} cm over the next 24h`,
-      headlineJa: `新雪予報：今後24時間で ${round0(s24)} cm の降雪見込み`,
+      headline:
+        s24 >= 5
+          ? `Fresh refill expected: ${round0(s24)} cm over the next 24h`
+          : `Snow on the way: ${round0(s72)} cm expected over the next 72h`,
+      headlineJa:
+        s24 >= 5
+          ? `新雪予報：今後24時間で ${round0(s24)} cm の降雪見込み`
+          : `新雪予報：今後72時間で ${round0(s72)} cm の降雪見込み`,
     };
   }
   return {

@@ -6667,6 +6667,8 @@ export function renderDashboardHtml(): string {
 
       const m24 = snowVal(tangram.bands.mid.totals, "next24hSnowCm");
       const m72 = snowVal(tangram.bands.mid.totals, "next72hSnowCm");
+      const top24 = snowVal(tangram.bands.top.totals, "next24hSnowCm");
+      const top72 = snowVal(tangram.bands.top.totals, "next72hSnowCm");
       const isAlert = m24 >= 5 || m72 >= 15;
 
       const tag =
@@ -6676,6 +6678,8 @@ export function renderDashboardHtml(): string {
           ? t.alertPowder
           : m24 >= 5
           ? t.alertFresh
+          : m72 >= 35
+          ? (isJa ? "降雪接近" : "Storm Ahead")
           : t.alertQuiet;
 
       const leaderResort =
@@ -6687,10 +6691,41 @@ export function renderDashboardHtml(): string {
           ? fmtCm(snowVal(topJapan24.bands.mid.totals, "next24hSnowCm")) + " cm / 24h"
           : fmtCm(snowVal(topJapan72.bands.mid.totals, "next72hSnowCm")) + " cm / 72h";
 
-      const headline =
-        state.lang === "ja" && tangram.powderAlert.headlineJa
+      const headline = (() => {
+        if (m24 >= 30 || m72 >= 65) {
+          if (m24 >= 20) {
+            return isJa
+              ? "大雪予報：" + Math.round(m24) + " cm / 24h（72時間 " + Math.round(m72) + " cm）の見込み"
+              : "Deep storm incoming: " + Math.round(m24) + " cm in 24h (" + Math.round(m72) + " cm / 72h)";
+          }
+          return isJa
+            ? "大雪接近中：今後72時間で " + Math.round(m72) + " cm（山頂 " + Math.round(top72) + " cm）の見込み"
+            : "Big storm on the horizon: " + Math.round(m72) + " cm over 72h (" + Math.round(top72) + " cm up top)";
+        }
+        if (m24 >= 15 || m72 >= 35) {
+          if (m24 >= 12) {
+            return isJa
+              ? "パウダー予報：24時間で " + Math.round(m24) + " cm（山頂 " + Math.round(top24) + " cm）の降雪見込み"
+              : "Powder day shaping up: " + Math.round(m24) + " cm in 24h (" + Math.round(top24) + " cm up top)";
+          }
+          return isJa
+            ? "降雪接近中：今後72時間で " + Math.round(m72) + " cm（山頂 " + Math.round(top72) + " cm）の見込み"
+            : "Storm building over 72h: " + Math.round(m72) + " cm expected (" + Math.round(top72) + " cm up top)";
+        }
+        if (m24 >= 5 || m72 >= 15) {
+          if (m24 >= 5) {
+            return isJa
+              ? "新雪予報：今後24時間で " + Math.round(m24) + " cm の降雪見込み"
+              : "Fresh refill expected: " + Math.round(m24) + " cm over the next 24h";
+          }
+          return isJa
+            ? "新雪予報：今後72時間で " + Math.round(m72) + " cm の降雪見込み"
+            : "Snow on the way: " + Math.round(m72) + " cm expected over the next 72h";
+        }
+        return state.lang === "ja" && tangram.powderAlert.headlineJa
           ? tangram.powderAlert.headlineJa
           : tangram.powderAlert.headline;
+      })();
 
       const gear = buildGearCue(tangram);
       const whisper = getKumaConciergeMessage(tangram, false);
