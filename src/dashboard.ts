@@ -681,13 +681,86 @@ export function renderDashboardHtml(): string {
     }
 
     .green-activity-card {
+      cursor: pointer;
       transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease-out, box-shadow 180ms ease-out;
+    }
+
+    .green-activity-card:hover {
+      border-color: var(--gold);
+      transform: translateY(-1px);
     }
 
     .green-activity-card.spotlight {
       border-color: #fde047 !important;
       box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.45), 0 12px 28px rgba(184, 151, 99, 0.28);
       transform: translateY(-2px);
+    }
+
+    .fav-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      background: var(--gold-tint);
+      border: 1px solid var(--gold);
+      color: var(--gold-deep);
+      white-space: nowrap;
+    }
+
+    .card-qr-cue {
+      margin-left: auto;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--gold-deep);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .concierge-banner {
+      margin: 0 16px 16px;
+      padding: 12px 15px;
+      border-radius: 12px;
+      border: 1px solid var(--gold-tint-strong);
+      background: linear-gradient(135deg, var(--gold-tint) 0%, var(--surface-subtle) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .concierge-banner-text {
+      font-size: 0.84rem;
+      color: var(--ink);
+      line-height: 1.45;
+    }
+
+    .concierge-modal-note {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--gold-tint-strong);
+      background: var(--gold-tint);
+      font-size: 0.8rem;
+      color: var(--ink);
+      line-height: 1.45;
+      text-align: left;
+    }
+
+    .dining-item.clickable {
+      cursor: pointer;
+      transition: border-color 150ms ease-out, transform 150ms ease-out;
+    }
+
+    .dining-item.clickable:hover {
+      border-color: var(--gold);
+      transform: translateY(-1px);
     }
 
     .alert-right {
@@ -3218,6 +3291,7 @@ export function renderDashboardHtml(): string {
       <h3 id="qr-modal-title">Live Interactive Trail Map</h3>
       <div class="qr-box" id="qr-modal-box"></div>
       <p id="qr-modal-desc">Scan with your phone camera to carry the live Mt. Madarao &amp; Tangram trail map, lift status, and Nojiriko Terrace outlook in your pocket.</p>
+      <div class="concierge-modal-note" id="qr-modal-concierge" style="display:none;"></div>
     </div>
   </div>
 
@@ -4485,7 +4559,53 @@ export function renderDashboardHtml(): string {
       document.getElementById("qr-modal-box").innerHTML = green
         ? PHONE_MAP_QR_GREEN
         : PHONE_MAP_QR_WINTER;
+      const cNote = document.getElementById("qr-modal-concierge");
+      if (cNote) cNote.style.display = "none";
       qrModalBackdrop.classList.add("open");
+    }
+
+    function openPlaceDirectionsModal(place) {
+      const isJa = state.lang === "ja";
+      document.getElementById("qr-modal-eyebrow").textContent = isJa
+        ? "Googleマップ 経路案内 QR"
+        : "Google Maps Directions QR";
+      document.getElementById("qr-modal-title").textContent = place.title;
+      document.getElementById("qr-modal-desc").textContent =
+        (place.sub ? place.sub + " · " : "") +
+        (place.hours || "") +
+        (isJa
+          ? " — スマホでスキャンするとGoogleマップで場所とルートが開きます。"
+          : " — Scan with your phone camera to open directions in Google Maps.");
+      document.getElementById("qr-modal-box").innerHTML =
+        '<img src="/api/qr?text=' + encodeURIComponent(place.mapsUrl) + '" alt="Google Maps QR Code"/>';
+      const cNote = document.getElementById("qr-modal-concierge");
+      if (cNote) {
+        cNote.style.display = "block";
+        cNote.innerHTML = isJa
+          ? "<strong>ご予約・手配をご希望ですか？</strong> Snowball Family コンシェルジュの <strong>Emily（エミリー）</strong> までお気軽にご連絡ください。お席や体験の手配をお手伝いいたします。"
+          : "<strong>Want to book or reserve?</strong> Message <strong>Emily</strong>, your Snowball Family concierge — we're happy to arrange reservations and local bookings for you.";
+      }
+      qrModalBackdrop.classList.add("open");
+    }
+
+    function renderEmilyBannerHtml(green) {
+      const isJa = state.lang === "ja";
+      return (
+        '<div class="concierge-banner">' +
+          '<div class="concierge-banner-text">' +
+            (isJa
+              ? "<strong>ご予約・アレンジ承ります：</strong> " +
+                (green
+                  ? "バス釣りボート・ガイドハイク・Eバイク・レストランのご予約は、Snowball Family コンシェルジュの <strong>Emily（エミリー）</strong> までお気軽にご連絡ください。"
+                  : "スノーモービル・スノーシュー・かまくら・ディナーのご予約は、Snowball Family コンシェルジュの <strong>Emily（エミリー）</strong> までお気軽にご連絡ください。")
+              : "<strong>Want to book or reserve?</strong> " +
+                (green
+                  ? "Message <strong>Emily</strong> (your Snowball Family concierge) for bass boat rentals, guided hikes, e-bikes, or dinner reservations — we'll take care of it."
+                  : "Message <strong>Emily</strong> (your Snowball Family concierge) to book snowmobiles, guided snowshoeing, snow huts, or dinner reservations — we'll take care of it.")) +
+          "</div>" +
+          '<span class="fav-badge">' + escapeHtml(isJa ? "各カードをタップで地図QR表示" : "Tap any card for Google Maps QR") + "</span>" +
+        "</div>"
+      );
     }
 
     function closeQrModal() {
@@ -4583,15 +4703,16 @@ export function renderDashboardHtml(): string {
       const diningHtml = CHALET_GUIDE_DATA.dining
         .map(
           (d) =>
-            '<div class="dining-item">' +
+            '<div class="dining-item clickable" data-guide-dining="' + d.id + '">' +
               '<div class="dining-item-head">' +
                 '<div class="dining-item-title">' + escapeHtml(isJa ? d.nameJa : d.nameEn) + "</div>" +
                 '<span class="green-tag">' + escapeHtml(isJa ? d.travelJa : d.travelEn) + "</span>" +
               "</div>" +
               '<div class="dining-item-note">' + escapeHtml(isJa ? d.noteJa : d.noteEn) + "</div>" +
-              '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:2px;">' +
+              '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:2px;">' +
                 '<span class="green-tag family">' + escapeHtml(catLabels[d.category] || d.category) + "</span>" +
                 '<span class="green-tag num">' + escapeHtml(isJa ? d.hoursJa : d.hoursEn) + "</span>" +
+                '<span class="card-qr-cue">' + uiIcon("qr", 12) + escapeHtml(isJa ? "地図QR ›" : "Maps QR ›") + "</span>" +
               "</div>" +
             "</div>"
         )
@@ -4607,8 +4728,18 @@ export function renderDashboardHtml(): string {
         )
         .join("");
 
+      const emilyDrawerNote =
+        '<div class="concierge-banner" style="margin:0;">' +
+          '<div class="concierge-banner-text">' +
+            (isJa
+              ? "<strong>Snowball Family コンシェルジュ：</strong> レストラン予約やアクティビティ手配は <strong>Emily（エミリー）</strong> までお気軽にご連絡ください。"
+              : "<strong>Snowball Family Concierge:</strong> Need a dinner reservation, shuttle, or activity booking? Message <strong>Emily</strong> anytime — we're happy to arrange it.") +
+          "</div>" +
+        "</div>";
+
       document.getElementById("chalet-drawer-body").innerHTML =
         '<div class="drawer-qr-grid">' + wifiCardHtml + phoneMapCardHtml + "</div>" +
+        emilyDrawerNote +
         '<div class="road-advisory-card ' + (isIcyRoad ? "icy" : "") + '">' +
           '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
             '<strong style="font-size:0.88rem;color:var(--ink);">' + uiIcon("car", 15) + " " + escapeHtml(roadTitle) + "</strong>" +
@@ -4624,6 +4755,20 @@ export function renderDashboardHtml(): string {
           '<h3 class="drawer-section-title">' + escapeHtml(isJa ? "ご滞在の基本情報＆緊急連絡先" : "House Essentials & Emergency") + "</h3>" +
           '<div class="dining-list">' + essentialsHtml + "</div>" +
         "</div>";
+
+      document.querySelectorAll("[data-guide-dining]").forEach((el) => {
+        el.addEventListener("click", () => {
+          const id = el.getAttribute("data-guide-dining");
+          const d = CHALET_GUIDE_DATA.dining.find((item) => item.id === id);
+          if (!d) return;
+          openPlaceDirectionsModal({
+            title: isJa ? d.nameJa : d.nameEn,
+            sub: isJa ? d.travelJa : d.travelEn,
+            hours: isJa ? d.hoursJa : d.hoursEn,
+            mapsUrl: d.mapsUrl,
+          });
+        });
+      });
     }
 
     function openChaletDrawer() {
@@ -8190,17 +8335,36 @@ export function renderDashboardHtml(): string {
               '<div class="green-activity-title">' + escapeHtml(isJa ? a.nameJa : a.nameEn) + "</div>" +
               '<div class="green-activity-sub">' + escapeHtml((isJa ? a.areaJa : a.areaEn) + " · " + (isJa ? a.travelJa : a.travelEn)) + "</div>" +
               "</div>" +
+              '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end;">' +
+              (a.featured ? '<span class="fav-badge">&#9733; ' + escapeHtml(isJa ? "おすすめ" : "Favorite") + "</span>" : "") +
               '<span class="green-tag ' + a.category + '">' + escapeHtml(catNames[a.category] || a.category) + "</span>" +
+              "</div>" +
               "</div>" +
               '<div class="green-activity-body">' + escapeHtml(isJa ? a.highlightsJa : a.highlightsEn) + "</div>" +
               '<div class="green-activity-meta">' +
               '<span class="green-tag">' + escapeHtml(isJa ? a.seasonJa : a.seasonEn) + "</span>" +
               '<span class="green-tag num">' + escapeHtml(isJa ? a.hoursJa : a.hoursEn) + "</span>" +
+              '<span class="card-qr-cue">' + uiIcon("qr", 12) + escapeHtml(isJa ? "地図QR ›" : "Maps QR ›") + "</span>" +
               "</div>" +
               "</article>"
           )
           .join("") +
-        "</div>";
+        "</div>" +
+        renderEmilyBannerHtml(false);
+
+      panel.querySelectorAll("[data-act-card]").forEach((card) => {
+        card.addEventListener("click", () => {
+          const id = card.getAttribute("data-act-card");
+          const a = WINTER_ACTIVITIES.find((it) => it.id === id);
+          if (!a) return;
+          openPlaceDirectionsModal({
+            title: isJa ? a.nameJa : a.nameEn,
+            sub: (isJa ? a.areaJa : a.areaEn) + " · " + (isJa ? a.travelJa : a.travelEn),
+            hours: isJa ? a.hoursJa : a.hoursEn,
+            mapsUrl: a.mapsUrl,
+          });
+        });
+      });
 
       const winterSurpriseBtn = document.getElementById("winter-surprise-btn");
       if (winterSurpriseBtn && items.length > 0) {
@@ -8278,17 +8442,36 @@ export function renderDashboardHtml(): string {
                 '<div class="green-activity-title">' + escapeHtml(isJa ? a.nameJa : a.nameEn) + "</div>" +
                 '<div class="green-activity-sub">' + escapeHtml((isJa ? a.areaJa : a.areaEn) + " · " + (isJa ? a.travelJa : a.travelEn)) + "</div>" +
                 "</div>" +
+                '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end;">' +
+                (a.featured ? '<span class="fav-badge">&#9733; ' + escapeHtml(isJa ? "おすすめ" : "Favorite") + "</span>" : "") +
                 '<span class="green-tag ' + a.category + '">' + escapeHtml(catNames[a.category] || a.category) + "</span>" +
+                "</div>" +
                 "</div>" +
                 '<div class="green-activity-body">' + escapeHtml(isJa ? a.highlightsJa : a.highlightsEn) + "</div>" +
                 '<div class="green-activity-meta">' +
                 '<span class="green-tag">' + escapeHtml(isJa ? a.seasonJa : a.seasonEn) + "</span>" +
                 '<span class="green-tag num">' + escapeHtml(isJa ? a.hoursJa : a.hoursEn) + "</span>" +
+                '<span class="card-qr-cue">' + uiIcon("qr", 12) + escapeHtml(isJa ? "地図QR ›" : "Maps QR ›") + "</span>" +
                 "</div>" +
                 "</article>"
             )
             .join("") +
-          "</div>";
+          "</div>" +
+          renderEmilyBannerHtml(true);
+
+        panel.querySelectorAll("[data-act-card]").forEach((card) => {
+          card.addEventListener("click", () => {
+            const id = card.getAttribute("data-act-card");
+            const a = GREEN_SEASON_DATA.activities.find((it) => it.id === id);
+            if (!a) return;
+            openPlaceDirectionsModal({
+              title: isJa ? a.nameJa : a.nameEn,
+              sub: (isJa ? a.areaJa : a.areaEn) + " · " + (isJa ? a.travelJa : a.travelEn),
+              hours: isJa ? a.hoursJa : a.hoursEn,
+              mapsUrl: a.mapsUrl,
+            });
+          });
+        });
 
         const greenSurpriseBtn = document.getElementById("green-surprise-btn");
         if (greenSurpriseBtn && items.length > 0) {

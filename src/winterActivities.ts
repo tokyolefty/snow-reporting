@@ -21,6 +21,7 @@ export interface WinterActivity {
   hoursJa: string;
   highlightsEn: string;
   highlightsJa: string;
+  mapsUrl: string;
   featured?: boolean;
 }
 
@@ -42,6 +43,7 @@ export const WINTER_ACTIVITIES: WinterActivity[] = [
       "Soak in mineral-rich natural hot spring water with an open-air snow rotenburo bath, indoor pools, and cedar sauna just up the lane from Shiki Enclave.",
     highlightsJa:
       "Shiki Enclave から歩いて行ける天然温泉。雪見露天風呂やサウナでスキー後の体を芯から温められます。",
+    mapsUrl: "https://maps.google.com/?q=Hotel+Tangram+Madarao",
     featured: true,
   },
   {
@@ -61,6 +63,7 @@ export const WINTER_ACTIVITIES: WinterActivity[] = [
       "Wander silently through deep Madapow powder under towering beech trees, cross frozen Kibō Lake, and spot kamoshika and hare tracks. Snowshoes & poles included.",
     highlightsJa:
       "静かなブナ林や雪原の希望湖を歩くスノーシュー体験。カモシカや雪うさぎの足跡探しも楽しめます（道具レンタル込み）。",
+    mapsUrl: "https://maps.google.com/?q=Madarao+Kogen+Nagano",
     featured: true,
   },
   {
@@ -80,6 +83,7 @@ export const WINTER_ACTIVITIES: WinterActivity[] = [
       "Guided snowmobile rides over groomed mountain trails and powdery alpine meadows—beginner-friendly with solo or tandem machines and snow-rafting options.",
     highlightsJa:
       "ガイド先導で雪原を駆け抜けるスノーモービル体験。初めての方も安心のレクチャー付き、2人乗りやスノーラフティングも人気。",
+    mapsUrl: "https://maps.google.com/?q=Tangram+Ski+Circus+Nagano",
     featured: true,
   },
   {
@@ -99,6 +103,7 @@ export const WINTER_ACTIVITIES: WinterActivity[] = [
       "World-famous wild Japanese macaques soaking peacefully in steaming outdoor hot springs amidst deep Nagano snow. Pair with historic Shibu Onsen nearby.",
     highlightsJa:
       "雪の中で露天風呂につかる野生のニホンザルを間近で観察できる世界的名所。帰りは風情ある渋温泉の街歩きもおすすめ。",
+    mapsUrl: "https://maps.google.com/?q=Jigokudani+Monkey+Park+Nagano",
     featured: true,
   },
   {
@@ -118,6 +123,7 @@ export const WINTER_ACTIVITIES: WinterActivity[] = [
       "Fish for delicate wakasagi pond smelt from inside a cozy stove-heated cabin boat—no freezing required. Many docks fry your catch into fresh tempura afterward.",
     highlightsJa:
       "ストーブ完備の暖かいドーム船内から楽しむ冬の風物詩。釣ったわかさぎはその場で揚げたての天ぷらにできる船宿も。",
+    mapsUrl: "https://maps.google.com/?q=Lake+Nojiri+Shinano+Nagano",
   },
   {
     id: "w-kids-park",
@@ -136,6 +142,7 @@ export const WINTER_ACTIVITIES: WinterActivity[] = [
       "Fenced snow playground with a magic-carpet walkway, sledding lanes, snow tubing, snow striders, and snowmobile-towed banana rafting for all ages.",
     highlightsJa:
       "動く歩道付きのそりゲレンデやボーネルンド遊具、スノーラフティングなど、スキーをしないご家族やお子様も一日中満喫。",
+    mapsUrl: "https://maps.google.com/?q=Hotel+Tangram+Madarao",
   },
   {
     id: "w-kamakura",
@@ -154,6 +161,7 @@ export const WINTER_ACTIVITIES: WinterActivity[] = [
       "Twenty hand-carved snow igloos glowing with lanterns at dusk—reserve a private snow hut for steaming local Noroshi miso hotpot and rice balls.",
     highlightsJa:
       "約20基のかまくらが並ぶ幻想的な雪の里。かまくらの中で名物「のろし鍋」を味わう体験は冬の飯山ならでは（要予約）。",
+    mapsUrl: "https://maps.google.com/?q=Kamakura+no+Sato+Iiyama+Nagano",
   },
   {
     id: "w-nozawa-onsen",
@@ -172,6 +180,7 @@ export const WINTER_ACTIVITIES: WinterActivity[] = [
       "Stroll lantern-lit snowy lanes, dip into historic free-flowing sulfurous sotoyu bathhouses, taste soft-boiled onsen-tamago eggs, and dine at cozy izakayas.",
     highlightsJa:
       "13の無料外湯と湯けむり漂う温泉街。麻釜（おがま）の温泉玉子や信州そば、地元クラフトビール巡りも楽しめます。",
+    mapsUrl: "https://maps.google.com/?q=Nozawa+Onsen+Village+Nagano",
   },
   {
     id: "w-togakushi",
@@ -190,6 +199,7 @@ export const WINTER_ACTIVITIES: WinterActivity[] = [
       "Walk beneath towering 400-year-old snow-draped cedars leading to Zuishinmon Gate, then warm up with Nagano's famed hand-cut Togakushi soba noodles.",
     highlightsJa:
       "樹齢400年超の雪の杉並木と随神門は息を呑む神秘的な景色。散策後は日本三大そばの一つ「戸隠そば」でひと休み。",
+    mapsUrl: "https://maps.google.com/?q=Togakushi+Shrine+Okusha+Nagano",
   },
   {
     id: "w-obuse-sake",
@@ -208,6 +218,7 @@ export const WINTER_ACTIVITIES: WinterActivity[] = [
       "Try Madarao's own mineral-rich outdoor spring 10 minutes up the hill, or spend a relaxed storm-day afternoon in Obuse visiting Masuichi Sake Brewery & the Hokusai Museum.",
     highlightsJa:
       "車10分の斑尾高原温泉でのんびり湯浴み、または吹雪の日に小布施へ足を伸ばして北斎館や桝一市村酒造場・栗スイーツ巡り。",
+    mapsUrl: "https://maps.google.com/?q=Obuse+Nagano",
   },
   {
     id: "w-dining-tangram",
@@ -226,6 +237,7 @@ export const WINTER_ACTIVITIES: WinterActivity[] = [
       "Closest hot meal just up the lane from Shiki 4—seasonal Shinshu Japanese & Western buffet plus stylish Bar & Lounge 'THE GLADE' for après-ski drinks.",
     highlightsJa:
       "Shiki 4 から歩いてすぐ。信州食材の和洋バイキングや、スキー後に寛げるバー＆ラウンジ「THE GLADE」が楽しめます。",
+    mapsUrl: "https://maps.google.com/?q=Hotel+Tangram+Madarao",
     featured: true,
   },
   {
@@ -245,6 +257,7 @@ export const WINTER_ACTIVITIES: WinterActivity[] = [
       "Lively après-ski dining: Aki's Pub & Café for craft beer & burgers, Rudolph, hearty ramen shops, and cozy Nagano izakayas. Book dinner early during peak powder weeks!",
     highlightsJa:
       "クラフトビールやバーガーのパブ、ラーメン、地元居酒屋が集まる斑尾ビレッジ。ハイシーズンの夕食は早めのご予約がおすすめです。",
+    mapsUrl: "https://maps.google.com/?q=Akis+Pub+Cafe+Madarao",
   },
   {
     id: "w-dining-terrace",
@@ -263,6 +276,7 @@ export const WINTER_ACTIVITIES: WinterActivity[] = [
       "Sip hot cocoa or espresso 1,100 m up at Nojiriko Terrace overlooking Mt. Myoko, or drive 10 minutes down to Lake Nojiri for Guest House Lamp and handmade soba.",
     highlightsJa:
       "標高1,100mの野尻湖テラスで絶景カフェタイム、または車10分の野尻湖畔でLAMPや地元名物の手打ち信州そばランチを満喫。",
+    mapsUrl: "https://maps.google.com/?q=Nojiriko+Terrace+Tangram",
   },
 ];
 

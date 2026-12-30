@@ -57,6 +57,7 @@ export interface GreenActivity {
   hoursJa: string;
   highlightsEn: string;
   highlightsJa: string;
+  mapsUrl: string;
   featured?: boolean;
 }
 
@@ -359,6 +360,7 @@ export const GREEN_ACTIVITIES: GreenActivity[] = [
     hoursJa: "06:30〜16:00",
     highlightsEn: "Japan's most famous smallmouth bass lake. Boat rentals, tackle & English-friendly local guides available—best bite early morning.",
     highlightsJa: "日本屈指のスモールマウスバスの聖地。ボート・タックルレンタルやガイド予約も可能。朝マズメが狙い目。",
+    mapsUrl: "https://maps.google.com/?q=Lake+Nojiri+Shinano+Nagano",
     featured: true,
   },
   {
@@ -376,6 +378,7 @@ export const GREEN_ACTIVITIES: GreenActivity[] = [
     hoursJa: "09:00〜16:30",
     highlightsEn: "Easy walk-up trout pond at Tangram (gear included) for families, or quiet rowboat bass fishing on forest-ringed Kibō Lake.",
     highlightsJa: "徒歩6分のタングラム釣り堀は手ぶらで家族向け。車で12分の希望湖では静かな森の湖面でボート釣りが楽しめます。",
+    mapsUrl: "https://maps.google.com/?q=Kibo+Lake+Madarao+Nagano",
   },
   {
     id: "act-madarao-hike",
@@ -392,6 +395,7 @@ export const GREEN_ACTIVITIES: GreenActivity[] = [
     hoursJa: "日中（所要1.5〜3時間）",
     highlightsEn: "Ride Nojiriko Terrace Lift up to 1,100 m and hike 45 min to the summit, or explore 50+ km of beech-forest Shinetsu Trail & Furumi Marsh.",
     highlightsJa: "野尻湖テラスリフトで標高1,100mへ上がり山頂まで約45分。ブナ林の信越トレイルや古海湿原木道も充実。",
+    mapsUrl: "https://maps.google.com/?q=Mount+Madarao+Nagano",
     featured: true,
   },
   {
@@ -409,6 +413,7 @@ export const GREEN_ACTIVITIES: GreenActivity[] = [
     hoursJa: "早朝〜夕方",
     highlightsEn: "Walk beneath towering 400-year-old cedars to Okusha Shrine, reflect at Mirror Pond (Kagami-ike), and finish with famous Togakushi soba.",
     highlightsJa: "樹齢400年超の杉並木を抜ける奥社参道と鏡池の絶景ハイク。名物の戸隠そばランチも外せません。",
+    mapsUrl: "https://maps.google.com/?q=Togakushi+Shrine+Okusha+Nagano",
   },
   {
     id: "act-lake-cycling",
@@ -425,6 +430,7 @@ export const GREEN_ACTIVITIES: GreenActivity[] = [
     hoursJa: "1〜3時間（ロード・Eバイク）",
     highlightsEn: "Shaded lakeside pavement loop with coffee stops and Mt. Myoko views, or climb Route 504 up to Madarao Plateau. E-bike rentals nearby.",
     highlightsJa: "湖畔の爽快16km周回コースや県道504号のヒルクライム。周辺のEバイクレンタルで坂道も快適。",
+    mapsUrl: "https://maps.google.com/?q=Lake+Nojiri+Shinano+Nagano",
     featured: true,
   },
   {
@@ -442,6 +448,7 @@ export const GREEN_ACTIVITIES: GreenActivity[] = [
     hoursJa: "09:00〜16:00",
     highlightsEn: "Quiet beech-forest gravel roads around Madarao & Kurohime, plus gondola-served downhill MTB trails at Nozawa Onsen (45 min).",
     highlightsJa: "斑尾・黒姫の静かな林道グラベルに加え、車で45分の野沢温泉ではゴンドラ利用のダウンヒルMTBも楽しめます。",
+    mapsUrl: "https://maps.google.com/?q=Madarao+Kogen+Nagano",
   },
   {
     id: "act-terrace",
@@ -458,6 +465,7 @@ export const GREEN_ACTIVITIES: GreenActivity[] = [
     hoursJa: "09:00〜16:00",
     highlightsEn: "10-minute chairlift ride to a wooden sky deck overlooking Lake Nojiri & Mt. Myoko—coffee, soft-serve, and prime autumn foliage views.",
     highlightsJa: "リフト10分で標高1,100mの展望テラスへ。野尻湖と妙高連山を望む絶景カフェ＆紅葉スポット。",
+    mapsUrl: "https://maps.google.com/?q=Nojiriko+Terrace+Tangram",
     featured: true,
   },
   {
@@ -475,6 +483,7 @@ export const GREEN_ACTIVITIES: GreenActivity[] = [
     hoursJa: "08:30〜17:00",
     highlightsEn: "Glass-calm morning paddles, guided kayak tours, wake-surfing, or a relaxing sightseeing boat across to Biwajima Island.",
     highlightsJa: "朝凪のSUP・カヤックツアーから琵琶島を巡る遊覧船まで、高原湖の水上アクティビティが充実。",
+    mapsUrl: "https://maps.google.com/?q=Lake+Nojiri+Shinano+Nagano",
   },
   {
     id: "act-golf",
@@ -491,6 +500,7 @@ export const GREEN_ACTIVITIES: GreenActivity[] = [
     hoursJa: "08:00〜16:30",
     highlightsEn: "18-hole highland golf right next door, summer lavender & lily blooms (Jul–Aug), Super Bobsled coaster, zip-line & putter golf.",
     highlightsJa: "徒歩6分で18ホール高原ゴルフ、7〜8月のラベンダー＆ゆり園、スーパーボブスレーやパターゴルフまで完結。",
+    mapsUrl: "https://maps.google.com/?q=Hotel+Tangram+Madarao",
   },
   {
     id: "act-onsen",
@@ -507,6 +517,7 @@ export const GREEN_ACTIVITIES: GreenActivity[] = [
     hoursJa: "日帰り 12:00〜21:00",
     highlightsEn: "Unwind after hiking or cycling at Hotel Tangram's open-air onsen (6 min walk), Akakura's volcanic baths (25 min), or Nozawa's 13 public baths.",
     highlightsJa: "徒歩6分のタングラム露天風呂のほか、赤倉温泉（25分）や野沢温泉の外湯めぐり（45分）も日帰りで満喫。",
+    mapsUrl: "https://maps.google.com/?q=Hotel+Tangram+Madarao",
   },
   {
     id: "act-dining-tangram",
@@ -523,6 +534,7 @@ export const GREEN_ACTIVITIES: GreenActivity[] = [
     hoursJa: "9:30〜21:00",
     highlightsEn: "Morning coffee above the clouds at Nojiriko Terrace Lounge, lakeside burgers at Guest House Lamp, handmade Shinshu soba, and evening buffet or cocktails at Hotel Tangram.",
     highlightsJa: "雲の上の絶景カフェ「野尻湖テラス」、湖畔のLAMPや手打ち信州そばランチ、夜は徒歩6分のホテルタングラムでお食事やバーラウンジ。",
+    mapsUrl: "https://maps.google.com/?q=Hotel+Tangram+Madarao",
   },
   {
     id: "act-dining-tsuruya",
@@ -539,6 +551,7 @@ export const GREEN_ACTIVITIES: GreenActivity[] = [
     hoursJa: "ツルヤ 9:30〜20:00",
     highlightsEn: "Stock the Shiki 4 kitchen with fresh Nagano peaches, Shinshu wine, craft beer & wagyu at Tsuruya Iiyama, or enjoy Obuse chestnut sweets and historic brewery lunches.",
     highlightsJa: "長野名物スーパー「ツルヤ」で信州ワインや旬の果物・地元食材を買い出してシャレーで自炊、または小布施の栗スイーツ＆蔵元ランチへ。",
+    mapsUrl: "https://maps.google.com/?q=Tsuruya+Iiyama+Nagano",
   },
 ];
 

@@ -14,6 +14,7 @@ export interface ChaletDiningSpot {
   hoursJa: string;
   noteEn: string;
   noteJa: string;
+  mapsUrl: string;
 }
 
 export interface ChaletEssentialItem {
@@ -38,6 +39,7 @@ export const CHALET_DINING: ChaletDiningSpot[] = [
       "Closest hot meal right up the lane from Shiki 4—Japanese & Western seasonal buffet plus Bar & Lounge 'THE GLADE' for evening drinks.",
     noteJa:
       "Shiki 4 から歩いてすぐ。信州食材の和洋バイキングや、食後にゆったり寛げるバー＆ラウンジ「THE GLADE」も併設。",
+    mapsUrl: "https://maps.google.com/?q=Hotel+Tangram+Madarao",
   },
   {
     id: "d-terrace",
@@ -52,6 +54,7 @@ export const CHALET_DINING: ChaletDiningSpot[] = [
       "Panoramic mountain café perched above Lake Nojiri & Mt. Myoko—ideal for mid-morning espresso, hot cocoa, or lunch with a view.",
     noteJa:
       "野尻湖と妙高連山を見渡す絶景カフェ。滑走の合間のホットドリンクやグリーンシーズンの展望ランチに最高です。",
+    mapsUrl: "https://maps.google.com/?q=Nojiriko+Terrace+Tangram",
   },
   {
     id: "d-madarao-village",
@@ -66,6 +69,7 @@ export const CHALET_DINING: ChaletDiningSpot[] = [
       "Cozy mountain village dining: Aki's Pub & Café for burgers & craft beer, local ramen shops, izakayas, and wine bars. Reserve dinner early during Dec–Feb!",
     noteJa:
       "斑尾高原中心部には人気のパブやラーメン店、地元居酒屋が点在。12〜2月のピーク期は夕食の事前予約がおすすめです。",
+    mapsUrl: "https://maps.google.com/?q=Akis+Pub+Cafe+Madarao",
   },
   {
     id: "d-nojiri-cafes",
@@ -80,6 +84,7 @@ export const CHALET_DINING: ChaletDiningSpot[] = [
       "Relaxed lakeside dining, specialty coffee, burgers at Guest House Lamp, and hand-cut Nagano soba overlooking Lake Nojiri.",
     noteJa:
       "ゲストハウスLAMPのレストランや湖畔カフェ、地元名物の手打ち信州そばなど、ドライブがてらのランチにぴったり。",
+    mapsUrl: "https://maps.google.com/?q=Guest+House+LAMP+Nojiri",
   },
   {
     id: "d-tsuruya",
@@ -94,6 +99,7 @@ export const CHALET_DINING: ChaletDiningSpot[] = [
       "Nagano's famous gourmet supermarket for fresh sashimi, wagyu, Shinshu sake, local apple juice, and chalet breakfast supplies—plus 24h convenience stores along the Iiyama route.",
     noteJa:
       "長野県民に愛されるご当地スーパー「ツルヤ」は品揃え抜群。信州ワイン・地酒・新鮮食材の買い出しに最適です。",
+    mapsUrl: "https://maps.google.com/?q=Tsuruya+Iiyama+Nagano",
   },
 ];
 
