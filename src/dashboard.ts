@@ -3674,12 +3674,12 @@ export function renderDashboardHtml(): string {
     </div>
     <div class="topbar-inner">
       <div class="brand">
-        <a
+        <button
+          type="button"
           class="brand-logo-link"
-          href="https://maisondekuma.com"
-          target="_blank"
-          rel="noreferrer"
-          aria-label="Maison de Kuma"
+          id="brand-logo-btn"
+          aria-label="Shiki 4 · Maison de Kuma Home"
+          style="appearance:none;border:none;background:transparent;padding:0;cursor:pointer;"
         >
           <img
             class="brand-logo"
@@ -3688,16 +3688,10 @@ export function renderDashboardHtml(): string {
             width="400"
             height="350"
           />
-        </a>
+        </button>
         <div class="brand-text">
           <div class="brand-eyebrow-row">
-            <a
-              class="brand-family"
-              id="brand-family"
-              href="https://www.snowballjapan.com/properties"
-              target="_blank"
-              rel="noreferrer"
-            >Part of the Snowball Family</a>
+            <span class="brand-family" id="brand-family">Part of the Snowball Family</span>
           </div>
           <h1 id="app-title">Shiki 4 · Maison de Kuma</h1>
           <div class="brand-sub">
@@ -3794,7 +3788,6 @@ export function renderDashboardHtml(): string {
           <div id="trail-map-controls" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;">
             <button type="button" class="btn" id="back-home-map-btn">&larr; Mt. Madarao Map</button>
             <span class="map-hint" id="trail-map-hint">Tap any trail or lift for difficulty &amp; elevation</span>
-            <a id="trail-map-open-link" class="status-link-btn kiosk-hide" href="https://openskimap.org/" target="_blank" rel="noreferrer">Open Full Map &#8599;</a>
           </div>
         </div>
       </div>
@@ -3926,13 +3919,10 @@ export function renderDashboardHtml(): string {
 
     <footer class="footer">
       <div id="footer-credit">
-        Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> (JMA MSM, ECMWF, GFS) and Japan Meteorological Agency AMeDAS. Personal use.
+        Maison de Kuma · Snowball Japan · Weather data by Open-Meteo (JMA MSM, ECMWF, GFS) and JMA AMeDAS.
       </div>
       <div>
-        API: <a href="/api/dashboard">/api/dashboard</a> &middot;
-        <a href="/api/status">/api/status</a> &middot;
-        <a href="/api/forecast?resort=madarao">/api/forecast?resort=madarao</a> &middot;
-        <a href="/api/observations">/api/observations</a>
+        Shiki 4 · Maison de Kuma · Madarao, Nagano
       </div>
     </footer>
   </div>
@@ -4170,7 +4160,7 @@ export function renderDashboardHtml(): string {
         hideMap: "Hide",
         showMap: "Show Map",
         footerCredit:
-          '<a href="https://maisondekuma.com" target="_blank" rel="noreferrer">Maison de Kuma</a> · <a href="https://www.snowballjapan.com/properties" target="_blank" rel="noreferrer">Snowball Japan</a> &middot; Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> (JMA MSM, ECMWF, GFS) and JMA AMeDAS.',
+          "Maison de Kuma · Snowball Japan · Weather data by Open-Meteo (JMA MSM, ECMWF, GFS) and JMA AMeDAS.",
         pref: {
           Nagano: "Nagano",
           Niigata: "Niigata",
@@ -4361,7 +4351,7 @@ export function renderDashboardHtml(): string {
         hideMap: "隠す",
         showMap: "マップを表示",
         footerCredit:
-          '<a href="https://maisondekuma.com/ja" target="_blank" rel="noreferrer">メゾン・ド・クマ</a> · <a href="https://www.snowballjapan.com/properties" target="_blank" rel="noreferrer">Snowball Japan</a>・気象データ：<a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>（気象庁MSM・ECMWF・GFS）および気象庁アメダス・各スキー場公式情報',
+          "メゾン・ド・クマ · Snowball Japan・気象データ：Open-Meteo（気象庁MSM・ECMWF・GFS）および気象庁アメダス・各スキー場公式情報",
         pref: {
           Nagano: "長野",
           Niigata: "新潟",
@@ -4865,8 +4855,6 @@ export function renderDashboardHtml(): string {
 
       document.getElementById("back-home-map-btn").innerHTML = "&larr; " + escapeHtml(t.backHomeMap);
       document.getElementById("trail-map-hint").textContent = t.trailMapHint;
-      document.getElementById("trail-map-open-link").innerHTML =
-        escapeHtml(t.openFullMap) + " &#8599;";
       const snowLayerBtn = document.querySelector('[data-layer="snowAccu"]');
       if (snowLayerBtn) {
         snowLayerBtn.textContent = t.mapSnow;
@@ -7940,10 +7928,6 @@ export function renderDashboardHtml(): string {
       document.getElementById("map-resort-pill").textContent = useCustomMap
         ? (state.lang === "ja" ? "斑尾高原 + タングラム" : "Madarao + Tangram")
         : resortPrimaryName(summary.resort) + " · " + prefLabel(summary.resort.prefecture);
-      document.getElementById("trail-map-open-link").href = buildOpenSkiMapUrl(
-        summary.resort,
-        false
-      );
 
       mapLayersEl.style.display = isTrails ? "none" : "inline-flex";
       customMapControlsEl.style.display = useCustomMap ? "inline-flex" : "none";
@@ -9800,11 +9784,6 @@ export function renderDashboardHtml(): string {
         " " +
         fetchedFmt +
         " JST</span>" +
-        '<a class="status-link-btn kiosk-hide" href="' +
-        escapeHtml(ops.sourceUrl) +
-        '" target="_blank" rel="noreferrer">' +
-        escapeHtml(t.officialBoard) +
-        " &#8599;</a>" +
         "</div>" +
         "</div>" +
         '<div class="ops-body">' +
@@ -10824,6 +10803,16 @@ export function renderDashboardHtml(): string {
     function closeWelcomeModal() {
       if (!welcomeModalBackdrop) return;
       welcomeModalBackdrop.classList.remove("open");
+    }
+
+    const brandLogoBtnEl = document.getElementById("brand-logo-btn");
+    if (brandLogoBtnEl) {
+      brandLogoBtnEl.addEventListener("click", () => {
+        state.selectedGreenTripId = null;
+        setActiveTab("forecast");
+        selectResort(DEFAULT_RESORT_ID, false);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
     }
 
     const welcomeBtnEl = document.getElementById("welcome-btn");
