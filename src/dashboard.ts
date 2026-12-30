@@ -86,33 +86,33 @@ export function renderDashboardHtml(): string {
 
     :root[data-theme="dark"] {
       color-scheme: dark;
-      /* Night mode: Kuma Navy & Hinoki Gold (low-glare chalet evening) */
-      --bg: #111822;
-      --surface: #18222f;
-      --surface-subtle: #1f2c3d;
-      --surface-hover: #2b3d52;
-      --border: #2c3b4e;
-      --border-strong: #41556e;
+      /* Night mode: Warm Alpine Cedar, Kuma Navy & Hinoki Lamplight */
+      --bg: #12171e;
+      --surface: #1a222d;
+      --surface-subtle: #222c3a;
+      --surface-hover: #2d3b4e;
+      --border: rgba(205, 174, 114, 0.17);
+      --border-strong: rgba(205, 174, 114, 0.36);
 
-      --ink: #f9f8f6;
-      --ink-secondary: #cbc5bb;
-      --ink-muted: #8f99a6;
+      --ink: #f9f7f2;
+      --ink-secondary: #cfc7ba;
+      --ink-muted: #989fa8;
 
-      --gold: #cdae72;
-      --gold-deep: #e0c48b;
-      --gold-tint: rgba(184, 151, 99, 0.16);
-      --gold-tint-strong: rgba(184, 151, 99, 0.34);
+      --gold: #d2b377;
+      --gold-deep: #e6cb94;
+      --gold-tint: rgba(205, 174, 114, 0.16);
+      --gold-tint-strong: rgba(205, 174, 114, 0.34);
 
       --snow: #8bb4dc;
-      --snow-deep: #c4ddf4;
+      --snow-deep: #c7dff5;
       --snow-tint: rgba(139, 180, 220, 0.15);
       --snow-tint-strong: rgba(139, 180, 220, 0.3);
 
       --freeze: #75b8ae;
       --freeze-tint: rgba(117, 184, 174, 0.15);
 
-      --warn: #d8a962;
-      --warn-tint: rgba(216, 169, 98, 0.16);
+      --warn: #dfa960;
+      --warn-tint: rgba(223, 169, 96, 0.17);
 
       --rain: #d98276;
       --rain-tint: rgba(217, 130, 118, 0.16);
@@ -139,9 +139,320 @@ export function renderDashboardHtml(): string {
     :root[data-theme="dark"] html,
     :root[data-theme="dark"] body {
       background:
-        radial-gradient(ellipse 64% 38% at 16% -8%, rgba(205, 174, 114, 0.12), transparent 58%),
-        radial-gradient(ellipse 58% 36% at 86% 2%, rgba(92, 148, 206, 0.11), transparent 58%),
+        radial-gradient(ellipse 60% 44% at 18% -6%, rgba(218, 166, 98, 0.14), transparent 60%),
+        radial-gradient(ellipse 54% 38% at 82% 6%, rgba(196, 132, 74, 0.08), transparent 58%),
+        radial-gradient(ellipse 46% 36% at 50% 100%, rgba(205, 174, 114, 0.07), transparent 62%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(232, 200, 146, 0.012) 0px,
+          rgba(232, 200, 146, 0.012) 2px,
+          transparent 2px,
+          transparent 14px
+        ),
         var(--bg);
+    }
+
+    :root[data-theme="dark"] .home-card,
+    :root[data-theme="dark"] .section-panel,
+    :root[data-theme="dark"] .green-activity-card {
+      box-shadow:
+        inset 0 1px 0 rgba(235, 205, 150, 0.09),
+        0 8px 24px rgba(8, 11, 16, 0.28);
+    }
+
+    /* Cozy Evening Mode accent on Kuma-chan concierge banner */
+    .alert-bar.evening-mode {
+      border-color: rgba(226, 162, 88, 0.48);
+      background:
+        radial-gradient(ellipse 48% 120% at 12% 50%, rgba(224, 146, 72, 0.14), transparent 70%),
+        linear-gradient(135deg, rgba(44, 34, 28, 0.36) 0%, var(--surface) 62%);
+    }
+
+    :root[data-theme="light"] .alert-bar.evening-mode {
+      background:
+        radial-gradient(ellipse 48% 120% at 12% 50%, rgba(224, 156, 86, 0.16), transparent 70%),
+        linear-gradient(135deg, #fbf4ea 0%, var(--surface) 65%);
+      border-color: rgba(196, 134, 68, 0.45);
+    }
+
+    .evening-pill {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(232, 164, 88, 0.55);
+      background: rgba(224, 136, 62, 0.18);
+      color: #f4c686;
+      font-family: inherit;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: background-color 150ms ease, transform 150ms ease;
+    }
+
+    :root[data-theme="light"] .evening-pill {
+      color: #8f4e18;
+      background: rgba(224, 148, 72, 0.16);
+      border-color: rgba(186, 114, 48, 0.45);
+    }
+
+    .evening-pill:hover {
+      background: rgba(224, 136, 62, 0.28);
+      transform: translateY(-1px);
+    }
+
+    /* Personal Host Welcome Letter inside Chalet Guide */
+    .welcome-note-card {
+      position: relative;
+      background:
+        radial-gradient(ellipse 70% 90% at 96% 8%, rgba(212, 174, 114, 0.14), transparent 65%),
+        var(--surface-subtle);
+      border: 1px solid rgba(205, 174, 114, 0.48);
+      border-left: 3px solid var(--gold);
+      border-radius: 14px;
+      padding: 15px 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .welcome-note-eyebrow {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--gold-deep);
+    }
+
+    .welcome-note-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.32rem;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.18;
+    }
+
+    .welcome-note-body {
+      margin: 0;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      color: var(--ink-secondary);
+    }
+
+    .welcome-note-sign {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 0.96rem;
+      color: var(--gold-deep);
+      margin-top: 2px;
+    }
+
+    /* Personal House Pick callout inside Dining cards */
+    .house-note-quote {
+      margin-top: 4px;
+      padding: 6px 10px;
+      border-left: 2px solid var(--gold);
+      border-radius: 0 8px 8px 0;
+      background: rgba(205, 174, 114, 0.09);
+      font-size: 0.78rem;
+      font-style: italic;
+      line-height: 1.45;
+      color: var(--gold-deep);
+    }
+
+    :root[data-theme="light"] .house-note-quote {
+      background: rgba(184, 151, 99, 0.12);
+      color: #7c5c30;
+    }
+
+    /* =====================================================================
+       COZY FIRESIDE HEARTH MODE (Kuma-chan by the Chalet Fireplace)
+       ===================================================================== */
+    .hearth-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 24px 28px;
+      background:
+        radial-gradient(ellipse 68% 58% at 50% 56%, rgba(232, 134, 48, 0.24), rgba(138, 62, 24, 0.08) 46%, rgba(12, 16, 23, 0.96) 78%),
+        linear-gradient(180deg, #0f141c 0%, #171412 52%, #110e0d 100%);
+      color: #f9f6ef;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 420ms ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .hearth-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .hearth-ambient-glow {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 46% 52%, rgba(246, 156, 62, 0.22), transparent 56%);
+      animation: hearthRoomPulse 3.6s ease-in-out infinite alternate;
+    }
+
+    @keyframes hearthRoomPulse {
+      0% { opacity: 0.72; transform: scale(0.98); }
+      50% { opacity: 1; transform: scale(1.03); }
+      100% { opacity: 0.82; transform: scale(1); }
+    }
+
+    .hearth-stage {
+      position: relative;
+      z-index: 1;
+      width: min(940px, 95vw);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .hearth-scene-svg {
+      width: 100%;
+      max-height: 54vh;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 18px 40px rgba(0, 0, 0, 0.65));
+    }
+
+    .hearth-flame-outer {
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      animation: flameDanceA 1.65s ease-in-out infinite alternate;
+    }
+
+    .hearth-flame-mid {
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      animation: flameDanceB 1.25s ease-in-out infinite alternate;
+    }
+
+    .hearth-flame-core {
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      animation: flameDanceC 0.95s ease-in-out infinite alternate;
+    }
+
+    @keyframes flameDanceA {
+      0% { transform: scaleY(0.94) scaleX(1.03) skewX(-2deg); }
+      50% { transform: scaleY(1.07) scaleX(0.96) skewX(2.5deg); }
+      100% { transform: scaleY(0.98) scaleX(1.02) skewX(-1.5deg); }
+    }
+
+    @keyframes flameDanceB {
+      0% { transform: scaleY(1.05) scaleX(0.95) skewX(2deg); }
+      100% { transform: scaleY(0.92) scaleX(1.04) skewX(-2.5deg); }
+    }
+
+    @keyframes flameDanceC {
+      0% { transform: scaleY(0.95) scaleX(1.02); opacity: 0.9; }
+      100% { transform: scaleY(1.08) scaleX(0.96); opacity: 1; }
+    }
+
+    .hearth-ember {
+      animation: emberRise var(--edur, 3.2s) ease-out infinite;
+      animation-delay: var(--edel, 0s);
+    }
+
+    @keyframes emberRise {
+      0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0; }
+      18% { opacity: 0.95; }
+      85% { opacity: 0.55; }
+      100% { transform: translate3d(var(--edrift, 10px), -54px, 0) scale(0.35); opacity: 0; }
+    }
+
+    .hearth-steam {
+      animation: steamRise var(--sdur, 3.4s) ease-in-out infinite;
+      animation-delay: var(--sdel, 0s);
+    }
+
+    @keyframes steamRise {
+      0% { transform: translate3d(0, 4px, 0); opacity: 0; }
+      35% { opacity: 0.65; }
+      100% { transform: translate3d(4px, -18px, 0); opacity: 0; }
+    }
+
+    .hearth-win-flake {
+      animation: winFlakeFall var(--wdur, 6.5s) linear infinite;
+      animation-delay: var(--wdel, 0s);
+    }
+
+    @keyframes winFlakeFall {
+      0% { transform: translate3d(0, -10px, 0); opacity: 0; }
+      18% { opacity: 0.85; }
+      84% { opacity: 0.72; }
+      100% { transform: translate3d(14px, 118px, 0); opacity: 0; }
+    }
+
+    .hearth-info-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 14px 26px;
+      text-align: center;
+    }
+
+    .hearth-clock {
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 5.2vw, 3.6rem);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: #fbf4e6;
+      line-height: 1;
+      text-shadow: 0 2px 20px rgba(236, 158, 72, 0.35);
+    }
+
+    .hearth-date {
+      font-size: 0.86rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #d8bc84;
+      margin-top: 4px;
+    }
+
+    .hearth-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .hearth-chip {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(34, 28, 24, 0.72);
+      border: 1px solid rgba(214, 174, 112, 0.38);
+      font-size: 0.86rem;
+      color: #f3eadc;
+      backdrop-filter: blur(6px);
+    }
+
+    .hearth-chip strong {
+      color: #f4cb88;
+      font-weight: 700;
+    }
+
+    .hearth-wake-hint {
+      font-size: 0.78rem;
+      letter-spacing: 0.09em;
+      color: rgba(235, 222, 200, 0.62);
+      margin-top: 2px;
     }
 
     .num {
@@ -3220,6 +3531,7 @@ export function renderDashboardHtml(): string {
           <button type="button" data-temp-unit="F" aria-pressed="false">&deg;F</button>
         </div>
 
+        <button type="button" class="btn btn-icon" id="hearth-btn">Hearth</button>
         <button type="button" class="btn btn-icon" id="theme-toggle">Light</button>
         <button type="button" class="btn btn-icon" id="refresh-btn">Refresh</button>
       </div>
@@ -3450,6 +3762,21 @@ export function renderDashboardHtml(): string {
       </div>
       <div class="drawer-body" id="chalet-drawer-body"></div>
     </aside>
+  </div>
+
+  <div class="hearth-overlay" id="hearth-overlay" role="dialog" aria-modal="true" aria-label="Cozy Chalet Fireside Mode">
+    <div class="hearth-ambient-glow" aria-hidden="true"></div>
+    <div class="hearth-stage">
+      <div id="hearth-scene-mount" style="width:100%;"></div>
+      <div class="hearth-info-row">
+        <div>
+          <div class="hearth-clock num" id="hearth-clock">--:--</div>
+          <div class="hearth-date" id="hearth-date">Shiki 4 · Maison de Kuma</div>
+        </div>
+        <div class="hearth-metrics" id="hearth-metrics"></div>
+      </div>
+      <div class="hearth-wake-hint" id="hearth-wake-hint">Shiki 4 · Maison de Kuma — Tap anywhere to wake dashboard</div>
+    </div>
   </div>
 
   <script>
@@ -4048,6 +4375,8 @@ export function renderDashboardHtml(): string {
           return "<svg " + s + '><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="3" height="3"/><line x1="21" y1="14" x2="21" y2="21"/><line x1="14" y1="21" x2="18" y2="21"/></svg>';
         case "home":
           return "<svg " + s + '><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10v9.5a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V10" fill="currentColor" fill-opacity="0.12"/><path d="M10 20.5v-6h4v6"/></svg>';
+        case "flame":
+          return "<svg " + s + '><path d="M12.3 2.8c.5 3.6-2.4 5.2-2.4 8.2 0 1.4 1 2.4 2.2 2.4 1.6 0 2.5-1.4 2.3-3.2 2.2 1.6 3.6 4 3.6 6.5a6 6 0 0 1-12 0c0-3.3 2.1-5.8 4.2-8.2.9-1 1.7-2.6 2.1-5.7z" fill="currentColor" fill-opacity="0.22"/></svg>';
         default:
           return "";
       }
@@ -4184,6 +4513,11 @@ export function renderDashboardHtml(): string {
       if (chaletGuideBtn) {
         chaletGuideBtn.innerHTML =
           uiIcon("home", 14) + "<span>" + escapeHtml(isJa ? "ご滞在案内" : "Chalet Guide") + "</span>";
+      }
+      const hearthBtn = document.getElementById("hearth-btn");
+      if (hearthBtn) {
+        hearthBtn.innerHTML =
+          uiIcon("flame", 14) + "<span>" + escapeHtml(isJa ? "暖炉モード" : "Hearth") + "</span>";
       }
       const mapQrShortcut = document.getElementById("map-qr-shortcut-btn");
       if (mapQrShortcut) {
@@ -4849,11 +5183,26 @@ export function renderDashboardHtml(): string {
         (d) => !d.seasons || d.seasons.includes(seasonKey)
       );
 
+      const welcomeNoteHtml =
+        '<div class="welcome-note-card">' +
+          '<div class="welcome-note-eyebrow">' + escapeHtml(isJa ? "ホストからのご挨拶" : "A Note From Home") + "</div>" +
+          '<h3 class="welcome-note-title">' + escapeHtml(isJa ? "私たちの山の家へようこそ" : "Welcome to Our Mountain Home") + "</h3>" +
+          '<p class="welcome-note-body">' +
+            escapeHtml(
+              isJa
+                ? "ブーツを脱いで、お湯を沸かして、Shiki 4 でご自宅のようにくつろいでお過ごしください。滑走や散策のあとは檜風呂と暖炉のぬくもりで、斑尾での毎日を思い思いのペースでお楽しみください。"
+                : "Kick off your boots, put the kettle on, and make yourself completely at home at Shiki 4. After the lifts close, draw a hot hinoki bath, warm up by the hearth, and enjoy Madarao at your own unhurried pace."
+            ) +
+          "</p>" +
+          '<div class="welcome-note-sign">' + escapeHtml(isJa ? "— メゾン・ド・クマ · Shiki 4（Snowball Family）" : "— Maison de Kuma · Shiki 4, Snowball Family") + "</div>" +
+        "</div>";
+
       const diningHtml = seasonalDining
         .map(
           (d) => {
             const isFav = green ? d.featuredGreen : d.featuredWinter;
             const cuisine = isJa ? d.cuisineJa : d.cuisineEn;
+            const houseNote = isJa ? d.houseNoteJa : d.houseNoteEn;
             return (
               '<div class="dining-item clickable" data-guide-dining="' + d.id + '">' +
                 '<div class="dining-item-head">' +
@@ -4867,6 +5216,9 @@ export function renderDashboardHtml(): string {
                   ? '<div style="font-size:0.75rem;font-weight:600;color:var(--gold-deep);margin-top:-2px;">' + escapeHtml(cuisine) + "</div>"
                   : "") +
                 '<div class="dining-item-note">' + escapeHtml(isJa ? d.noteJa : d.noteEn) + "</div>" +
+                (houseNote
+                  ? '<div class="house-note-quote">&#8220;' + escapeHtml(houseNote) + "&#8221;</div>"
+                  : "") +
                 '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:2px;">' +
                   '<span class="green-tag family">' + escapeHtml(catLabels[d.category] || d.category) + "</span>" +
                   '<span class="green-tag num">' + escapeHtml(isJa ? d.hoursJa : d.hoursEn) + "</span>" +
@@ -4898,6 +5250,7 @@ export function renderDashboardHtml(): string {
         "</div>";
 
       document.getElementById("chalet-drawer-body").innerHTML =
+        welcomeNoteHtml +
         '<div class="drawer-qr-grid">' + wifiCardHtml + phoneMapCardHtml + "</div>" +
         emilyDrawerNote +
         '<div class="road-advisory-card ' + (isIcyRoad ? "icy" : "") + '">' +
@@ -5204,6 +5557,7 @@ export function renderDashboardHtml(): string {
         hour12: false,
       });
       document.getElementById("jst-clock").textContent = fmt.format(now) + " JST";
+      if (typeof updateHearthReadout === "function") updateHearthReadout();
     }
     updateClock();
     setInterval(updateClock, 30000);
@@ -5375,6 +5729,8 @@ export function renderDashboardHtml(): string {
 
       renderTopbarAmbient();
       renderHeaderKuma();
+      if (typeof updateHearthReadout === "function") updateHearthReadout();
+      if (hearthOpen && typeof renderHearthScene === "function") renderHearthScene();
       renderAlertBanner();
       renderHomeMountains();
       renderDetailForecast();
@@ -7519,8 +7875,26 @@ export function renderDashboardHtml(): string {
 
     const kumaPeekBtn = document.getElementById("kuma-peek-btn");
     if (kumaPeekBtn) {
-      kumaPeekBtn.addEventListener("click", triggerKumaHeaderGreeting);
+      kumaPeekBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        triggerKumaHeaderGreeting();
+      });
     }
+
+    // Clicking anywhere outside Kuma-chan immediately dismisses his speech bubble
+    document.addEventListener("click", (e) => {
+      const slot = document.getElementById("kuma-peek-slot");
+      const bubble = document.getElementById("kuma-bubble");
+      const btn = document.getElementById("kuma-peek-btn");
+      if (!bubble || !bubble.classList.contains("show")) return;
+      if (slot && slot.contains(e.target)) return;
+      bubble.classList.remove("show");
+      if (btn) btn.classList.remove("is-greeting");
+      if (kumaBubbleTimer) {
+        clearTimeout(kumaBubbleTimer);
+        kumaBubbleTimer = null;
+      }
+    });
 
     const MINI_SNOWFLAKE_SVG =
       '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">' +
@@ -7618,28 +7992,39 @@ export function renderDashboardHtml(): string {
       return nowJst.getHours();
     }
 
+    function isChaletEvening(green) {
+      const nowJst = new Date(
+        new Date().toLocaleString("en-US", { timeZone: "Asia/Tokyo" })
+      );
+      const mins = nowJst.getHours() * 60 + nowJst.getMinutes();
+      return green ? mins >= 17 * 60 + 30 || mins < 4 * 60 : mins >= 16 * 60 + 30 || mins < 4 * 60;
+    }
+
     function getKumaConciergeMessage(tangram, green) {
       const isJa = state.lang === "ja";
       const hr = getJstHour();
+      const evening = isChaletEvening(green);
       const mid = tangram.bands.mid;
       const s24 = snowVal(mid.totals, "next24hSnowCm");
       const rain24 = mid.totals?.next24hRainMm ?? 0;
 
       const liveWhisper = green
-        ? (rain24 >= 8
+        ? (evening
+            ? (isJa ? "くまちゃんメモ：高原の涼しい夜。檜風呂でゆったり温まって、明日の野尻湖やトレッキングを計画しよう。" : "Kuma-chan's Note: Cool alpine evening at Shiki 4 — enjoy the hinoki bath and unwind for tomorrow's lake & trail plans.")
+            : rain24 >= 8
             ? (isJa ? "くまちゃんメモ：雨の日はタングラム温泉や小布施の栗スイーツ＆酒蔵めぐりが最高です。" : "Kuma-chan's Note: Cozy rainy day—perfect for Tangram Onsen or Obuse sake & chestnut cafés.")
             : hr < 11
             ? (isJa ? "くまちゃんメモ：朝の野尻湖は鏡のように穏やか。SUPやバス釣りのゴールデンタイム！" : "Kuma-chan's Note: Lake Nojiri is glass-calm this morning—prime window for SUP or bass fishing!")
-            : hr < 16
-            ? (isJa ? "くまちゃんメモ：野尻湖テラスの観光リフトで1,100mの絶景コーヒーはいかが？" : "Kuma-chan's Note: Ride the scenic lift up to Nojiriko Terrace (1,100 m) for coffee above the lake.")
-            : (isJa ? "くまちゃんメモ：高原の夕暮れ時。地図に隠れた12種類の動物を全部見つけられるかな？" : "Kuma-chan's Note: Golden evening on the deck—see if you can spot all 12 hidden creatures on the map!"))
-        : (s24 >= 20
+            : (isJa ? "くまちゃんメモ：野尻湖テラスの観光リフトで1,100mの絶景コーヒーはいかが？" : "Kuma-chan's Note: Ride the scenic lift up to Nojiriko Terrace (1,100 m) for coffee above the lake."))
+        : (evening
+            ? (s24 >= 10
+                ? (isJa ? "くまちゃんメモ：本日のリフト営業終了。今夜から " + fmtCm(s24) + "cm の降雪予報！檜風呂で温まって明朝のファーストチェアに備えよう。" : "Kuma-chan's Note: Lifts are wrapped & " + fmtCm(s24) + " cm is moving in overnight — soak in the hinoki bath tonight, tomorrow morning looks magic!")
+                : (isJa ? "くまちゃんメモ：お疲れさまでした！檜風呂や暖炉でゆっくり温まったら、ルドルフやどんぐり亭、タングラム THE GLADE で素敵な夜を。" : "Kuma-chan's Note: Lifts are wrapped for the day — draw the hinoki ofuro, light the fire, and check tonight's dinner picks (Rudolf, Donguri-tei & THE GLADE)."))
+            : s24 >= 20
             ? (isJa ? "くまちゃんメモ：極上マダパウ到来！朝イチはタングラム第5クワッド、午後はツリーランへ。" : "Kuma-chan's Note: Deep Madapow alert! Catch first chair on Tangram Quad #5, then dive into the beech trees.")
             : hr < 10
             ? (isJa ? "くまちゃんメモ：おはようございます！タングラムのリフト乗り場まで徒歩6分、良い1日を！" : "Kuma-chan's Note: Good morning from Shiki 4! Tangram's lifts are a 6-minute stroll away—have an epic day.")
-            : hr < 15
-            ? (isJa ? "くまちゃんメモ：ひと休みなら標高1,100mの野尻湖テラスへ。妙高連山の大パノラマが絶景です。" : "Kuma-chan's Note: Need a midday break? Ride Quad #5 to Nojiriko Terrace for panoramic Mt. Myoko views.")
-            : (isJa ? "くまちゃんメモ：滑り終わったら徒歩6分のタングラム露天風呂か、メゾン・ド・クマの檜風呂でほっと一息。" : "Kuma-chan's Note: Après-ski time—unwind at Tangram's snow rotenburo or back in Maison de Kuma's hinoki bath."));
+            : (isJa ? "くまちゃんメモ：ひと休みなら標高1,100mの野尻湖テラスへ。妙高連山の大パノラマが絶景です。" : "Kuma-chan's Note: Need a midday break? Ride Quad #5 to Nojiriko Terrace for panoramic Mt. Myoko views."));
 
       const bonusTips = green
         ? [
@@ -7700,10 +8085,11 @@ export function renderDashboardHtml(): string {
             ? isJa ? "レインシェル推奨" : "Pack a rain shell"
             : isJa ? "日の出 " + sun.sunrise + " · 日の入 " + sun.sunset : "Sunrise " + sun.sunrise + " · Sunset " + sun.sunset;
         const whisper = getKumaConciergeMessage(tangram, true);
+        const evening = isChaletEvening(true);
 
         const container = document.getElementById("alert-container");
         container.innerHTML =
-          '<div class="alert-bar quiet">' +
+          '<div class="alert-bar quiet' + (evening ? " evening-mode" : "") + '">' +
           '<div style="display:flex;align-items:center;gap:12px;flex:1 1 360px;min-width:0;">' +
           '<button type="button" class="kuma-concierge-btn" id="kuma-tip-btn" title="' + escapeHtml(isJa ? "タップでクマの豆知識を切り替え" : "Tap Kuma for another chalet tip") + '">' +
             '<span class="kuma-avatar">' + kumaAvatarSvg() + "</span>" +
@@ -7712,6 +8098,9 @@ export function renderDashboardHtml(): string {
           '<div class="kuma-note-copy">' +
             '<div class="kuma-note-lead" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
               '<span class="alert-tag">' + escapeHtml(subTag) + "</span>" +
+              (evening
+                ? '<button type="button" class="evening-pill" data-open-hearth="1">' + uiIcon("flame", 12) + escapeHtml(isJa ? "Shiki 4 の夜 · 暖炉モード" : "Evening at Shiki 4") + "</button>"
+                : "") +
               "<span>" + escapeHtml(headline) + "</span>" +
             "</div>" +
             '<div class="kuma-note-whisper">' + escapeHtml(whisper) + "</div>" +
@@ -7727,6 +8116,10 @@ export function renderDashboardHtml(): string {
             state.kumaTipIndex += 1;
             renderAlertBanner();
           });
+        }
+        const eveningHearthBtn = container.querySelector("[data-open-hearth]");
+        if (eveningHearthBtn) {
+          eveningHearthBtn.addEventListener("click", openHearthMode);
         }
         return;
       }
@@ -7805,11 +8198,13 @@ export function renderDashboardHtml(): string {
 
       const gear = buildGearCue(tangram);
       const whisper = getKumaConciergeMessage(tangram, false);
+      const evening = isChaletEvening(false);
 
       const container = document.getElementById("alert-container");
       container.innerHTML =
         '<div class="alert-bar ' +
-        (isAlert ? "" : "quiet") +
+        (isAlert ? "" : "quiet ") +
+        (evening ? "evening-mode" : "") +
         '">' +
         '<div style="display:flex;align-items:center;gap:12px;flex:1 1 360px;min-width:0;">' +
         '<button type="button" class="kuma-concierge-btn" id="kuma-tip-btn" title="' + escapeHtml(isJa ? "タップでクマの豆知識を切り替え" : "Tap Kuma for another chalet tip") + '">' +
@@ -7819,6 +8214,9 @@ export function renderDashboardHtml(): string {
         '<div class="kuma-note-copy">' +
           '<div class="kuma-note-lead" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
             '<span class="alert-tag">' + escapeHtml(tag) + "</span>" +
+            (evening
+              ? '<button type="button" class="evening-pill" data-open-hearth="1">' + uiIcon("flame", 12) + escapeHtml(isJa ? "Shiki 4 の夜 · 暖炉モード" : "Evening at Shiki 4") + "</button>"
+              : "") +
             "<span>" + escapeHtml(headline) + "</span>" +
           "</div>" +
           '<div class="kuma-note-whisper">' + escapeHtml(whisper) + "</div>" +
@@ -7858,6 +8256,11 @@ export function renderDashboardHtml(): string {
           selectResort(jumpBtn.getAttribute("data-jump-resort"), false);
           setActiveTab("forecast");
         });
+      }
+
+      const eveningHearthBtn = container.querySelector("[data-open-hearth]");
+      if (eveningHearthBtn) {
+        eveningHearthBtn.addEventListener("click", openHearthMode);
       }
     }
 
@@ -8721,6 +9124,9 @@ export function renderDashboardHtml(): string {
               "</div>" +
               "</div>" +
               '<div class="green-activity-body">' + escapeHtml(isJa ? a.highlightsJa : a.highlightsEn) + "</div>" +
+              ((isJa ? a.houseNoteJa : a.houseNoteEn)
+                ? '<div class="house-note-quote">&#8220;' + escapeHtml(isJa ? a.houseNoteJa : a.houseNoteEn) + "&#8221;</div>"
+                : "") +
               '<div class="green-activity-meta">' +
               '<span class="green-tag">' + escapeHtml(isJa ? a.seasonJa : a.seasonEn) + "</span>" +
               '<span class="green-tag num">' + escapeHtml(isJa ? a.hoursJa : a.hoursEn) + "</span>" +
@@ -8835,6 +9241,9 @@ export function renderDashboardHtml(): string {
                 "</div>" +
                 "</div>" +
                 '<div class="green-activity-body">' + escapeHtml(isJa ? a.highlightsJa : a.highlightsEn) + "</div>" +
+                ((isJa ? a.houseNoteJa : a.houseNoteEn)
+                  ? '<div class="house-note-quote">&#8220;' + escapeHtml(isJa ? a.houseNoteJa : a.houseNoteEn) + "&#8221;</div>"
+                  : "") +
                 '<div class="green-activity-meta">' +
                 '<span class="green-tag">' + escapeHtml(isJa ? a.seasonJa : a.seasonEn) + "</span>" +
                 '<span class="green-tag num">' + escapeHtml(isJa ? a.hoursJa : a.hoursEn) + "</span>" +
@@ -9423,7 +9832,355 @@ export function renderDashboardHtml(): string {
       }
     }
 
-    // 5-minute idle auto-reset for stand tablet: quietly returns to Tangram 6-Day Forecast
+    // =========================================================================
+    // COZY FIRESIDE HEARTH MODE (Kuma-chan Sitting by the Chalet Fireplace)
+    // =========================================================================
+    const hearthOverlayEl = document.getElementById("hearth-overlay");
+    let hearthOpen = false;
+    let hearthLastOpenedAt = 0;
+
+    function renderHearthScene() {
+      const mount = document.getElementById("hearth-scene-mount");
+      if (!mount) return;
+      const green = isGreenSeason();
+      const tag = green ? "green" : "winter";
+      if (mount.dataset.season === tag) return;
+      mount.dataset.season = tag;
+
+      const windowParticles = green
+        ? [
+            [92, 128, 4.6, -1.2], [134, 152, 5.4, -2.8], [176, 118, 4.9, -0.5],
+            [208, 162, 5.8, -3.4], [114, 184, 5.1, -1.9], [162, 174, 4.7, -4.0],
+          ]
+            .map(
+              ([cx, cy, dur, del]) =>
+                '<circle cx="' + cx + '" cy="' + cy + '" r="2.6" fill="#fef08a" opacity="0.82" class="hearth-ember" style="--edur:' + dur + "s;--edel:" + del + 's;--edrift:8px;"/>'
+            )
+            .join("")
+        : [
+            [74, 62, 6.2, -0.6, 2.2], [102, 58, 7.5, -3.1, 1.8], [132, 60, 5.8, -1.9, 2.5],
+            [162, 56, 6.8, -4.4, 2.0], [192, 62, 7.2, -2.5, 2.4], [218, 58, 6.0, -5.0, 1.9],
+            [88, 60, 8.0, -3.8, 1.6], [148, 58, 6.5, -0.9, 2.1], [204, 60, 7.4, -4.9, 1.7],
+          ]
+            .map(
+              ([cx, cy, dur, del, r]) =>
+                '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#eef7ff" class="hearth-win-flake" style="--wdur:' + dur + "s;--wdel:" + del + 's;"/>'
+            )
+            .join("");
+
+      const embers = [
+        [434, 272, 2.9, -0.4, -10], [452, 266, 3.4, -1.7, 12], [468, 275, 2.6, -2.2, -6],
+        [484, 268, 3.1, -0.9, 14], [496, 274, 3.6, -2.6, -12], [446, 278, 2.8, -1.3, 8],
+        [476, 264, 3.3, -2.9, 6],
+      ]
+        .map(
+          ([cx, cy, dur, del, drift]) =>
+            '<circle cx="' + cx + '" cy="' + cy + '" r="2.2" fill="#fde047" class="hearth-ember" style="--edur:' + dur + "s;--edel:" + del + "s;--edrift:" + drift + 'px;"/>'
+        )
+        .join("");
+
+      const kumaScarf = green
+        ? '<g transform="translate(766, 232)"><path d="M 0,4 Q 6,-5 14,-2 Q 8,6 0,4 Z" fill="#5da86a" stroke="#1b1410" stroke-width="1.2"/><circle cx="-1" cy="-2" r="3" fill="#fef08a" stroke="#1b1410" stroke-width="1"/></g>'
+        : '<g>' +
+            '<path d="M 702,282 Q 734,294 764,282 L 767,295 Q 734,306 699,295 Z" fill="#a84438" stroke="#1b1410" stroke-width="1.6" stroke-linejoin="round"/>' +
+            '<path d="M 712,286 L 714,297 M 726,289 L 727,300 M 740,289 L 739,300 M 754,286 L 752,297" stroke="#f3e6cc" stroke-width="1.8" stroke-linecap="round" opacity="0.82"/>' +
+            '<path d="M 744,292 L 755,314 L 741,316 L 735,295 Z" fill="#92362c" stroke="#1b1410" stroke-width="1.4" stroke-linejoin="round"/>' +
+          "</g>";
+
+      mount.innerHTML =
+        '<svg class="hearth-scene-svg" viewBox="0 0 960 430" role="img" aria-label="Kuma-chan relaxing by a crackling ski chalet fireplace">' +
+          "<defs>" +
+            '<linearGradient id="hWallGrad" x1="0" y1="0" x2="0" y2="1">' +
+              '<stop offset="0%" stop-color="#1b1817"/>' +
+              '<stop offset="100%" stop-color="#2a2019"/>' +
+            "</linearGradient>" +
+            '<linearGradient id="hFloorGrad" x1="0" y1="0" x2="0" y2="1">' +
+              '<stop offset="0%" stop-color="#332318"/>' +
+              '<stop offset="100%" stop-color="#1b130e"/>' +
+            "</linearGradient>" +
+            '<radialGradient id="hFireLight" cx="48%" cy="62%" r="54%">' +
+              '<stop offset="0%" stop-color="rgba(251,168,68,0.42)"/>' +
+              '<stop offset="48%" stop-color="rgba(224,116,42,0.14)"/>' +
+              '<stop offset="100%" stop-color="rgba(224,116,42,0)"/>' +
+            "</radialGradient>" +
+            '<radialGradient id="hFireboxGlow" cx="50%" cy="74%" r="58%">' +
+              '<stop offset="0%" stop-color="#ff9f38"/>' +
+              '<stop offset="52%" stop-color="#9a3412"/>' +
+              '<stop offset="100%" stop-color="#1d110d"/>' +
+            "</radialGradient>" +
+            '<linearGradient id="hWinSky" x1="0" y1="0" x2="0" y2="1">' +
+              '<stop offset="0%" stop-color="#0f1d34"/>' +
+              '<stop offset="100%" stop-color="#1f3554"/>' +
+            "</linearGradient>" +
+            '<radialGradient id="hKumaBody" cx="32%" cy="38%" r="72%">' +
+              '<stop offset="0%" stop-color="#e8c382"/>' +
+              '<stop offset="52%" stop-color="#bd9256"/>' +
+              '<stop offset="100%" stop-color="#7c5930"/>' +
+            "</radialGradient>" +
+            '<clipPath id="hWinClip"><rect x="64" y="62" width="166" height="162" rx="4"/></clipPath>' +
+          "</defs>" +
+
+          // Cabin timber backdrop & floor
+          '<rect x="16" y="16" width="928" height="398" rx="22" fill="url(#hWallGrad)" stroke="rgba(212,174,114,0.34)" stroke-width="1.8"/>' +
+          '<path d="M 18,334 L 942,334 L 942,392 Q 942,412 922,412 L 38,412 Q 18,412 18,392 Z" fill="url(#hFloorGrad)"/>' +
+          '<line x1="18" y1="334" x2="942" y2="334" stroke="rgba(212,174,114,0.22)" stroke-width="1.4"/>' +
+          // Subtle timber wall beams
+          '<line x1="18" y1="92" x2="942" y2="92" stroke="rgba(255,220,175,0.04)" stroke-width="2"/>' +
+          '<line x1="18" y1="182" x2="942" y2="182" stroke="rgba(255,220,175,0.04)" stroke-width="2"/>' +
+          '<line x1="18" y1="264" x2="942" y2="264" stroke="rgba(255,220,175,0.04)" stroke-width="2"/>' +
+          // Warm pulsing firelight cast across room & rug
+          '<ellipse cx="468" cy="285" rx="400" ry="185" fill="url(#hFireLight)"/>' +
+
+          // LEFT: Frosted Chalet Window looking out at Mt. Madarao
+          '<g>' +
+            '<rect x="54" y="52" width="186" height="182" rx="8" fill="#3a281c" stroke="#18110c" stroke-width="2"/>' +
+            '<g clip-path="url(#hWinClip)">' +
+              '<rect x="64" y="62" width="166" height="162" fill="url(#hWinSky)"/>' +
+              '<circle cx="196" cy="92" r="11" fill="#fef3c7" opacity="0.88"/>' +
+              '<circle cx="200" cy="89" r="10" fill="#132440"/>' +
+              '<circle cx="94" cy="86" r="1.3" fill="#fef9c3" opacity="0.8"/>' +
+              '<circle cx="142" cy="78" r="1.1" fill="#fef9c3" opacity="0.7"/>' +
+              '<circle cx="168" cy="108" r="1.2" fill="#fef9c3" opacity="0.65"/>' +
+              // Distant mountain & pine silhouettes outside
+              '<path d="M 62,188 L 114,136 L 154,162 L 194,126 L 234,174 L 234,226 L 62,226 Z" fill="' + (green ? "#1e3a2f" : "#304968") + '"/>' +
+              '<path d="M 62,202 Q 112,188 158,198 T 234,196 L 234,226 L 62,226 Z" fill="' + (green ? "#274d3c" : "#cadcf0") + '" opacity="0.86"/>' +
+              '<polygon points="84,218 94,178 104,218" fill="#142434"/>' +
+              '<polygon points="104,220 116,172 128,220" fill="#182b3e"/>' +
+              '<polygon points="196,218 208,176 220,218" fill="#142434"/>' +
+              windowParticles +
+            "</g>" +
+            // Window mullions & sill
+            '<line x1="147" y1="62" x2="147" y2="224" stroke="#3a281c" stroke-width="5"/>' +
+            '<line x1="64" y1="143" x2="230" y2="143" stroke="#3a281c" stroke-width="5"/>' +
+            '<rect x="46" y="230" width="202" height="12" rx="4" fill="#4f3726" stroke="#1b120d" stroke-width="1.5"/>' +
+          "</g>" +
+
+          // Stacked firewood basket between window and fireplace
+          '<g transform="translate(216, 294)">' +
+            '<ellipse cx="32" cy="40" rx="34" ry="8" fill="rgba(0,0,0,0.45)"/>' +
+            '<path d="M 4,14 L 60,14 L 54,40 L 10,40 Z" fill="#3a2618" stroke="#19100b" stroke-width="1.5"/>' +
+            '<circle cx="19" cy="14" r="7.5" fill="#7c5638" stroke="#2c1b10" stroke-width="1.4"/><circle cx="19" cy="14" r="3" fill="#c9a476" opacity="0.65"/>' +
+            '<circle cx="34" cy="12" r="8" fill="#6f4c30" stroke="#2c1b10" stroke-width="1.4"/><circle cx="34" cy="12" r="3.2" fill="#c9a476" opacity="0.65"/>' +
+            '<circle cx="48" cy="15" r="7" fill="#7c5638" stroke="#2c1b10" stroke-width="1.4"/><circle cx="48" cy="15" r="2.8" fill="#c9a476" opacity="0.65"/>' +
+            '<circle cx="27" cy="4" r="6.8" fill="#865f3e" stroke="#2c1b10" stroke-width="1.4"/><circle cx="27" cy="4" r="2.5" fill="#d8b78b" opacity="0.65"/>' +
+            '<circle cx="41" cy="5" r="6.8" fill="#734f32" stroke="#2c1b10" stroke-width="1.4"/><circle cx="41" cy="5" r="2.5" fill="#d8b78b" opacity="0.65"/>' +
+          "</g>" +
+
+          // CENTER: Stone & Hinoki Timber Chalet Fireplace
+          '<g>' +
+            // Chimney & stone surround
+            '<rect x="334" y="26" width="268" height="106" fill="#3b332d" stroke="#1a1512" stroke-width="1.8"/>' +
+            '<rect x="312" y="138" width="312" height="206" rx="6" fill="#473e37" stroke="#1a1512" stroke-width="2"/>' +
+            // Hand-laid river stone blocks
+            '<rect x="320" y="156" width="54" height="28" rx="4" fill="#574d44" stroke="#26201c" stroke-width="1.4"/>' +
+            '<rect x="320" y="190" width="38" height="32" rx="4" fill="#4f463e" stroke="#26201c" stroke-width="1.4"/>' +
+            '<rect x="320" y="228" width="44" height="34" rx="4" fill="#5b5047" stroke="#26201c" stroke-width="1.4"/>' +
+            '<rect x="320" y="268" width="40" height="32" rx="4" fill="#4d443c" stroke="#26201c" stroke-width="1.4"/>' +
+            '<rect x="320" y="305" width="46" height="30" rx="4" fill="#584e45" stroke="#26201c" stroke-width="1.4"/>' +
+            '<rect x="562" y="156" width="54" height="28" rx="4" fill="#524840" stroke="#26201c" stroke-width="1.4"/>' +
+            '<rect x="576" y="190" width="40" height="32" rx="4" fill="#5a5047" stroke="#26201c" stroke-width="1.4"/>' +
+            '<rect x="570" y="228" width="46" height="34" rx="4" fill="#4e453d" stroke="#26201c" stroke-width="1.4"/>' +
+            '<rect x="574" y="268" width="42" height="32" rx="4" fill="#5b5148" stroke="#26201c" stroke-width="1.4"/>' +
+            '<rect x="568" y="305" width="48" height="30" rx="4" fill="#4c433b" stroke="#26201c" stroke-width="1.4"/>' +
+            // Hinoki timber mantel shelf
+            '<rect x="294" y="128" width="348" height="24" rx="5" fill="#7c5937" stroke="#22170e" stroke-width="1.8"/>' +
+            '<line x1="302" y1="135" x2="634" y2="135" stroke="rgba(245,215,165,0.28)" stroke-width="1.5"/>' +
+            // Mantel decor: brass candlesticks & framed Shiki 4 chalet art
+            '<rect x="336" y="106" width="8" height="22" rx="2" fill="#f3e7cf" stroke="#2b1e14" stroke-width="1"/>' +
+            '<ellipse cx="340" cy="100" rx="3.4" ry="6" fill="#fbbf24" class="hearth-flame-core"/>' +
+            '<rect x="332" y="124" width="16" height="4" rx="1.5" fill="#cdae72"/>' +
+            '<rect x="588" y="100" width="8" height="28" rx="2" fill="#f3e7cf" stroke="#2b1e14" stroke-width="1"/>' +
+            '<ellipse cx="592" cy="94" rx="3.4" ry="6" fill="#fbbf24" class="hearth-flame-core"/>' +
+            '<rect x="584" y="124" width="16" height="4" rx="1.5" fill="#cdae72"/>' +
+            '<rect x="436" y="64" width="64" height="54" rx="4" fill="#18222f" stroke="#cdae72" stroke-width="2.2"/>' +
+            '<path d="M 451,95 L 468,78 L 485,95" fill="none" stroke="#cdae72" stroke-width="2.4" stroke-linecap="round"/>' +
+            '<circle cx="471" cy="99" r="7" fill="#b89763"/>' +
+            // Hearth stone ledge
+            '<rect x="296" y="336" width="344" height="18" rx="4" fill="#63584f" stroke="#1e1915" stroke-width="1.8"/>' +
+            // Glowing arched firebox
+            '<path d="M 374,336 L 374,230 Q 374,182 468,182 Q 562,182 562,230 L 562,336 Z" fill="url(#hFireboxGlow)" stroke="#231b16" stroke-width="3"/>' +
+            // Stacked burning logs
+            '<path d="M 398,324 L 522,302 L 528,318 L 404,334 Z" fill="#472a18" stroke="#1c1009" stroke-width="1.5"/>' +
+            '<path d="M 412,300 L 538,324 L 532,335 L 406,315 Z" fill="#593520" stroke="#1c1009" stroke-width="1.5"/>' +
+            '<ellipse cx="468" cy="326" rx="56" ry="9" fill="#ea580c" opacity="0.55"/>' +
+            // Multi-layered animated flickering flames
+            '<path class="hearth-flame-outer" d="M 424,316 C 414,280 438,248 456,224 C 464,244 474,234 484,212 C 504,242 522,276 512,316 Q 468,332 424,316 Z" fill="#ea580c" opacity="0.92"/>' +
+            '<path class="hearth-flame-mid" d="M 436,318 C 430,288 450,262 464,238 C 474,256 482,250 488,236 C 502,262 508,288 498,318 Q 468,330 436,318 Z" fill="#f59e0b" opacity="0.95"/>' +
+            '<path class="hearth-flame-core" d="M 450,318 C 448,296 460,278 469,260 C 478,278 488,296 484,318 Q 468,326 450,318 Z" fill="#fef08a"/>' +
+            embers +
+          "</g>" +
+
+          // RIGHT: Braided Chalet Rug & Kuma-chan Sitting by the Fire with Steaming Cocoa
+          '<g>' +
+            // Braided oval cabin rug
+            '<ellipse cx="742" cy="368" rx="138" ry="30" fill="#4f3624" stroke="#24160e" stroke-width="2"/>' +
+            '<ellipse cx="742" cy="368" rx="116" ry="23" fill="none" stroke="#a6523a" stroke-width="6" opacity="0.82"/>' +
+            '<ellipse cx="742" cy="368" rx="92" ry="17" fill="none" stroke="#cdae72" stroke-width="5" opacity="0.72"/>' +
+            '<ellipse cx="742" cy="368" rx="66" ry="11" fill="none" stroke="#6e4c32" stroke-width="4" opacity="0.8"/>' +
+            // Soft shadow under Kuma-chan
+            '<ellipse cx="734" cy="362" rx="62" ry="15" fill="rgba(10,7,5,0.48)"/>' +
+
+            // Cozy sitting bear body
+            '<ellipse cx="734" cy="316" rx="49" ry="46" fill="url(#hKumaBody)" stroke="#1b1410" stroke-width="2"/>' +
+            // Warm cream belly patch
+            '<ellipse cx="730" cy="322" rx="28" ry="29" fill="#edd9b4" opacity="0.78"/>' +
+            // Cute sitting feet tucked out in front
+            '<g>' +
+              '<ellipse cx="690" cy="354" rx="20" ry="13.5" transform="rotate(-14 690 354)" fill="url(#hKumaBody)" stroke="#1b1410" stroke-width="1.8"/>' +
+              '<ellipse cx="687" cy="355" rx="9" ry="6.2" transform="rotate(-14 687 355)" fill="#ead6b1"/>' +
+              '<circle cx="681" cy="347" r="2.2" fill="#ead6b1"/>' +
+              '<circle cx="687" cy="345.5" r="2.2" fill="#ead6b1"/>' +
+              '<circle cx="693" cy="347" r="2.2" fill="#ead6b1"/>' +
+            "</g>" +
+            '<g>' +
+              '<ellipse cx="778" cy="354" rx="20" ry="13.5" transform="rotate(14 778 354)" fill="url(#hKumaBody)" stroke="#1b1410" stroke-width="1.8"/>' +
+              '<ellipse cx="781" cy="355" rx="9" ry="6.2" transform="rotate(14 781 355)" fill="#ead6b1"/>' +
+              '<circle cx="775" cy="347" r="2.2" fill="#ead6b1"/>' +
+              '<circle cx="781" cy="345.5" r="2.2" fill="#ead6b1"/>' +
+              '<circle cx="787" cy="347" r="2.2" fill="#ead6b1"/>' +
+            "</g>" +
+
+            // Bear ears & head facing warmly toward fire & guest
+            '<circle cx="702" cy="230" r="13.5" fill="url(#hKumaBody)" stroke="#1b1410" stroke-width="1.9"/>' +
+            '<circle cx="702" cy="231" r="6.8" fill="#ead6b1"/>' +
+            '<circle cx="764" cy="230" r="13.5" fill="url(#hKumaBody)" stroke="#1b1410" stroke-width="1.9"/>' +
+            '<circle cx="764" cy="231" r="6.8" fill="#ead6b1"/>' +
+            '<ellipse cx="733" cy="256" rx="37" ry="32" fill="url(#hKumaBody)" stroke="#1b1410" stroke-width="2"/>' +
+            // Cream snout, rosy cheeks, relaxed eyes & gentle smile
+            '<ellipse cx="730" cy="264" rx="15.5" ry="11.5" fill="#f5e9d2"/>' +
+            '<ellipse cx="707" cy="261" rx="6.2" ry="3.6" fill="rgba(232,126,96,0.38)"/>' +
+            '<ellipse cx="755" cy="261" rx="6.2" ry="3.6" fill="rgba(232,126,96,0.38)"/>' +
+            '<g class="kuma-eye"><circle cx="717" cy="251" r="3.8" fill="#18120e"/><circle cx="715.8" cy="249.6" r="1.3" fill="#fff7e6"/></g>' +
+            '<g class="kuma-eye"><circle cx="745" cy="251" r="3.8" fill="#18120e"/><circle cx="743.8" cy="249.6" r="1.3" fill="#fff7e6"/></g>' +
+            '<path d="M 725,258.5 Q 730,257 735,258.5 Q 734.2,263.5 730,264 Q 725.8,263.5 725,258.5 Z" fill="#18120e"/>' +
+            '<path d="M 730,264 L 730,267.5 M 724.5,267.5 Q 730,272 735.5,267.5" fill="none" stroke="#18120e" stroke-width="1.8" stroke-linecap="round"/>' +
+            kumaScarf +
+
+            // Steaming ceramic mug of hot cocoa held gently in both paws
+            '<g transform="translate(708, 304)">' +
+              '<path class="hearth-steam" style="--sdur:3.1s;--sdel:0s;" d="M 10,-6 Q 6,-15 12,-23" fill="none" stroke="rgba(255,248,236,0.68)" stroke-width="2" stroke-linecap="round"/>' +
+              '<path class="hearth-steam" style="--sdur:3.7s;--sdel:-1.4s;" d="M 18,-5 Q 23,-14 17,-24" fill="none" stroke="rgba(255,248,236,0.62)" stroke-width="2" stroke-linecap="round"/>' +
+              '<path class="hearth-steam" style="--sdur:3.4s;--sdel:-2.2s;" d="M 26,-6 Q 22,-15 27,-22" fill="none" stroke="rgba(255,248,236,0.55)" stroke-width="1.8" stroke-linecap="round"/>' +
+              '<rect x="4" y="0" width="28" height="26" rx="5" fill="#f3ead8" stroke="#1d140e" stroke-width="1.6"/>' +
+              '<path d="M 32,6 Q 40,6 40,13 Q 40,20 32,20" fill="none" stroke="#f3ead8" stroke-width="3.2" stroke-linecap="round"/>' +
+              '<ellipse cx="18" cy="2" rx="12" ry="3.2" fill="#5c3520"/>' +
+              '<line x1="8" y1="13" x2="28" y2="13" stroke="#cdae72" stroke-width="2"/>' +
+            "</g>" +
+            // Front paws wrapping around the warm mug
+            '<ellipse cx="705" cy="318" rx="12" ry="8.5" transform="rotate(18 705 318)" fill="url(#hKumaBody)" stroke="#1b1410" stroke-width="1.7"/>' +
+            '<ellipse cx="748" cy="318" rx="12" ry="8.5" transform="rotate(-18 748 318)" fill="url(#hKumaBody)" stroke="#1b1410" stroke-width="1.7"/>' +
+          "</g>" +
+        "</svg>";
+    }
+
+    function updateHearthReadout() {
+      const clockEl = document.getElementById("hearth-clock");
+      const dateEl = document.getElementById("hearth-date");
+      const metricsEl = document.getElementById("hearth-metrics");
+      const wakeEl = document.getElementById("hearth-wake-hint");
+      if (!clockEl || !dateEl || !metricsEl) return;
+
+      const isJa = state.lang === "ja";
+      const green = isGreenSeason();
+      const now = new Date();
+      clockEl.textContent = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Tokyo",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      }).format(now);
+      dateEl.textContent =
+        new Intl.DateTimeFormat(isJa ? "ja-JP" : "en-GB", {
+          timeZone: "Asia/Tokyo",
+          weekday: "long",
+          month: "short",
+          day: "numeric",
+        }).format(now) + " · Shiki 4 · Maison de Kuma";
+
+      if (wakeEl) {
+        wakeEl.textContent = isJa
+          ? "画面のどこかをタップするとダッシュボードに戻ります"
+          : "Tap anywhere to wake the chalet dashboard";
+      }
+
+      const summaries = state.data?.summaries || [];
+      const tangram = summaries.find((r) => r.resort.id === "tangram") || summaries[0];
+      const tStatus = state.data?.resortStatuses?.tangram;
+      if (!tangram) {
+        metricsEl.innerHTML = "";
+        return;
+      }
+
+      const mid = tangram.bands.mid;
+      const base = tangram.bands.base;
+      const chips = [];
+      if (green) {
+        chips.push(
+          '<span class="hearth-chip">' + escapeHtml(isJa ? "斑尾高原" : "Mt. Madarao") + " <strong>" + fmtTemp(mid.current.tempC) + "</strong></span>"
+        );
+        chips.push(
+          '<span class="hearth-chip">' + escapeHtml(isJa ? "野尻湖" : "Lake Nojiri") + " <strong>" + fmtTemp(base.current.tempC) + "</strong></span>"
+        );
+        chips.push(
+          '<span class="hearth-chip">' + escapeHtml(condLabel(mid.current.condition, true)) + "</span>"
+        );
+      } else {
+        const s24 = snowVal(mid.totals, "next24hSnowCm");
+        const s72 = snowVal(mid.totals, "next72hSnowCm");
+        chips.push(
+          '<span class="hearth-chip">' + escapeHtml(isJa ? "タングラム" : "Tangram") + " <strong>" + fmtTemp(mid.current.tempC) + "</strong></span>"
+        );
+        if (tStatus?.reportedSnowDepthCm != null) {
+          chips.push(
+            '<span class="hearth-chip">' + escapeHtml(isJa ? "積雪" : "Base") + " <strong>" + tStatus.reportedSnowDepthCm + " cm</strong></span>"
+          );
+        }
+        chips.push(
+          '<span class="hearth-chip">' +
+            escapeHtml(isJa ? "今後24h / 72h" : "Next 24h / 72h") +
+            " <strong>" + fmtCm(s24) + " cm · " + fmtCm(s72) + " cm</strong></span>"
+        );
+      }
+      metricsEl.innerHTML = chips.join("");
+    }
+
+    function openHearthMode() {
+      if (!hearthOverlayEl) return;
+      renderHearthScene();
+      updateHearthReadout();
+      hearthOpen = true;
+      hearthLastOpenedAt = Date.now();
+      hearthOverlayEl.classList.add("open");
+    }
+
+    function closeHearthMode() {
+      if (!hearthOverlayEl || !hearthOpen) return;
+      hearthOpen = false;
+      hearthOverlayEl.classList.remove("open");
+    }
+
+    const hearthBtnEl = document.getElementById("hearth-btn");
+    if (hearthBtnEl) {
+      hearthBtnEl.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openHearthMode();
+      });
+    }
+
+    if (hearthOverlayEl) {
+      hearthOverlayEl.addEventListener("click", () => {
+        if (Date.now() - hearthLastOpenedAt < 250) return;
+        closeHearthMode();
+      });
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (hearthOpen && (e.key === "Escape" || e.key === " " || e.key === "Enter")) {
+        closeHearthMode();
+      }
+    });
+
+    // 5-minute idle auto-reset for stand tablet: quietly resets & glides into cozy Fireside Hearth Mode
     let idleTimer = null;
     function resetIdleTimer() {
       if (idleTimer) clearTimeout(idleTimer);
@@ -9447,6 +10204,9 @@ export function renderDashboardHtml(): string {
           setActiveTab("forecast");
           selectResort(DEFAULT_RESORT_ID, false);
           window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+        if (!hearthOpen) {
+          openHearthMode();
         }
       }, 5 * 60 * 1000);
     }

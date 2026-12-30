@@ -59,6 +59,8 @@ export interface GreenActivity {
   hoursJa: string;
   highlightsEn: string;
   highlightsJa: string;
+  houseNoteEn?: string;
+  houseNoteJa?: string;
   mapsUrl: string;
   featured?: boolean;
 }
@@ -538,6 +540,8 @@ export const GREEN_ACTIVITIES: GreenActivity[] = [
       hoursJa: d.noteJa,
       highlightsEn: d.descriptionEn,
       highlightsJa: d.descriptionJa,
+      houseNoteEn: d.houseNoteEn,
+      houseNoteJa: d.houseNoteJa,
       mapsUrl: d.mapsUrl,
       featured: Boolean(d.featuredGreen),
     })

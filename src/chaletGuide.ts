@@ -19,6 +19,8 @@ export interface ChaletDiningSpot {
   hoursJa: string;
   noteEn: string;
   noteJa: string;
+  houseNoteEn?: string;
+  houseNoteJa?: string;
   mapsUrl: string;
   featuredWinter?: boolean;
   featuredGreen?: boolean;
@@ -70,6 +72,8 @@ export const CHALET_DINING: ChaletDiningSpot[] = [...DINING_CATALOG]
     hoursJa: d.noteJa,
     noteEn: d.descriptionEn,
     noteJa: d.descriptionJa,
+    houseNoteEn: d.houseNoteEn,
+    houseNoteJa: d.houseNoteJa,
     mapsUrl: d.mapsUrl,
     featuredWinter: d.featuredWinter,
     featuredGreen: d.featuredGreen,

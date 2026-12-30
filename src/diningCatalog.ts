@@ -34,6 +34,9 @@ export interface UnifiedDiningSpot {
   noteJa: string;
   descriptionEn: string;
   descriptionJa: string;
+  /** Optional warm 1-line personal chalet recommendation ("Our House Pick") */
+  houseNoteEn?: string;
+  houseNoteJa?: string;
   /** Full Google Maps search query for maisondekuma.com links */
   mapsQuery: string;
   /** Compact Google Maps URL (<= 75 bytes) for crisp fast-scanning tablet QR codes */
@@ -87,6 +90,10 @@ export const DINING_CATALOG: UnifiedDiningSpot[] = [
       "Beloved family-run trattoria celebrated for authentic wood-fired pizzas, pastas, gratins, and warm alpine hospitality.",
     descriptionJa:
       "地元ファミリーが営む斑尾屈指の人気店。香ばしい本格薪窯ピザ、パスタ、グラタンと心温まるおもてなしが魅力。",
+    houseNoteEn:
+      "Our #1 chalet dinner tradition — the wood-fired pizza sells out early, so ask Emily to book a few days ahead.",
+    houseNoteJa:
+      "わが家いちばんの定番ディナー。薪窯ピザはすぐ売り切れるので、数日前に Emily へ予約をお願いするのがおすすめ。",
     mapsQuery: "Restaurant Rudolf, Madarao Kogen, Nagano",
     mapsUrl: "https://maps.google.com/?q=Restaurant+Rudolf+Madarao",
     featuredWinter: true,
@@ -171,6 +178,10 @@ export const DINING_CATALOG: UnifiedDiningSpot[] = [
       "Interactive Japanese BBQ where you grill premium Wagyu beef, Nagano pork, and seasonal vegetables over binchotan charcoal.",
     descriptionJa:
       "厳選和牛や信州ポーク、旬野菜を備長炭でじっくり焼き上げる本格炭火焼肉・しゃぶしゃぶの名店。",
+    houseNoteEn:
+      "Unbeatable after a deep powder day — sizzling wagyu over charcoal, and they often run a local shuttle so nobody has to drive.",
+    houseNoteJa:
+      "パウダーを滑り倒した夜に最高。炭火和牛を囲んで、送迎シャトルを使えばみんなで乾杯できます。",
     mapsQuery: "Donguri-tei, Madarao Kogen, Nagano",
     mapsUrl: "https://maps.google.com/?q=Donguri-tei+Madarao+Nagano",
     websiteUrl: "https://donguritei.net/",
@@ -201,6 +212,10 @@ export const DINING_CATALOG: UnifiedDiningSpot[] = [
       "Intimate timber cabin run by a longtime local couple, sizzling hearty savory pancakes on the teppan beside a roaring fire.",
     descriptionJa:
       "ベテランご夫婦が営むログハウス店で、暖炉の炎を眺めながら鉄板で焼き上げるアツアツのお好み焼きを堪能。",
+    houseNoteEn:
+      "Pull up a chair by the roaring fire in this tiny log cabin — pure old-school Nagano warmth.",
+    houseNoteJa:
+      "暖炉の火を眺めながら鉄板を囲む小さなログハウス。昔の長野そのままの温もりを感じるお気に入りです。",
     mapsQuery: "Sakura Okonomiyaki, Madarao Kogen, Nagano",
     mapsUrl: "https://maps.google.com/?q=Sakura+Okonomiyaki+Madarao",
     websiteUrl: "https://www.sakura-okonomiyaki.com/",
@@ -312,6 +327,10 @@ export const DINING_CATALOG: UnifiedDiningSpot[] = [
       "Inside Tangram Resort down the lane—ideal for hot katsu curry, Shinshu soba, seasonal buffet, and Bar & Lounge THE GLADE in winter, or breezy golf-clubhouse and terrace meals in green season.",
     descriptionJa:
       "すぐ先のタングラムリゾート内。冬はカツカレーや信州そば、和洋バイキング＆バー「THE GLADE」、夏はゴルフクラブハウスや爽やかなテラス席で食事が楽しめます。",
+    houseNoteEn:
+      "Easiest 6-minute walk when nobody feels like driving — great for hot katsu curry lunches or an evening nightcap at THE GLADE.",
+    houseNoteJa:
+      "車を出したくない夜に一番近い徒歩6分。熱々カツカレーのランチにも、食後の「THE GLADE」での一杯にも重宝します。",
     mapsQuery: "Tangram Madarao Tokyu Resort, Shinano, Nagano",
     mapsUrl: "https://maps.google.com/?q=Hotel+Tangram+Madarao",
     websiteUrl: "https://www.tangram.jp/eng/",
@@ -370,6 +389,10 @@ export const DINING_CATALOG: UnifiedDiningSpot[] = [
       "Enjoy waterside coffee, wood-fired lunches, burgers at Guest House LAMP, and relaxed lakeside terraces around Lake Nojiri between SUP, kayaking, and sightseeing cruises.",
     descriptionJa:
       "ゲストハウスLAMPのレストランや湖畔カフェ、薪窯ダイニング、手打ち信州そばなど、湖の風を感じながらゆったり過ごせます。",
+    houseNoteEn:
+      "Our favorite sunny-morning stop after SUP or bass fishing — great burgers, specialty coffee, and lake breezes.",
+    houseNoteJa:
+      "朝のSUPやバス釣りのあとに立ち寄るお気に入り。湖風を感じながら味わうバーガーとコーヒーが格別です。",
     mapsQuery: "Lake Nojiri cafe, Shinano, Nagano",
     mapsUrl: "https://maps.google.com/?q=Guest+House+LAMP+Nojiri",
     websiteUrl: "https://lampinc.co.jp/nojiriko/",
@@ -453,6 +476,10 @@ export const DINING_CATALOG: UnifiedDiningSpot[] = [
       "Stop at Nagano's famed Tsuruya Supermarket en route from JR Iiyama Station for Nagano wagyu, fresh sashimi, mountain vegetables, local wine, and sake to cook in your chalet kitchen.",
     descriptionJa:
       "JR飯山駅から別荘へ向かう途中、長野名物スーパー「ツルヤ」に立ち寄り信州牛・鮮魚・高原野菜・信州ワインを調達してシャレーでゆっくりお食事を。",
+    houseNoteEn:
+      "Don't miss the local Nagano apple juice, fresh sashimi, and Shinshu wine — our favorite way to stock the chalet kitchen for cozy nights in.",
+    houseNoteJa:
+      "ツルヤオリジナルの信州りんごジュース・お刺身・地ワインは必見。シャレーのキッチンでゆっくり過ごす夜の買い出しに最適です。",
     mapsQuery: "Tsuruya Iiyama, Nagano",
     mapsUrl: "https://maps.google.com/?q=Tsuruya+Iiyama+Nagano",
     websiteUrl: "https://www.tsuruya-corp.co.jp/store/iiyama/",

@@ -23,6 +23,8 @@ export interface WinterActivity {
   hoursJa: string;
   highlightsEn: string;
   highlightsJa: string;
+  houseNoteEn?: string;
+  houseNoteJa?: string;
   mapsUrl: string;
   featured?: boolean;
 }
@@ -239,6 +241,8 @@ export const WINTER_ACTIVITIES: WinterActivity[] = [
       hoursJa: d.noteJa,
       highlightsEn: d.descriptionEn,
       highlightsJa: d.descriptionJa,
+      houseNoteEn: d.houseNoteEn,
+      houseNoteJa: d.houseNoteJa,
       mapsUrl: d.mapsUrl,
       featured: Boolean(d.featuredWinter),
     })
