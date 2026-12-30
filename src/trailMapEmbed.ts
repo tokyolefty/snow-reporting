@@ -268,6 +268,76 @@ export function renderTrailMapEmbedHtml(): string {
 
     .custom-trail-stage.is-zoomed { touch-action: none; }
 
+    /* Dedicated Full-Viewport Phone Mode (?full=1 from Phone Map QR code) */
+    html.is-full-mobile,
+    html.is-full-mobile body {
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+      background: #0d1a2a;
+    }
+
+    html.is-full-mobile .embed-panel {
+      height: 100dvh;
+      border: 0;
+      border-radius: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    html.is-full-mobile .embed-head {
+      padding: 8px 10px;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    html.is-full-mobile .embed-head h1 {
+      font-size: 1.05rem;
+    }
+
+    html.is-full-mobile .embed-controls {
+      width: 100%;
+      overflow-x: auto;
+      flex-wrap: nowrap;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    html.is-full-mobile .embed-controls::-webkit-scrollbar {
+      display: none;
+    }
+
+    html.is-full-mobile .link-status-bar {
+      padding: 6px 10px;
+      font-size: 0.72rem;
+      flex-shrink: 0;
+    }
+
+    html.is-full-mobile .link-status-bar > span {
+      display: none;
+    }
+
+    html.is-full-mobile .custom-trail-stage {
+      flex: 1 1 auto;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+      aspect-ratio: auto;
+      touch-action: none;
+    }
+
+    html.is-full-mobile .map-legend-bar {
+      padding: 6px 10px;
+      font-size: 0.68rem;
+      flex-shrink: 0;
+    }
+
+    html.is-full-mobile .map-inspector {
+      max-width: calc(100% - 24px);
+    }
+
     .custom-trail-stage svg {
       width: 100%;
       height: 100%;
@@ -578,6 +648,10 @@ export function renderTrailMapEmbedHtml(): string {
     const GREEN_CRITTERS_SVG = ${JSON.stringify(GREEN_MAP_CRITTERS_SVG).replace(/</g, "\\u003c")};
     const params = new URLSearchParams(window.location.search);
     const seasonParam = (params.get("season") || "").toLowerCase();
+    const isFullMode = params.get("full") === "1";
+    if (isFullMode) {
+      document.documentElement.classList.add("is-full-mobile");
+    }
     function isGreenSeason() {
       if (seasonParam === "green") return true;
       if (seasonParam === "winter") return false;
@@ -702,10 +776,21 @@ export function renderTrailMapEmbedHtml(): string {
       filterEl.querySelector('[data-map-filter="groomed"]').textContent = green ? (isJa ? "自転車" : "Cycling") : t.filterGroomed;
     }
 
+    function getStageAspect() {
+      const rect = stageEl.getBoundingClientRect();
+      if (isFullMode && rect.width > 0 && rect.height > 0) {
+        return rect.width / rect.height;
+      }
+      return 1600 / 960;
+    }
+
     function getMapGeometry() {
       const rect = stageEl.getBoundingClientRect();
       const sw = rect.width || 1600;
       const sh = rect.height || 960;
+      if (isFullMode) {
+        return { rect, baseScale: sw / (state.viewBox[2] || 1600), drawW: sw, drawH: sh, offX: 0, offY: 0 };
+      }
       const baseScale = Math.min(sw / 1600, sh / 960);
       const drawW = 1600 * baseScale;
       const drawH = 960 * baseScale;
@@ -719,7 +804,7 @@ export function renderTrailMapEmbedHtml(): string {
     let mapCommitTimer = null;
 
     function syncTouchAction() {
-      stageEl.classList.toggle("is-zoomed", state.viewBox[2] < 1590);
+      stageEl.classList.toggle("is-zoomed", isFullMode || state.viewBox[2] < 1590);
     }
 
     function commitViewBox() {
@@ -770,11 +855,16 @@ export function renderTrailMapEmbedHtml(): string {
     }
 
     function clampViewBox(x, y, w, h) {
-      const cw = Math.max(520, Math.min(1600, w));
-      const ch = cw * (960 / 1600);
-      const cx = Math.max(0, Math.min(1600 - cw, x));
+      const ar = getStageAspect();
+      const maxH = ar < 1600 / 960 ? 960 : 1600 / ar;
+      const maxW = ar < 1600 / 960 ? 960 * ar : 1600;
+      const minW = isFullMode ? Math.max(180, Math.min(260, maxW * 0.28)) : 280;
+      const cw = Math.max(minW, Math.min(maxW, w));
+      const ch = Math.min(960, cw / ar);
+      const finalW = ch * ar;
+      const cx = Math.max(0, Math.min(1600 - finalW, x));
       const cy = Math.max(0, Math.min(960 - ch, y));
-      return [cx, cy, cw, ch];
+      return [cx, cy, finalW, ch];
     }
 
     function setViewPreset(id) {
@@ -786,7 +876,25 @@ export function renderTrailMapEmbedHtml(): string {
         found = TRAIL_MAP_DATA.presets.find((p) => p.id === id) || TRAIL_MAP_DATA.presets[0];
       }
       state.viewPreset = id;
-      state.viewBox = clampViewBox(found.viewBox[0], found.viewBox[1], found.viewBox[2], found.viewBox[3]);
+      const [px, py, pw, ph] = found.viewBox;
+      if (isFullMode) {
+        const ar = getStageAspect();
+        const maxW = ar < 1600 / 960 ? 960 * ar : 1600;
+        if (id === "full" && ar < 1.15) {
+          // Portrait phone: fill full mountain height centered on Tangram & Shiki Enclave (swipe left for Madarao)
+          const w = maxW;
+          const h = w / ar;
+          state.viewBox = clampViewBox(1020 - w / 2, (960 - h) / 2, w, h);
+        } else {
+          const cx = px + pw / 2;
+          const cy = py + ph / 2;
+          const targetW = Math.min(maxW, Math.max(pw, ph * ar));
+          const targetH = targetW / ar;
+          state.viewBox = clampViewBox(cx - targetW / 2, cy - targetH / 2, targetW, targetH);
+        }
+      } else {
+        state.viewBox = clampViewBox(px, py, pw, ph);
+      }
       viewPresetsEl.querySelectorAll("[data-map-view]").forEach((btn) => {
         btn.setAttribute("aria-pressed", String(btn.getAttribute("data-map-view") === id));
       });
@@ -795,9 +903,12 @@ export function renderTrailMapEmbedHtml(): string {
 
     function zoomMap(factor, clientX = null, clientY = null, animate = false) {
       const [x, y, w, h] = state.viewBox;
-      const cf = Math.max(0.75, Math.min(1.33, factor));
-      const nw = Math.max(520, Math.min(1600, w * cf));
-      const nh = nw * (960 / 1600);
+      const ar = getStageAspect();
+      const maxW = ar < 1600 / 960 ? 960 * ar : 1600;
+      const minW = isFullMode ? Math.max(180, Math.min(260, maxW * 0.28)) : 280;
+      const cf = Math.max(0.72, Math.min(1.38, factor));
+      const nw = Math.max(minW, Math.min(maxW, w * cf));
+      const nh = nw / ar;
       let fx = 0.5, fy = 0.5;
       if (clientX !== null && clientY !== null) {
         const { rect, drawW, drawH, offX, offY } = getMapGeometry();
@@ -849,7 +960,7 @@ export function renderTrailMapEmbedHtml(): string {
       activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (activePointers.size === 1) {
         pinchState = null;
-        singleDrag = state.viewBox[2] < 1590
+        singleDrag = (isFullMode || state.viewBox[2] < 1590 || state.viewBox[3] < 950)
           ? { id: e.pointerId, startX: e.clientX, startY: e.clientY, origBox: [...state.viewBox], moved: false }
           : null;
       } else if (activePointers.size === 2) {
@@ -1762,6 +1873,14 @@ export function renderTrailMapEmbedHtml(): string {
     loadStatuses();
     setInterval(loadStatuses, 15 * 60 * 1000);
     window.addEventListener("resize", () => {
+      if (isFullMode) {
+        const [x, y, w, h] = state.viewBox;
+        const cx = x + w / 2;
+        const cy = y + h / 2;
+        const ar = getStageAspect();
+        const nw = Math.min(1600, h * ar);
+        state.viewBox = clampViewBox(cx - nw / 2, cy - h / 2, nw, h);
+      }
       commitViewBox();
       notifyHeight();
     });

@@ -9,8 +9,8 @@ import { renderQrSvg } from "./qrCode.ts";
 import { serializeTrailMapBundle } from "./trailMap.ts";
 import { serializeWinterActivitiesBundle } from "./winterActivities.ts";
 
-const PHONE_MAP_URL_WINTER = "https://madarao-snow-forecast.marc-lefty.workers.dev/embed/trail-map";
-const PHONE_MAP_URL_GREEN = "https://madarao-snow-forecast.marc-lefty.workers.dev/embed/trail-map?season=green";
+const PHONE_MAP_URL_WINTER = "https://madarao-snow-forecast.marc-lefty.workers.dev/embed/map?full=1&theme=dark";
+const PHONE_MAP_URL_GREEN = "https://madarao-snow-forecast.marc-lefty.workers.dev/embed/map?full=1&theme=dark&season=green";
 const PHONE_MAP_QR_WINTER_SVG = renderQrSvg(PHONE_MAP_URL_WINTER);
 const PHONE_MAP_QR_GREEN_SVG = renderQrSvg(PHONE_MAP_URL_GREEN);
 
@@ -1950,6 +1950,7 @@ export function renderDashboardHtml(): string {
     .green-tag.cycling { border-color: rgba(34, 197, 94, 0.5); color: #4ade80; background: rgba(34, 197, 94, 0.12); }
     .green-tag.activity { border-color: rgba(168, 85, 247, 0.5); color: #c084fc; background: rgba(168, 85, 247, 0.12); }
     .green-tag.onsen { border-color: rgba(244, 63, 94, 0.5); color: #fb7185; background: rgba(244, 63, 94, 0.12); }
+    .green-tag.dining { border-color: rgba(234, 179, 8, 0.55); color: #facc15; background: rgba(234, 179, 8, 0.14); }
     .green-tag.snow { border-color: rgba(56, 189, 248, 0.5); color: #38bdf8; background: rgba(56, 189, 248, 0.12); }
     .green-tag.family { border-color: rgba(245, 158, 11, 0.5); color: #fbbf24; background: rgba(245, 158, 11, 0.12); }
     .green-tag.culture { border-color: rgba(192, 132, 252, 0.5); color: #c084fc; background: rgba(192, 132, 252, 0.12); }
@@ -1959,6 +1960,7 @@ export function renderDashboardHtml(): string {
     :root:not([data-theme="dark"]) .green-tag.cycling { color: #15803d; }
     :root:not([data-theme="dark"]) .green-tag.activity { color: #7e22ce; }
     :root:not([data-theme="dark"]) .green-tag.onsen { color: #be123c; }
+    :root:not([data-theme="dark"]) .green-tag.dining { color: #a16207; }
     :root:not([data-theme="dark"]) .green-tag.snow { color: #0369a1; }
     :root:not([data-theme="dark"]) .green-tag.family { color: #b45309; }
     :root:not([data-theme="dark"]) .green-tag.culture { color: #7e22ce; }
@@ -2419,12 +2421,16 @@ export function renderDashboardHtml(): string {
       color: var(--ink);
     }
 
-    /* Bottom split: Japan resorts + Live AMeDAS */
+    /* Bottom split: Japan resorts + Live AMeDAS (hidden unless Day Trips tab is active) */
     .lower-grid {
       display: grid;
       grid-template-columns: 2fr 1fr;
       gap: 16px;
       align-items: start;
+    }
+
+    .lower-grid.stage-pane:not(.active) {
+      display: none;
     }
 
     table.area-table {
@@ -8139,9 +8145,10 @@ export function renderDashboardHtml(): string {
       const cats = [
         ["all", isJa ? "すべて" : "All"],
         ["onsen", isJa ? "温泉" : "Onsen"],
+        ["dining", isJa ? "グルメ・アプレ" : "Dining & Après"],
         ["snow", isJa ? "スノーシュー・モービル" : "Snow Tours"],
         ["family", isJa ? "雪遊び・釣り" : "Family & Fishing"],
-        ["culture", isJa ? "観光・グルメ" : "Culture & Sights"],
+        ["culture", isJa ? "観光・名所" : "Culture & Sights"],
       ];
       const catNames = Object.fromEntries(cats);
       const items = WINTER_ACTIVITIES.filter(
@@ -8228,6 +8235,7 @@ export function renderDashboardHtml(): string {
           ["fishing", isJa ? "釣り" : "Fishing"],
           ["hiking", isJa ? "ハイキング" : "Hiking"],
           ["cycling", isJa ? "サイクリング" : "Cycling"],
+          ["dining", isJa ? "グルメ・カフェ" : "Dining & Cafés"],
           ["activity", isJa ? "湖・ゴルフ・体験" : "Lake & Golf"],
           ["onsen", isJa ? "温泉" : "Onsen"],
         ];
