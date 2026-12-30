@@ -3693,7 +3693,10 @@ export function renderDashboardHtml(): string {
       e.stopPropagation();
       openMapFullscreen();
     });
-    document.getElementById("map-fs-close").addEventListener("click", () => closeMapFullscreen());
+    document.getElementById("map-fs-close").addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeMapFullscreen();
+    });
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && state.mapFullscreen) closeMapFullscreen();
     });
@@ -3804,6 +3807,7 @@ export function renderDashboardHtml(): string {
     }
 
     customTrailStageEl.addEventListener("click", (e) => {
+      if (e.target.closest(".map-fs-close")) return;
       if (!state.mapFullscreen) {
         e.stopPropagation();
         openMapFullscreen();
