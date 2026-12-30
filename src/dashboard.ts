@@ -1555,8 +1555,9 @@ export function renderDashboardHtml(): string {
       cursor: pointer;
     }
 
-    #custom-trail-wrap:not(.is-fullscreen) .custom-trail-stage svg {
-      pointer-events: none;
+    #custom-trail-wrap:not(.is-fullscreen) .custom-trail-stage svg,
+    #custom-trail-wrap:not(.is-fullscreen) .custom-trail-stage svg * {
+      touch-action: pan-y;
     }
 
     #custom-trail-wrap.is-fullscreen .custom-trail-stage {
@@ -3674,6 +3675,15 @@ export function renderDashboardHtml(): string {
       requestAnimationFrame(() => commitMapViewBox());
     }
 
+    function selectMapFeatureAndReveal(feat) {
+      state.selectedMapFeature = feat;
+      if (!state.mapFullscreen) {
+        openMapFullscreen();
+      } else {
+        renderCustomTrailMap();
+      }
+    }
+
     function closeMapFullscreen() {
       if (!state.mapFullscreen) return;
       state.mapFullscreen = false;
@@ -5275,24 +5285,22 @@ export function renderDashboardHtml(): string {
 
       trailSvgEl.querySelectorAll("[data-green-route]").forEach((el) => {
         el.addEventListener("click", (e) => {
-          if (!state.mapFullscreen || customTrailStageEl.dataset.justDragged) return;
+          if (customTrailStageEl.dataset.justDragged) return;
           e.stopPropagation();
           const rt = GREEN_SEASON_DATA.routes.find((r) => r.id === el.getAttribute("data-green-route"));
           if (rt) {
-            state.selectedMapFeature = { kind: "green-route", item: rt };
-            renderCustomTrailMap();
+            selectMapFeatureAndReveal({ kind: "green-route", item: rt });
           }
         });
       });
 
       trailSvgEl.querySelectorAll("[data-green-pin]").forEach((el) => {
         el.addEventListener("click", (e) => {
-          if (!state.mapFullscreen || customTrailStageEl.dataset.justDragged) return;
+          if (customTrailStageEl.dataset.justDragged) return;
           e.stopPropagation();
           const pin = GREEN_SEASON_DATA.pins.find((p) => p.id === el.getAttribute("data-green-pin"));
           if (pin) {
-            state.selectedMapFeature = { kind: "green-pin", item: pin };
-            renderCustomTrailMap();
+            selectMapFeatureAndReveal({ kind: "green-pin", item: pin });
           }
         });
       });
@@ -5320,10 +5328,9 @@ export function renderDashboardHtml(): string {
       ].forEach(([sel, kind]) => {
         trailSvgEl.querySelectorAll(sel).forEach((el) => {
           el.addEventListener("click", (e) => {
-            if (!state.mapFullscreen || customTrailStageEl.dataset.justDragged) return;
+            if (customTrailStageEl.dataset.justDragged) return;
             e.stopPropagation();
-            state.selectedMapFeature = { kind };
-            renderCustomTrailMap();
+            selectMapFeatureAndReveal({ kind });
           });
         });
       });
@@ -5416,10 +5423,15 @@ export function renderDashboardHtml(): string {
           const lift = TRAIL_MAP_DATA.lifts.find((l) => l.id === id);
           if (lift) {
             const alreadySelected =
+              state.mapFullscreen &&
               state.selectedMapFeature?.kind === "lift" &&
               state.selectedMapFeature?.item?.id === id;
-            state.selectedMapFeature = alreadySelected ? null : { kind: "lift", item: lift };
-            renderCustomTrailMap();
+            if (alreadySelected) {
+              state.selectedMapFeature = null;
+              renderCustomTrailMap();
+            } else {
+              selectMapFeatureAndReveal({ kind: "lift", item: lift });
+            }
           }
         });
       });
@@ -5923,8 +5935,7 @@ export function renderDashboardHtml(): string {
             (l) => l.id === el.getAttribute("data-map-lift")
           );
           if (lift) {
-            state.selectedMapFeature = { kind: "lift", item: lift };
-            renderCustomTrailMap();
+            selectMapFeatureAndReveal({ kind: "lift", item: lift });
           }
         });
       });
@@ -5937,8 +5948,7 @@ export function renderDashboardHtml(): string {
             (tItem) => tItem.id === el.getAttribute("data-map-trail")
           );
           if (trail) {
-            state.selectedMapFeature = { kind: "trail", item: trail };
-            renderCustomTrailMap();
+            selectMapFeatureAndReveal({ kind: "trail", item: trail });
           }
         });
       });
@@ -5948,8 +5958,7 @@ export function renderDashboardHtml(): string {
         shikiEl.addEventListener("click", (e) => {
           if (customTrailStageEl.dataset.justDragged) return;
           e.stopPropagation();
-          state.selectedMapFeature = { kind: "shiki" };
-          renderCustomTrailMap();
+          selectMapFeatureAndReveal({ kind: "shiki" });
         });
       }
 
@@ -5957,8 +5966,7 @@ export function renderDashboardHtml(): string {
         boatEl.addEventListener("click", (e) => {
           if (customTrailStageEl.dataset.justDragged) return;
           e.stopPropagation();
-          state.selectedMapFeature = { kind: "boat" };
-          renderCustomTrailMap();
+          selectMapFeatureAndReveal({ kind: "boat" });
         });
       });
 
@@ -5984,14 +5992,13 @@ export function renderDashboardHtml(): string {
           el.addEventListener("click", (e) => {
             if (customTrailStageEl.dataset.justDragged) return;
             e.stopPropagation();
-            state.selectedMapFeature = { kind };
-            renderCustomTrailMap();
+            selectMapFeatureAndReveal({ kind });
           });
         });
       });
 
       trailSvgEl.onclick = () => {
-        if (customTrailStageEl.dataset.justDragged) return;
+        if (!state.mapFullscreen || customTrailStageEl.dataset.justDragged) return;
         if (state.selectedMapFeature) {
           state.selectedMapFeature = null;
           renderCustomTrailMap();
