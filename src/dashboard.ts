@@ -29,7 +29,7 @@ export function renderDashboardHtml(): string {
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Shippori+Mincho:wght@500;600&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Dancing+Script:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Shippori+Mincho:wght@500;600&display=swap" />
   <title>Shiki 4 · Maison de Kuma — Snowball Family</title>
   <style>
     :root {
@@ -204,51 +204,241 @@ export function renderDashboardHtml(): string {
       transform: translateY(-1px);
     }
 
-    /* Personal Host Welcome Letter inside Chalet Guide */
-    .welcome-note-card {
-      position: relative;
-      background:
-        radial-gradient(ellipse 70% 90% at 96% 8%, rgba(212, 174, 114, 0.14), transparent 65%),
-        var(--surface-subtle);
-      border: 1px solid rgba(205, 174, 114, 0.48);
-      border-left: 3px solid var(--gold);
-      border-radius: 14px;
-      padding: 15px 17px;
-      display: flex;
+    /* Stacked compact unit switcher (cm/in right above °C/°F) */
+    .unit-stack {
+      display: inline-flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 3px;
     }
 
-    .welcome-note-eyebrow {
+    .unit-stack .segmented {
+      padding: 1px;
+      gap: 1px;
+    }
+
+    .unit-stack .segmented button {
+      padding: 2px 8px;
+      font-size: 0.72rem;
+      line-height: 1.25;
+      min-width: 34px;
+      text-align: center;
+    }
+
+    /* Centered Seasonal Welcome Postcard Modal */
+    .welcome-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 92;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 22px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 320ms ease;
+      overflow: hidden;
+    }
+
+    .welcome-modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .welcome-scene-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .welcome-scene-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .welcome-particles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .welcome-flake {
+      position: absolute;
+      top: -16px;
+      width: var(--wsz, 7px);
+      height: var(--wsz, 7px);
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(214, 238, 255, 0.35) 68%, transparent 100%);
+      animation: welcomeSnowFall var(--wdur, 11s) linear infinite;
+      animation-delay: var(--wdel, 0s);
+      will-change: transform;
+    }
+
+    .welcome-flake.firefly {
+      top: auto;
+      bottom: -12px;
+      background: radial-gradient(circle, rgba(254, 240, 138, 0.95) 0%, rgba(205, 174, 114, 0.32) 70%, transparent 100%);
+      animation-name: welcomeFireflyRise;
+    }
+
+    @keyframes welcomeSnowFall {
+      0% { transform: translate3d(0, 0, 0); opacity: 0; }
+      12% { opacity: 0.9; }
+      88% { opacity: 0.78; }
+      100% { transform: translate3d(var(--wdrift, 48px), 104vh, 0); opacity: 0; }
+    }
+
+    @keyframes welcomeFireflyRise {
+      0% { transform: translate3d(0, 0, 0) scale(0.7); opacity: 0; }
+      20% { opacity: 0.92; }
+      80% { opacity: 0.72; }
+      100% { transform: translate3d(var(--wdrift, 32px), -95vh, 0) scale(1.15); opacity: 0; }
+    }
+
+    .welcome-postcard {
+      position: relative;
+      z-index: 2;
+      width: min(630px, 92vw);
+      max-height: 88vh;
+      overflow-y: auto;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 0%, rgba(236, 212, 162, 0.22), transparent 64%),
+        linear-gradient(180deg, #fcf9f2 0%, #f5efe2 100%);
+      color: #1d2733;
+      border-radius: 18px;
+      border: 2px solid #cdae72;
+      padding: 36px 42px 32px;
+      text-align: center;
+      box-shadow:
+        0 26px 70px rgba(6, 12, 22, 0.65),
+        inset 0 0 0 6px #faf6ec,
+        inset 0 0 0 7px rgba(184, 151, 99, 0.45);
+      transform: translateY(10px) scale(0.98);
+      transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .welcome-modal-backdrop.open .welcome-postcard {
+      transform: translateY(0) scale(1);
+    }
+
+    .welcome-postcard-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid rgba(154, 123, 76, 0.45);
+      background: rgba(255, 255, 255, 0.72);
+      color: #354150;
+      font-size: 1.2rem;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+
+    .welcome-postcard-close:hover {
+      background: #18222f;
+      color: #f9f8f6;
+    }
+
+    .welcome-crest {
+      width: 56px;
+      height: auto;
+      border-radius: 8px;
+      border: 1.5px solid #b89763;
+      box-shadow: 0 4px 14px rgba(24, 34, 47, 0.18);
+      margin-bottom: 10px;
+    }
+
+    .welcome-eyebrow {
       font-size: 0.68rem;
       font-weight: 700;
-      letter-spacing: 0.13em;
+      letter-spacing: 0.18em;
       text-transform: uppercase;
-      color: var(--gold-deep);
+      color: #9a7b4c;
     }
 
-    .welcome-note-title {
-      margin: 0;
+    .welcome-divider {
+      width: 54px;
+      height: 1.5px;
+      background: linear-gradient(90deg, transparent, #cdae72, transparent);
+      margin: 10px auto 12px;
+    }
+
+    .welcome-heading {
+      margin: 0 0 16px;
       font-family: var(--font-display);
-      font-size: 1.32rem;
+      font-size: 2rem;
       font-weight: 600;
-      color: var(--ink);
-      line-height: 1.18;
+      color: #18222f;
+      line-height: 1.15;
     }
 
-    .welcome-note-body {
+    .welcome-letter-body {
       margin: 0;
-      font-size: 0.84rem;
-      line-height: 1.55;
-      color: var(--ink-secondary);
+      color: #243242;
     }
 
-    .welcome-note-sign {
-      font-family: var(--font-display);
-      font-style: italic;
-      font-size: 0.96rem;
-      color: var(--gold-deep);
-      margin-top: 2px;
+    .welcome-letter-body.is-en {
+      font-family: "Dancing Script", "Cormorant Garamond", Georgia, cursive;
+      font-size: 1.68rem;
+      font-weight: 600;
+      line-height: 1.52;
+      letter-spacing: 0.01em;
+    }
+
+    .welcome-letter-body.is-ja {
+      font-family: "Shippori Mincho", "Hiragino Mincho ProN", Georgia, serif;
+      font-size: 1.06rem;
+      font-weight: 500;
+      line-height: 2.05;
+      letter-spacing: 0.06em;
+    }
+
+    .welcome-letter-sig {
+      margin-top: 20px;
+      color: #886737;
+    }
+
+    .welcome-letter-sig.is-en {
+      font-family: "Dancing Script", "Cormorant Garamond", Georgia, cursive;
+      font-size: 1.44rem;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .welcome-letter-sig.is-ja {
+      font-family: "Shippori Mincho", "Hiragino Mincho ProN", Georgia, serif;
+      font-size: 0.94rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+    }
+
+    .welcome-tap-hint {
+      margin-top: 18px;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #8a8275;
+    }
+
+    @media (max-width: 600px) {
+      .welcome-postcard {
+        padding: 28px 22px 24px;
+      }
+      .welcome-heading {
+        font-size: 1.6rem;
+      }
+      .welcome-letter-body.is-en {
+        font-size: 1.4rem;
+      }
     }
 
     /* Personal House Pick callout inside Dining cards */
@@ -3518,6 +3708,7 @@ export function renderDashboardHtml(): string {
       <div class="controls">
         <div class="clock-pill num" id="jst-clock">--:-- JST</div>
 
+        <button type="button" class="btn btn-icon" id="welcome-btn">Welcome</button>
         <button type="button" class="btn btn-icon" id="phone-map-qr-btn">Phone Map</button>
         <button type="button" class="btn btn-icon btn-gold" id="chalet-guide-btn">Chalet Guide</button>
 
@@ -3526,12 +3717,18 @@ export function renderDashboardHtml(): string {
           <button type="button" data-lang="ja" aria-pressed="false">日本語</button>
         </div>
 
-        <div class="segmented" id="temp-unit-toggle" role="group" aria-label="Temperature unit">
-          <button type="button" data-temp-unit="C" aria-pressed="true">&deg;C</button>
-          <button type="button" data-temp-unit="F" aria-pressed="false">&deg;F</button>
+        <div class="unit-stack" aria-label="Display units">
+          <div class="segmented" id="measure-unit-toggle" role="group" aria-label="Measurement unit">
+            <button type="button" data-measure-unit="cm" aria-pressed="true">cm</button>
+            <button type="button" data-measure-unit="in" aria-pressed="false">in</button>
+          </div>
+          <div class="segmented" id="temp-unit-toggle" role="group" aria-label="Temperature unit">
+            <button type="button" data-temp-unit="C" aria-pressed="true">&deg;C</button>
+            <button type="button" data-temp-unit="F" aria-pressed="false">&deg;F</button>
+          </div>
         </div>
 
-        <button type="button" class="btn btn-icon" id="hearth-btn">Wood Stove</button>
+        <button type="button" class="btn btn-icon" id="hearth-btn">Fireplace</button>
         <button type="button" class="btn btn-icon" id="theme-toggle">Light</button>
         <button type="button" class="btn btn-icon" id="refresh-btn">Refresh</button>
       </div>
@@ -3764,7 +3961,13 @@ export function renderDashboardHtml(): string {
     </aside>
   </div>
 
-  <div class="hearth-overlay" id="hearth-overlay" role="dialog" aria-modal="true" aria-label="Cozy Chalet Fireside Mode">
+  <div class="welcome-modal-backdrop" id="welcome-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="welcome-modal-heading">
+    <div class="welcome-scene-bg" id="welcome-scene-bg" aria-hidden="true"></div>
+    <div class="welcome-particles" id="welcome-particles" aria-hidden="true"></div>
+    <div class="welcome-postcard" id="welcome-postcard"></div>
+  </div>
+
+  <div class="hearth-overlay" id="hearth-overlay" role="dialog" aria-modal="true" aria-label="Cozy Chalet Fireplace Mode">
     <div class="hearth-ambient-glow" aria-hidden="true"></div>
     <div class="hearth-stage">
       <div id="hearth-scene-mount" style="width:100%;"></div>
@@ -4191,6 +4394,13 @@ export function renderDashboardHtml(): string {
         : localStorage.getItem("mdk-snow-temp-unit") === "F"
         ? "F"
         : "C";
+    const measureParam = (params.get("measure") || "").toLowerCase();
+    const initialMeasureUnit =
+      measureParam === "in" || measureParam === "cm"
+        ? measureParam
+        : localStorage.getItem("mdk-snow-measure-unit") === "in"
+        ? "in"
+        : "cm";
     const seasonParam = (params.get("season") || "").toLowerCase();
 
     const DEFAULT_RESORT_ID = params.get("resort") || "tangram";
@@ -4199,6 +4409,7 @@ export function renderDashboardHtml(): string {
     const state = {
       lang: initialLang,
       tempUnit: initialTempUnit,
+      measureUnit: initialMeasureUnit,
       seasonOverride: seasonParam === "green" || seasonParam === "winter" ? seasonParam : "auto",
       data: null,
       forecastCache: new Map(),
@@ -4377,6 +4588,8 @@ export function renderDashboardHtml(): string {
           return "<svg " + s + '><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10v9.5a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V10" fill="currentColor" fill-opacity="0.12"/><path d="M10 20.5v-6h4v6"/></svg>';
         case "flame":
           return "<svg " + s + '><path d="M12.3 2.8c.5 3.6-2.4 5.2-2.4 8.2 0 1.4 1 2.4 2.2 2.4 1.6 0 2.5-1.4 2.3-3.2 2.2 1.6 3.6 4 3.6 6.5a6 6 0 0 1-12 0c0-3.3 2.1-5.8 4.2-8.2.9-1 1.7-2.6 2.1-5.7z" fill="currentColor" fill-opacity="0.22"/></svg>';
+        case "mail":
+          return "<svg " + s + '><rect x="3" y="5" width="18" height="14" rx="2.2" fill="currentColor" fill-opacity="0.14"/><polyline points="4,6.5 12,13 20,6.5"/></svg>';
         default:
           return "";
       }
@@ -4504,6 +4717,11 @@ export function renderDashboardHtml(): string {
         refreshBtn.innerHTML =
           uiIcon("refresh", 14) + "<span>" + escapeHtml(t.refresh) + "</span>";
       }
+      const welcomeBtn = document.getElementById("welcome-btn");
+      if (welcomeBtn) {
+        welcomeBtn.innerHTML =
+          uiIcon("mail", 14) + "<span>" + escapeHtml(isJa ? "ようこそ" : "Welcome") + "</span>";
+      }
       const phoneQrBtn = document.getElementById("phone-map-qr-btn");
       if (phoneQrBtn) {
         phoneQrBtn.innerHTML =
@@ -4517,7 +4735,7 @@ export function renderDashboardHtml(): string {
       const hearthBtn = document.getElementById("hearth-btn");
       if (hearthBtn) {
         hearthBtn.innerHTML =
-          uiIcon("flame", 14) + "<span>" + escapeHtml(isJa ? "薪ストーブ" : "Wood Stove") + "</span>";
+          uiIcon("flame", 14) + "<span>" + escapeHtml(isJa ? "暖炉" : "Fireplace") + "</span>";
       }
       const mapQrShortcut = document.getElementById("map-qr-shortcut-btn");
       if (mapQrShortcut) {
@@ -4667,6 +4885,9 @@ export function renderDashboardHtml(): string {
       document.querySelectorAll("#lang-toggle [data-lang]").forEach((btn) => {
         btn.setAttribute("aria-pressed", String(btn.getAttribute("data-lang") === state.lang));
       });
+      document.querySelectorAll("#measure-unit-toggle [data-measure-unit]").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.getAttribute("data-measure-unit") === state.measureUnit));
+      });
       document.querySelectorAll("#temp-unit-toggle [data-temp-unit]").forEach((btn) => {
         btn.setAttribute("aria-pressed", String(btn.getAttribute("data-temp-unit") === state.tempUnit));
       });
@@ -4677,6 +4898,16 @@ export function renderDashboardHtml(): string {
     function setLanguage(lang) {
       state.lang = lang === "ja" ? "ja" : "en";
       localStorage.setItem("madarao-snow-lang", state.lang);
+      applyStaticTranslations();
+      renderAll();
+      if (typeof renderWelcomeModal === "function" && welcomeModalBackdrop?.classList.contains("open")) {
+        renderWelcomeModal();
+      }
+    }
+
+    function setMeasureUnit(unit) {
+      state.measureUnit = unit === "in" ? "in" : "cm";
+      localStorage.setItem("mdk-snow-measure-unit", state.measureUnit);
       applyStaticTranslations();
       renderAll();
     }
@@ -4690,6 +4921,10 @@ export function renderDashboardHtml(): string {
 
     document.querySelectorAll("#lang-toggle [data-lang]").forEach((btn) => {
       btn.addEventListener("click", () => setLanguage(btn.getAttribute("data-lang")));
+    });
+
+    document.querySelectorAll("#measure-unit-toggle [data-measure-unit]").forEach((btn) => {
+      btn.addEventListener("click", () => setMeasureUnit(btn.getAttribute("data-measure-unit")));
     });
 
     document.querySelectorAll("#temp-unit-toggle [data-temp-unit]").forEach((btn) => {
@@ -5183,20 +5418,6 @@ export function renderDashboardHtml(): string {
         (d) => !d.seasons || d.seasons.includes(seasonKey)
       );
 
-      const welcomeNoteHtml =
-        '<div class="welcome-note-card">' +
-          '<div class="welcome-note-eyebrow">' + escapeHtml(isJa ? "ホストからのご挨拶" : "A Note From Home") + "</div>" +
-          '<h3 class="welcome-note-title">' + escapeHtml(isJa ? "メゾン・ド・クマへようこそ" : "Welcome to Maison de Kuma") + "</h3>" +
-          '<p class="welcome-note-body">' +
-            escapeHtml(
-              isJa
-                ? "私たちの山の家、メゾン・ド・クマ（Shiki 4）へようこそ。お越しいただき本当に嬉しく思います。どうぞ快適なご滞在をお楽しみください。お困りごとやご要望がありましたら、Emily（エミリー）までメッセージやお電話でいつでもお気軽にご連絡ください。素晴らしい休暇になりますように。"
-                : "Welcome to our mountain home, Maison de Kuma – Shiki 4. We're so happy you're here and we hope your stay is enjoyable. If there's anything you need, Emily is just a message or call away. Have a wonderful vacation."
-            ) +
-          "</p>" +
-          '<div class="welcome-note-sign">' + escapeHtml(isJa ? "— Matya ＆ くまちゃん（Shiki ＆ Snowball Family 一同）" : "— Matya and Kuma-chan, on behalf of the whole Shiki and Snowball Family") + "</div>" +
-        "</div>";
-
       const diningHtml = seasonalDining
         .map(
           (d) => {
@@ -5250,7 +5471,6 @@ export function renderDashboardHtml(): string {
         "</div>";
 
       document.getElementById("chalet-drawer-body").innerHTML =
-        welcomeNoteHtml +
         '<div class="drawer-qr-grid">' + wifiCardHtml + phoneMapCardHtml + "</div>" +
         emilyDrawerNote +
         '<div class="road-advisory-card ' + (isIcyRoad ? "icy" : "") + '">' +
@@ -5570,10 +5790,88 @@ export function renderDashboardHtml(): string {
       return obj[key] ?? 0;
     }
 
+    function isImperial() {
+      return state.measureUnit === "in";
+    }
+    function snowUnit() {
+      return isImperial() ? "in" : "cm";
+    }
+    function windUnit() {
+      return isImperial() ? "mph" : "km/h";
+    }
+    function rainUnit() {
+      return isImperial() ? "in" : "mm";
+    }
+
     function fmtCm(val) {
+      if (val === null || val === undefined) return "0";
+      if (isImperial()) {
+        const inches = val / 2.54;
+        if (inches < 0.2) return "0";
+        if (inches < 10) return inches.toFixed(1).replace(/\\.0$/, "");
+        return String(Math.round(inches));
+      }
       if (val < 0.5) return "0";
       if (val < 10) return val.toFixed(1).replace(/\\.0$/, "");
       return String(Math.round(val));
+    }
+
+    function fmtSnow(val) {
+      return fmtCm(val) + " " + snowUnit();
+    }
+
+    function fmtDepth(cm) {
+      if (cm === null || cm === undefined) return "—";
+      if (isImperial()) return Math.round(cm / 2.54) + " in";
+      return Math.round(cm) + " cm";
+    }
+
+    function fmtElev(m) {
+      if (m === null || m === undefined) return "—";
+      if (isImperial()) return Math.round(m * 3.28084).toLocaleString("en-US") + " ft";
+      return Math.round(m).toLocaleString("en-US") + " m";
+    }
+
+    function fmtElevCompact(m) {
+      if (m === null || m === undefined) return "—";
+      if (isImperial()) return Math.round(m * 3.28084).toLocaleString("en-US") + "ft";
+      return Math.round(m) + "m";
+    }
+
+    function fmtElevRange(minM, maxM) {
+      if (isImperial()) {
+        return (
+          Math.round(minM * 3.28084).toLocaleString("en-US") +
+          "–" +
+          Math.round(maxM * 3.28084).toLocaleString("en-US") +
+          " ft"
+        );
+      }
+      return Math.round(minM) + "–" + Math.round(maxM) + " m";
+    }
+
+    function fmtWindNum(kmh) {
+      if (kmh === null || kmh === undefined) return "0";
+      return String(Math.round(isImperial() ? kmh * 0.621371 : kmh));
+    }
+
+    function fmtWind(kmh) {
+      return fmtWindNum(kmh) + " " + windUnit();
+    }
+
+    function fmtRainNum(mm) {
+      if (mm === null || mm === undefined) return "0";
+      if (isImperial()) {
+        const inches = mm / 25.4;
+        if (inches < 0.02) return "0";
+        return inches.toFixed(2);
+      }
+      return mm < 0.5 ? "0" : mm.toFixed(1);
+    }
+
+    function fmtRainVal(mm) {
+      if (isImperial()) return (mm / 25.4).toFixed(2);
+      return mm.toFixed(1);
     }
 
     function fmtTemp(val, compact = false) {
@@ -5750,6 +6048,7 @@ export function renderDashboardHtml(): string {
       u.searchParams.set("type", "map");
       u.searchParams.set("location", "coordinates");
       u.searchParams.set("metricRain", "mm");
+      u.searchParams.set("metricWind", isImperial() ? "mph" : "km/h");
       u.searchParams.set("metricTemp", state.tempUnit === "F" ? "°F" : "°C");
       u.searchParams.set("metricWind", "km/h");
       u.searchParams.set("zoom", String(zoom));
@@ -7841,7 +8140,7 @@ export function renderDashboardHtml(): string {
         : (isJa
             ? [
                 s24 >= 10
-                  ? "わぁい！24時間で " + fmtCm(s24) + "cm のマダパウ予報！朝イチ準備しよう！"
+                  ? "わぁい！24時間で " + fmtSnow(s24) + " のマダパウ予報！朝イチ準備しよう！"
                   : timeWelcome,
                 "ひみつ：コースマップに僕やカモシカ・フクロウたちが隠れてるよ！見つけられる？",
                 "タングラム第3・第5リフト＆温泉まではお散歩6分。近いでしょ？",
@@ -7849,7 +8148,7 @@ export function renderDashboardHtml(): string {
               ]
             : [
                 s24 >= 10
-                  ? "Woohoo — " + fmtCm(s24) + " cm of fresh Madapow in the next 24h! Wax those skis!"
+                  ? "Woohoo — " + fmtSnow(s24) + " of fresh Madapow in the next 24h! Wax those skis!"
                   : timeWelcome,
                 "Psst — can you find me, the owls & kamoshika hiding on the Trail Map?",
                 "Tangram lifts & hot springs are just a 6-minute stroll up the lane.",
@@ -8018,8 +8317,8 @@ export function renderDashboardHtml(): string {
             : (isJa ? "くまちゃんメモ：野尻湖テラスの観光リフトで1,100mの絶景コーヒーはいかが？" : "Kuma-chan's Note: Ride the scenic lift up to Nojiriko Terrace (1,100 m) for coffee above the lake."))
         : (evening
             ? (s24 >= 10
-                ? (isJa ? "くまちゃんメモ：本日のリフト営業終了。今夜から " + fmtCm(s24) + "cm の降雪予報！檜風呂で温まって明朝のファーストチェアに備えよう。" : "Kuma-chan's Note: Lifts are wrapped & " + fmtCm(s24) + " cm is moving in overnight — soak in the hinoki bath tonight, tomorrow morning looks magic!")
-                : (isJa ? "くまちゃんメモ：お疲れさまでした！薪ストーブでゆっくり温まったら、ルドルフやどんぐり亭、タングラム THE GLADE で素敵な夜を。" : "Kuma-chan's Note: Lifts are wrapped for the day — warm up by the wood stove and check tonight's dinner picks (Rudolf, Donguri-tei & THE GLADE)."))
+                ? (isJa ? "くまちゃんメモ：本日のリフト営業終了。今夜から " + fmtSnow(s24) + " の降雪予報！檜風呂で温まって明朝のファーストチェアに備えよう。" : "Kuma-chan's Note: Lifts are wrapped & " + fmtSnow(s24) + " is moving in overnight — soak in the hinoki bath tonight, tomorrow morning looks magic!")
+                : (isJa ? "くまちゃんメモ：お疲れさまでした！暖炉のぬくもりでゆっくり温まったら、ルドルフやどんぐり亭、タングラム THE GLADE で素敵な夜を。" : "Kuma-chan's Note: Lifts are wrapped for the day — warm up by the fireplace and check tonight's dinner picks (Rudolf, Donguri-tei & THE GLADE)."))
             : s24 >= 20
             ? (isJa ? "くまちゃんメモ：極上マダパウ到来！朝イチはタングラム第5クワッド、午後はツリーランへ。" : "Kuma-chan's Note: Deep Madapow alert! Catch first chair on Tangram Quad #5, then dive into the beech trees.")
             : hr < 10
@@ -8099,7 +8398,7 @@ export function renderDashboardHtml(): string {
             '<div class="kuma-note-lead" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
               '<span class="alert-tag">' + escapeHtml(subTag) + "</span>" +
               (evening
-                ? '<button type="button" class="evening-pill" data-open-hearth="1">' + uiIcon("flame", 12) + escapeHtml(isJa ? "Shiki 4 の夜 · 薪ストーブ" : "Evening at Shiki 4") + "</button>"
+                ? '<button type="button" class="evening-pill" data-open-hearth="1">' + uiIcon("flame", 12) + escapeHtml(isJa ? "Shiki 4 の夜 · 暖炉" : "Evening at Shiki 4") + "</button>"
                 : "") +
               "<span>" + escapeHtml(headline) + "</span>" +
             "</div>" +
@@ -8157,39 +8456,39 @@ export function renderDashboardHtml(): string {
           : topJapan72;
       const leaderMetric =
         snowVal(topJapan24.bands.mid.totals, "next24hSnowCm") >= 5
-          ? fmtCm(snowVal(topJapan24.bands.mid.totals, "next24hSnowCm")) + " cm / 24h"
-          : fmtCm(snowVal(topJapan72.bands.mid.totals, "next72hSnowCm")) + " cm / 72h";
+          ? fmtSnow(snowVal(topJapan24.bands.mid.totals, "next24hSnowCm")) + " / 24h"
+          : fmtSnow(snowVal(topJapan72.bands.mid.totals, "next72hSnowCm")) + " / 72h";
 
       const headline = (() => {
         if (m24 >= 30 || m72 >= 65) {
           if (m24 >= 20) {
             return isJa
-              ? "大雪予報：" + Math.round(m24) + " cm / 24h（72時間 " + Math.round(m72) + " cm）の見込み"
-              : "Deep storm incoming: " + Math.round(m24) + " cm in 24h (" + Math.round(m72) + " cm / 72h)";
+              ? "大雪予報：" + fmtSnow(m24) + " / 24h（72時間 " + fmtSnow(m72) + "）の見込み"
+              : "Deep storm incoming: " + fmtSnow(m24) + " in 24h (" + fmtSnow(m72) + " / 72h)";
           }
           return isJa
-            ? "大雪接近中：今後72時間で " + Math.round(m72) + " cm（山頂 " + Math.round(top72) + " cm）の見込み"
-            : "Big storm on the horizon: " + Math.round(m72) + " cm over 72h (" + Math.round(top72) + " cm up top)";
+            ? "大雪接近中：今後72時間で " + fmtSnow(m72) + "（山頂 " + fmtSnow(top72) + "）の見込み"
+            : "Big storm on the horizon: " + fmtSnow(m72) + " over 72h (" + fmtSnow(top72) + " up top)";
         }
         if (m24 >= 15 || m72 >= 35) {
           if (m24 >= 12) {
             return isJa
-              ? "パウダー予報：24時間で " + Math.round(m24) + " cm（山頂 " + Math.round(top24) + " cm）の降雪見込み"
-              : "Powder day shaping up: " + Math.round(m24) + " cm in 24h (" + Math.round(top24) + " cm up top)";
+              ? "パウダー予報：24時間で " + fmtSnow(m24) + "（山頂 " + fmtSnow(top24) + "）の降雪見込み"
+              : "Powder day shaping up: " + fmtSnow(m24) + " in 24h (" + fmtSnow(top24) + " up top)";
           }
           return isJa
-            ? "降雪接近中：今後72時間で " + Math.round(m72) + " cm（山頂 " + Math.round(top72) + " cm）の見込み"
-            : "Storm building over 72h: " + Math.round(m72) + " cm expected (" + Math.round(top72) + " cm up top)";
+            ? "降雪接近中：今後72時間で " + fmtSnow(m72) + "（山頂 " + fmtSnow(top72) + "）の見込み"
+            : "Storm building over 72h: " + fmtSnow(m72) + " expected (" + fmtSnow(top72) + " up top)";
         }
         if (m24 >= 5 || m72 >= 15) {
           if (m24 >= 5) {
             return isJa
-              ? "新雪予報：今後24時間で " + Math.round(m24) + " cm の降雪見込み"
-              : "Fresh refill expected: " + Math.round(m24) + " cm over the next 24h";
+              ? "新雪予報：今後24時間で " + fmtSnow(m24) + " の降雪見込み"
+              : "Fresh refill expected: " + fmtSnow(m24) + " over the next 24h";
           }
           return isJa
-            ? "新雪予報：今後72時間で " + Math.round(m72) + " cm の降雪見込み"
-            : "Snow on the way: " + Math.round(m72) + " cm expected over the next 72h";
+            ? "新雪予報：今後72時間で " + fmtSnow(m72) + " の降雪見込み"
+            : "Snow on the way: " + fmtSnow(m72) + " expected over the next 72h";
         }
         return state.lang === "ja" && tangram.powderAlert.headlineJa
           ? tangram.powderAlert.headlineJa
@@ -8215,7 +8514,7 @@ export function renderDashboardHtml(): string {
           '<div class="kuma-note-lead" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
             '<span class="alert-tag">' + escapeHtml(tag) + "</span>" +
             (evening
-              ? '<button type="button" class="evening-pill" data-open-hearth="1">' + uiIcon("flame", 12) + escapeHtml(isJa ? "Shiki 4 の夜 · 薪ストーブ" : "Evening at Shiki 4") + "</button>"
+              ? '<button type="button" class="evening-pill" data-open-hearth="1">' + uiIcon("flame", 12) + escapeHtml(isJa ? "Shiki 4 の夜 · 暖炉" : "Evening at Shiki 4") + "</button>"
               : "") +
             "<span>" + escapeHtml(headline) + "</span>" +
           "</div>" +
@@ -8316,7 +8615,7 @@ export function renderDashboardHtml(): string {
                 "<h2>" +
                 escapeHtml(isJa ? "タングラム・斑尾山" : "Tangram & Mt. Madarao") +
                 ' <span class="mp-proximity">' + escapeHtml(isJa ? "徒歩6分" : "6 min walk") + "</span></h2>" +
-                '<span style="font-size:0.76rem;color:var(--ink-muted);">' + escapeHtml(seasonHighlight) + " &middot; 1,060 m</span>" +
+                '<span style="font-size:0.76rem;color:var(--ink-muted);">' + escapeHtml(seasonHighlight) + " &middot; " + fmtElev(1060) + "</span>" +
               "</div>" +
               '<div class="mp-hero-weather">' +
                 weatherIcon(mid.current.condition, 40) +
@@ -8334,17 +8633,17 @@ export function renderDashboardHtml(): string {
             '<div class="totals-row">' +
               '<div class="total-cell">' +
                 '<span class="total-label">' + uiIcon("raindrop", 13) + escapeHtml(isJa ? "24時間降水" : "24h Rain") + "</span>" +
-                '<span class="total-val num">' + rain24.toFixed(1) + '<span style="font-size:0.86rem;font-weight:600;"> mm</span></span>' +
+                '<span class="total-val num">' + fmtRainVal(rain24) + '<span style="font-size:0.86rem;font-weight:600;"> ' + rainUnit() + "</span></span>" +
                 '<span class="total-sub">' + escapeHtml(isJa ? "斑尾中腹" : "Mt. Madarao") + "</span>" +
               "</div>" +
               '<div class="total-cell">' +
                 '<span class="total-label">' + uiIcon("raindrop", 13) + escapeHtml(isJa ? "3日間降水" : "72h Rain") + "</span>" +
-                '<span class="total-val num">' + rain72.toFixed(1) + '<span style="font-size:0.86rem;font-weight:600;"> mm</span></span>' +
-                '<span class="total-sub num">1,060 m</span>' +
+                '<span class="total-val num">' + fmtRainVal(rain72) + '<span style="font-size:0.86rem;font-weight:600;"> ' + rainUnit() + "</span></span>" +
+                '<span class="total-sub num">' + fmtElev(1060) + "</span>" +
               "</div>" +
               '<div class="total-cell">' +
                 '<span class="total-label">' + uiIcon("wind", 13) + escapeHtml(isJa ? "稜線の風" : "Ridge Wind") + "</span>" +
-                '<span class="total-val num">' + Math.round(mid.current.windKmh) + '<span style="font-size:0.86rem;font-weight:600;"> km/h</span></span>' +
+                '<span class="total-val num">' + fmtWindNum(mid.current.windKmh) + '<span style="font-size:0.86rem;font-weight:600;"> ' + windUnit() + "</span></span>" +
                 '<span class="total-sub">' + escapeHtml(cardinalLabel(mid.current.windCardinal)) + "</span>" +
               "</div>" +
             "</div>" +
@@ -8362,7 +8661,7 @@ export function renderDashboardHtml(): string {
                 "<h2>" +
                 escapeHtml(isJa ? "野尻湖・湖畔エリア" : "Lake Nojiri & Valley") +
                 ' <span class="mp-proximity">' + escapeHtml(isJa ? "車10分" : "10 min drive") + "</span></h2>" +
-                '<span style="font-size:0.76rem;color:var(--ink-muted);">' + escapeHtml(isJa ? "バス釣り · SUP · 湖畔1周16km" : "Smallmouth Bass · SUP · 16km Loop") + " &middot; 654 m</span>" +
+                '<span style="font-size:0.76rem;color:var(--ink-muted);">' + escapeHtml(isJa ? "バス釣り · SUP · 湖畔1周16km" : "Smallmouth Bass · SUP · 16km Loop") + " &middot; " + fmtElev(654) + "</span>" +
               "</div>" +
               '<div class="mp-hero-weather">' +
                 weatherIcon(base.current.condition, 40) +
@@ -8379,7 +8678,7 @@ export function renderDashboardHtml(): string {
             '<div class="totals-row">' +
               '<div class="total-cell">' +
                 '<span class="total-label">' + uiIcon("wind", 13) + escapeHtml(isJa ? "湖面の風" : "Lake Wind") + "</span>" +
-                '<span class="total-val num">' + lakeWind + '<span style="font-size:0.86rem;font-weight:600;"> km/h</span></span>' +
+                '<span class="total-val num">' + fmtWindNum(lakeWind) + '<span style="font-size:0.86rem;font-weight:600;"> ' + windUnit() + "</span></span>" +
                 '<span class="total-sub">' + escapeHtml(cardinalLabel(base.current.windCardinal)) + "</span>" +
               "</div>" +
               '<div class="total-cell">' +
@@ -8520,7 +8819,7 @@ export function renderDashboardHtml(): string {
               uiIcon("depth", 15) +
               "</div>" +
               '<div class="ops-kpi-val num">' +
-              (ops.reportedSnowDepthCm !== null ? ops.reportedSnowDepthCm + " cm" : "—") +
+              (ops.reportedSnowDepthCm !== null ? fmtDepth(ops.reportedSnowDepthCm) : "—") +
               "</div>" +
               '<div class="ops-kpi-sub">' +
               escapeHtml(snowQualText || t.liveOps) +
@@ -8534,7 +8833,7 @@ export function renderDashboardHtml(): string {
               return {
                 pct: 96,
                 label: isJa ? "腰パウダー級・マダパウ祭り" : "Waist-Deep Madapow",
-                tier: isJa ? "3日間 " + fmtCm(s72) + "cm" : "Waist-Deep",
+                tier: isJa ? "3日間 " + fmtSnow(s72) : "Waist-Deep",
               };
             }
             if (s72 >= 30 || s24 >= 12) {
@@ -8581,10 +8880,8 @@ export function renderDashboardHtml(): string {
             '<span style="font-size:0.76rem;color:var(--ink-muted);">' +
             escapeHtml(resortSecondaryName(rf.resort)) +
             " &middot; " +
-            base.elevationM +
-            "–" +
-            top.elevationM +
-            " m</span>" +
+            fmtElevRange(base.elevationM, top.elevationM) +
+            "</span>" +
             "</div>" +
             '<div class="mp-hero-weather">' +
             weatherIcon(mid.current.condition, 40) +
@@ -8613,12 +8910,12 @@ export function renderDashboardHtml(): string {
             "</span>" +
             '<span class="total-val num">' +
             fmtCm(s24) +
-            '<span style="font-size:0.86rem;font-weight:600;"> cm</span></span>' +
+            '<span style="font-size:0.86rem;font-weight:600;"> ' + snowUnit() + "</span></span>" +
             '<span class="total-sub num">' +
             escapeHtml(t.top) +
             " " +
-            fmtCm(top24) +
-            " cm</span>" +
+            fmtSnow(top24) +
+            "</span>" +
             "</div>" +
             '<div class="total-cell ' +
             (s72 >= 15 ? "has-snow" : "") +
@@ -8629,12 +8926,12 @@ export function renderDashboardHtml(): string {
             "</span>" +
             '<span class="total-val num">' +
             fmtCm(s72) +
-            '<span style="font-size:0.86rem;font-weight:600;"> cm</span></span>' +
+            '<span style="font-size:0.86rem;font-weight:600;"> ' + snowUnit() + "</span></span>" +
             '<span class="total-sub num">' +
             escapeHtml(t.mid) +
             " " +
-            mid.elevationM +
-            " m</span>" +
+            fmtElev(mid.elevationM) +
+            "</span>" +
             "</div>" +
             '<div class="total-cell">' +
             '<span class="total-label">' +
@@ -8643,7 +8940,7 @@ export function renderDashboardHtml(): string {
             "</span>" +
             '<span class="total-val num">' +
             fmtCm(s7d) +
-            '<span style="font-size:0.86rem;font-weight:600;"> cm</span></span>' +
+            '<span style="font-size:0.86rem;font-weight:600;"> ' + snowUnit() + "</span></span>" +
             '<span class="total-sub num">' +
             escapeHtml(state.slrMode === "madapow" ? t.slrMadapow : t.slrBase) +
             "</span>" +
@@ -8659,7 +8956,7 @@ export function renderDashboardHtml(): string {
                 (!snowToBase
                   ? '<span class="green-tag family num" title="' + escapeHtml(t.snowAboveElev(snowLine)) + '">' +
                       uiIcon("raindrop", 11) +
-                      escapeHtml((isJa ? "雪線 " : "Snow >") + snowLine + "m") +
+                      escapeHtml((isJa ? "雪線 " : "Snow >") + fmtElevCompact(snowLine)) +
                     "</span>"
                   : "") +
               "</div>" +
@@ -8754,13 +9051,13 @@ export function renderDashboardHtml(): string {
       const mc = rf.modelComparison;
       const modelBreakdown = [
         mc.byModelMidElevation.jma_msm.available
-          ? "JMA MSM 5km: " + fmtCm(mc.byModelMidElevation.jma_msm.next24hSnowCm) + " cm"
+          ? "JMA MSM 5km: " + fmtSnow(mc.byModelMidElevation.jma_msm.next24hSnowCm)
           : "",
         mc.byModelMidElevation.ecmwf.available
-          ? "ECMWF: " + fmtCm(mc.byModelMidElevation.ecmwf.next24hSnowCm) + " cm"
+          ? "ECMWF: " + fmtSnow(mc.byModelMidElevation.ecmwf.next24hSnowCm)
           : "",
         mc.byModelMidElevation.gfs.available
-          ? "GFS: " + fmtCm(mc.byModelMidElevation.gfs.next24hSnowCm) + " cm"
+          ? "GFS: " + fmtSnow(mc.byModelMidElevation.gfs.next24hSnowCm)
           : "",
       ]
         .filter(Boolean)
@@ -8799,8 +9096,8 @@ export function renderDashboardHtml(): string {
             '">' +
             escapeHtml(bandLabelMap[key] || b.label) +
             " " +
-            displayElev +
-            "m</button>"
+            fmtElevCompact(displayElev) +
+            "</button>"
           );
         })
         .join("");
@@ -8828,10 +9125,10 @@ export function renderDashboardHtml(): string {
             "</span>" +
             (isGreen
               ? dRain >= 1
-                ? '<span class="num" style="color:var(--rain);">' + dRain.toFixed(0) + " mm</span>"
+                ? '<span class="num" style="color:var(--rain);">' + fmtRainVal(dRain) + " " + rainUnit() + "</span>"
                 : ""
               : dSnow >= 1
-              ? '<span class="num" style="color:var(--snow-deep);">' + fmtCm(dSnow) + " cm</span>"
+              ? '<span class="num" style="color:var(--snow-deep);">' + fmtSnow(dSnow) + "</span>"
               : "") +
             '<span class="day-caret">' +
             (isExpanded ? "&#9662; 3h" : "&#9656;") +
@@ -8877,10 +9174,13 @@ export function renderDashboardHtml(): string {
         .join("");
 
       const hasAnyRain = isGreen || allPeriods.some((p) => p.rainMm >= 0.5);
+      const rainLabelDyn = isJa ? "降雨量 (" + rainUnit() + ")" : "Rain (" + rainUnit() + ")";
+      const snowLabelDyn = isJa ? "降雪量 (" + snowUnit() + ")" : "Snow (" + snowUnit() + ")";
+      const windLabelDyn = isJa ? "風速 (" + windUnit() + ")" : "Wind (" + windUnit() + ")";
       const rainRow = hasAnyRain
         ? '<tr><td class="row-label"><span class="row-label-inner">' +
           uiIcon("raindrop", 14) +
-          escapeHtml(t.rowRain) +
+          escapeHtml(rainLabelDyn) +
           "</span></td>" +
           allPeriods
             .map(
@@ -8889,7 +9189,7 @@ export function renderDashboardHtml(): string {
                 (p.isDayEnd ? "day-end" : "") +
                 '">' +
                 (p.rainMm >= 0.5
-                  ? '<span class="rain-num">' + uiIcon("raindrop", 12) + p.rainMm.toFixed(1) + "</span>"
+                  ? '<span class="rain-num">' + uiIcon("raindrop", 12) + fmtRainNum(p.rainMm) + "</span>"
                   : '<span class="snow-zero">0</span>') +
                 "</td>"
             )
@@ -8924,7 +9224,7 @@ export function renderDashboardHtml(): string {
             escapeHtml(cardinalLabel(p.windCardinal)) +
             '">&uarr;</span>' +
             "<span>" +
-            Math.round(p.windAvgKmh) +
+            fmtWindNum(p.windAvgKmh) +
             "</span>" +
             "</div></td>"
           );
@@ -9013,10 +9313,10 @@ export function renderDashboardHtml(): string {
         "</thead>" +
         "<tbody>" +
         '<tr><td class="row-label"><span class="row-label-inner">' + uiIcon("sun", 14) + escapeHtml(t.rowCond) + "</span></td>" + condRow + "</tr>" +
-        (isGreen ? "" : '<tr><td class="row-label"><span class="row-label-inner">' + uiIcon("snowflake", 14) + escapeHtml(t.rowSnow) + "</span></td>" + snowRow + "</tr>") +
+        (isGreen ? "" : '<tr><td class="row-label"><span class="row-label-inner">' + uiIcon("snowflake", 14) + escapeHtml(snowLabelDyn) + "</span></td>" + snowRow + "</tr>") +
         rainRow +
         '<tr><td class="row-label"><span class="row-label-inner">' + uiIcon("temp", 14) + escapeHtml(t.rowTemp + " (°" + state.tempUnit + ")") + "</span></td>" + tempRow + "</tr>" +
-        '<tr><td class="row-label"><span class="row-label-inner">' + uiIcon("wind", 14) + escapeHtml(t.rowWind) + "</span></td>" + windRow + "</tr>" +
+        '<tr><td class="row-label"><span class="row-label-inner">' + uiIcon("wind", 14) + escapeHtml(windLabelDyn) + "</span></td>" + windRow + "</tr>" +
         "</tbody>" +
         "</table>" +
         "</div>";
@@ -9456,8 +9756,8 @@ export function renderDashboardHtml(): string {
           ? '<span class="region-pill num">' +
             escapeHtml(t.resortBase) +
             ": " +
-            ops.reportedSnowDepthCm +
-            " cm</span>"
+            fmtDepth(ops.reportedSnowDepthCm) +
+            "</span>"
           : "") +
         (qualText
           ? '<span class="region-pill">' +
@@ -9572,8 +9872,8 @@ export function renderDashboardHtml(): string {
               "</td>" +
               '<td class="num-col num">' + trip.driveMinutes + " " + escapeHtml(t.minShort) + "</td>" +
               '<td class="num-col num"><strong>' + fmtTemp(b.current.tempC) + "</strong></td>" +
-              '<td class="num-col num">' + rain24.toFixed(1) + " mm</td>" +
-              '<td class="num-col num">' + wind + " km/h</td>" +
+              '<td class="num-col num">' + fmtRainVal(rain24) + " " + rainUnit() + "</td>" +
+              '<td class="num-col num">' + fmtWind(wind) + "</td>" +
               "<td>" +
               trip.tags
                 .map((tg) => '<span class="green-tag ' + tg + '" style="margin-right:4px;">' + escapeHtml(tagLabels[tg] || tg) + "</span>")
@@ -9672,32 +9972,30 @@ export function renderDashboardHtml(): string {
             '<div class="resort-cell-meta">' +
             escapeHtml(resortLocationSubtitle(rf.resort)) +
             " &middot; " +
-            base.elevationM +
-            "-" +
-            top.elevationM +
-            " m</div>" +
+            fmtElevRange(base.elevationM, top.elevationM) +
+            "</div>" +
             "</td>" +
             '<td class="num-col num"><span class="snow-pill ' +
             (s24 >= 10 ? "strong" : "") +
             '">' +
-            fmtCm(s24) +
-            " cm</span></td>" +
+            fmtSnow(s24) +
+            "</span></td>" +
             '<td class="num-col num"><span class="snow-pill ' +
             (s72 >= 25 ? "strong" : "") +
             '">' +
-            fmtCm(s72) +
-            " cm</span></td>" +
+            fmtSnow(s72) +
+            "</span></td>" +
             '<td class="num-col num">' +
-            fmtCm(s7d) +
-            " cm</td>" +
+            fmtSnow(s7d) +
+            "</td>" +
             '<td class="num-col num">' +
             fmtTemp(top.current.tempC) +
             " / " +
             fmtTemp(base.current.tempC) +
             "</td>" +
             '<td class="num-col num">' +
-            mid.current.snowLineM +
-            " m</td>" +
+            fmtElev(mid.current.snowLineM) +
+            "</td>" +
             '<td><span class="' +
             badgeClass(mid.current.condition) +
             '">' +
@@ -9758,19 +10056,19 @@ export function renderDashboardHtml(): string {
           const green = isGreenSeason();
           const depth = green
             ? st.windKmh !== null
-              ? Math.round(st.windKmh) + " km/h"
+              ? fmtWind(st.windKmh)
               : "n/a"
             : st.snowDepthCm !== null
-            ? st.snowDepthCm + " cm"
+            ? fmtDepth(st.snowDepthCm)
             : "n/a";
           const delta = green
             ? st.precip1hMm !== null && st.precip1hMm > 0
-              ? st.precip1hMm.toFixed(1) + " mm/h"
+              ? fmtRainVal(st.precip1hMm) + " " + rainUnit() + "/h"
               : isJa ? "風速" : "Wind"
             : st.snow24hCm !== null && st.snow24hCm > 0
-            ? "+" + st.snow24hCm + " cm / 24h"
+            ? "+" + fmtSnow(st.snow24hCm) + " / 24h"
             : st.snow6hCm !== null && st.snow6hCm > 0
-            ? "+" + st.snow6hCm + " cm / 6h"
+            ? "+" + fmtSnow(st.snow6hCm) + " / 6h"
             : t.baseDepth;
           const note = t.stationNotes?.[st.stationId];
 
@@ -9782,8 +10080,8 @@ export function renderDashboardHtml(): string {
             "</div>" +
             '<div class="obs-sub">' +
             (note ? escapeHtml(note) + " &middot; " : "") +
-            st.elevationM +
-            " m</div>" +
+            fmtElev(st.elevationM) +
+            "</div>" +
             "</div>" +
             '<div class="obs-metric">' +
             '<div class="obs-metric-val num">' +
@@ -10336,13 +10634,13 @@ export function renderDashboardHtml(): string {
         );
         if (tStatus?.reportedSnowDepthCm != null) {
           chips.push(
-            '<span class="hearth-chip">' + escapeHtml(isJa ? "積雪" : "Base") + " <strong>" + tStatus.reportedSnowDepthCm + " cm</strong></span>"
+            '<span class="hearth-chip">' + escapeHtml(isJa ? "積雪" : "Base") + " <strong>" + fmtDepth(tStatus.reportedSnowDepthCm) + "</strong></span>"
           );
         }
         chips.push(
           '<span class="hearth-chip">' +
             escapeHtml(isJa ? "今後24h / 72h" : "Next 24h / 72h") +
-            " <strong>" + fmtCm(s24) + " cm · " + fmtCm(s72) + " cm</strong></span>"
+            " <strong>" + fmtSnow(s24) + " · " + fmtSnow(s72) + "</strong></span>"
         );
       }
       metricsEl.innerHTML = chips.join("");
@@ -10378,13 +10676,164 @@ export function renderDashboardHtml(): string {
       });
     }
 
+    // =========================================================================
+    // CENTERED SEASONAL WELCOME POSTCARD MODAL
+    // =========================================================================
+    const welcomeModalBackdrop = document.getElementById("welcome-modal-backdrop");
+    const welcomeSceneBg = document.getElementById("welcome-scene-bg");
+    const welcomeParticlesEl = document.getElementById("welcome-particles");
+    const welcomePostcardEl = document.getElementById("welcome-postcard");
+
+    function renderWelcomeModal() {
+      if (!welcomeModalBackdrop || !welcomeSceneBg || !welcomeParticlesEl || !welcomePostcardEl) return;
+      const isJa = state.lang === "ja";
+      const green = isGreenSeason();
+      const seasonKey = green ? "green" : "winter";
+
+      if (welcomeSceneBg.dataset.season !== seasonKey) {
+        welcomeSceneBg.dataset.season = seasonKey;
+        if (green) {
+          welcomeSceneBg.innerHTML =
+            '<svg class="welcome-scene-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">' +
+              "<defs>" +
+                '<linearGradient id="wGreenSky" x1="0" y1="0" x2="0" y2="1">' +
+                  '<stop offset="0%" stop-color="#0d2320"/>' +
+                  '<stop offset="48%" stop-color="#194237"/>' +
+                  '<stop offset="100%" stop-color="#2a5c47"/>' +
+                "</linearGradient>" +
+                '<radialGradient id="wGreenSun" cx="50%" cy="22%" r="46%">' +
+                  '<stop offset="0%" stop-color="rgba(254,238,176,0.34)"/>' +
+                  '<stop offset="60%" stop-color="rgba(205,174,114,0.08)"/>' +
+                  '<stop offset="100%" stop-color="rgba(205,174,114,0)"/>' +
+                "</radialGradient>" +
+              "</defs>" +
+              '<rect width="1440" height="900" fill="url(#wGreenSky)"/>' +
+              '<rect width="1440" height="900" fill="url(#wGreenSun)"/>' +
+              '<path d="M 0,660 L 210,500 L 420,585 L 690,445 L 980,560 L 1220,475 L 1440,565 L 1440,900 L 0,900 Z" fill="#183e32"/>' +
+              '<path d="M 0,730 Q 360,645 720,710 T 1440,685 L 1440,900 L 0,900 Z" fill="#112f26"/>' +
+              '<ellipse cx="720" cy="835" rx="520" ry="42" fill="rgba(126,204,218,0.18)"/>' +
+              '<g fill="#0a2019">' +
+                '<polygon points="60,900 104,705 148,900"/><polygon points="128,900 176,665 224,900"/>' +
+                '<polygon points="1210,900 1262,670 1314,900"/><polygon points="1296,900 1344,715 1392,900"/>' +
+              "</g>" +
+            "</svg>";
+          const fireflies = [
+            [8, 12, -1, 7, 26], [16, 14, -5, 6, -20], [24, 11, -8, 8, 30], [34, 13, -3, 6, -18],
+            [66, 12, -6, 7, 22], [75, 15, -2, 6, -28], [84, 11, -9, 8, 24], [92, 13, -4, 7, -22],
+            [12, 16, -10, 5, 18], [88, 15, -7, 6, -20], [45, 14, -3, 5, 16], [56, 13, -8, 6, -16],
+          ];
+          welcomeParticlesEl.innerHTML = fireflies
+            .map(([l, d, del, sz, dr]) =>
+              '<span class="welcome-flake firefly" style="left:' + l + "%;--wdur:" + d + "s;--wdel:" + del + "s;--wsz:" + sz + "px;--wdrift:" + dr + 'px;"></span>'
+            )
+            .join("");
+        } else {
+          welcomeSceneBg.innerHTML =
+            '<svg class="welcome-scene-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">' +
+              "<defs>" +
+                '<linearGradient id="wSnowSky" x1="0" y1="0" x2="0" y2="1">' +
+                  '<stop offset="0%" stop-color="#0b1526"/>' +
+                  '<stop offset="52%" stop-color="#172a45"/>' +
+                  '<stop offset="100%" stop-color="#243d5e"/>' +
+                "</linearGradient>" +
+                '<radialGradient id="wMoonGlow" cx="80%" cy="18%" r="32%">' +
+                  '<stop offset="0%" stop-color="rgba(255,246,214,0.34)"/>' +
+                  '<stop offset="55%" stop-color="rgba(205,174,114,0.09)"/>' +
+                  '<stop offset="100%" stop-color="rgba(205,174,114,0)"/>' +
+                "</radialGradient>" +
+              "</defs>" +
+              '<rect width="1440" height="900" fill="url(#wSnowSky)"/>' +
+              '<rect width="1440" height="900" fill="url(#wMoonGlow)"/>' +
+              '<circle cx="1152" cy="158" r="34" fill="#fef5dc" opacity="0.88"/>' +
+              '<g fill="#fff8dc" opacity="0.72">' +
+                '<circle cx="180" cy="110" r="1.8"/><circle cx="340" cy="170" r="1.4"/><circle cx="520" cy="88" r="1.6"/>' +
+                '<circle cx="880" cy="124" r="1.5"/><circle cx="1010" cy="82" r="1.7"/><circle cx="1310" cy="210" r="1.4"/>' +
+              "</g>" +
+              // Snow-capped Mt. Madarao & cedar silhouettes framing the centered postcard
+              '<path d="M 0,665 L 220,515 L 430,595 L 700,450 L 970,575 L 1220,485 L 1440,585 L 1440,900 L 0,900 Z" fill="#1d324d"/>' +
+              '<path d="M 220,515 L 295,552 L 246,568 L 194,552 Z M 700,450 L 792,498 L 732,516 L 664,504 Z M 1220,485 L 1300,528 L 1236,542 L 1172,524 Z" fill="#dceaf8" opacity="0.72"/>' +
+              '<path d="M 0,745 Q 340,675 720,735 T 1440,715 L 1440,900 L 0,900 Z" fill="#dbe9f7" opacity="0.88"/>' +
+              '<g fill="#122236">' +
+                '<polygon points="48,900 96,680 144,900"/><polygon points="118,900 172,640 226,900"/>' +
+                '<polygon points="212,900 250,735 288,900"/><polygon points="1165,900 1205,725 1245,900"/>' +
+                '<polygon points="1220,900 1272,645 1324,900"/><polygon points="1306,900 1354,690 1402,900"/>' +
+              "</g>" +
+            "</svg>";
+          const snow = [
+            [4, 10.5, -1, 7, 36], [10, 12.8, -4, 5, 24], [16, 9.4, -7, 8, 44], [23, 11.6, -2, 6, 30],
+            [30, 13.4, -9, 5, 26], [38, 10.2, -5, 7, 40], [46, 12.0, -3, 5, 28], [54, 11.0, -8, 6, 34],
+            [62, 9.8, -1.5, 8, 42], [70, 12.5, -6, 5, 24], [77, 10.4, -4.5, 7, 38], [84, 11.8, -9.5, 6, 30],
+            [90, 9.2, -2.5, 8, 44], [96, 13.0, -7.2, 5, 26], [14, 14.5, -11, 4, 20], [86, 14.0, -5.8, 4, 22],
+          ];
+          welcomeParticlesEl.innerHTML = snow
+            .map(([l, d, del, sz, dr]) =>
+              '<span class="welcome-flake" style="left:' + l + "%;--wdur:" + d + "s;--wdel:" + del + "s;--wsz:" + sz + "px;--wdrift:" + dr + 'px;"></span>'
+            )
+            .join("");
+        }
+      }
+
+      const langCls = isJa ? "is-ja" : "is-en";
+      welcomePostcardEl.innerHTML =
+        '<button type="button" class="welcome-postcard-close" id="welcome-close-btn" aria-label="Close welcome note">&times;</button>' +
+        '<img class="welcome-crest" src="/logo.png" alt="Maison de Kuma" />' +
+        '<div class="welcome-eyebrow">' + escapeHtml(isJa ? "四季 Shiki 4 · メゾン・ド・クマ" : "Shiki 4 · Maison de Kuma") + "</div>" +
+        '<div class="welcome-divider"></div>' +
+        '<h2 class="welcome-heading" id="welcome-modal-heading">' + escapeHtml(isJa ? "メゾン・ド・クマへようこそ" : "Welcome to Maison de Kuma") + "</h2>" +
+        '<p class="welcome-letter-body ' + langCls + '">' +
+          escapeHtml(
+            isJa
+              ? "私たちの山の家、メゾン・ド・クマ（Shiki 4）へようこそ。お越しいただき本当に嬉しく思います。どうぞ快適なご滞在をお楽しみください。お困りごとやご要望がありましたら、Emily（エミリー）までメッセージやお電話でいつでもお気軽にご連絡ください。素晴らしい休暇になりますように。"
+              : "Welcome to our mountain home, Maison de Kuma – Shiki 4. We're so happy you're here and we hope your stay is enjoyable. If there's anything you need, Emily is just a message or call away. Have a wonderful vacation."
+          ) +
+        "</p>" +
+        '<div class="welcome-letter-sig ' + langCls + '">' +
+          escapeHtml(
+            isJa
+              ? "— Matya ＆ くまちゃん（Shiki ＆ Snowball Family 一同）"
+              : "— Matya and Kuma-chan, on behalf of the whole Shiki and Snowball Family"
+          ) +
+        "</div>" +
+        '<div class="welcome-tap-hint">' + escapeHtml(isJa ? "背景をタップして閉じる" : "Tap outside card to close") + "</div>";
+
+      const closeBtn = document.getElementById("welcome-close-btn");
+      if (closeBtn) closeBtn.addEventListener("click", closeWelcomeModal);
+    }
+
+    function openWelcomeModal() {
+      if (!welcomeModalBackdrop) return;
+      renderWelcomeModal();
+      welcomeModalBackdrop.classList.add("open");
+    }
+
+    function closeWelcomeModal() {
+      if (!welcomeModalBackdrop) return;
+      welcomeModalBackdrop.classList.remove("open");
+    }
+
+    const welcomeBtnEl = document.getElementById("welcome-btn");
+    if (welcomeBtnEl) {
+      welcomeBtnEl.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openWelcomeModal();
+      });
+    }
+    if (welcomeModalBackdrop) {
+      welcomeModalBackdrop.addEventListener("click", (e) => {
+        if (e.target === welcomeModalBackdrop) closeWelcomeModal();
+      });
+    }
+
     document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && welcomeModalBackdrop?.classList.contains("open")) {
+        closeWelcomeModal();
+      }
       if (hearthOpen && (e.key === "Escape" || e.key === " " || e.key === "Enter")) {
         closeHearthMode();
       }
     });
 
-    // 5-minute idle auto-reset for stand tablet: quietly resets & glides into cozy Fireside Hearth Mode
+    // 5-minute idle auto-reset for stand tablet: quietly resets & glides into cozy Fireplace Mode
     let idleTimer = null;
     function resetIdleTimer() {
       if (idleTimer) clearTimeout(idleTimer);
@@ -10393,6 +10842,7 @@ export function renderDashboardHtml(): string {
           state.mapFullscreen ||
           qrModalBackdrop.classList.contains("open") ||
           chaletDrawerBackdrop.classList.contains("open") ||
+          Boolean(welcomeModalBackdrop?.classList.contains("open")) ||
           state.selectedGreenTripId !== null ||
           state.activeTab !== "forecast" ||
           state.selectedResortId !== DEFAULT_RESORT_ID ||
@@ -10402,6 +10852,7 @@ export function renderDashboardHtml(): string {
           if (state.mapFullscreen) closeMapFullscreen();
           closeQrModal();
           closeChaletDrawer();
+          closeWelcomeModal();
           state.selectedGreenTripId = null;
           state.expandedDays.clear();
           state.selectedBand = "mid";
