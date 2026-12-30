@@ -157,13 +157,24 @@ export function renderDashboardHtml(): string {
       gap: 10px;
     }
 
-    /* Full-bleed Kuma Navy chalet header bar with alpine ridge silhouette & gentle ambient motion */
+    /* Full-bleed Kuma Navy chalet header bar with alpine ridge silhouette, warm hearth glow & gentle snow */
     .topbar {
       position: relative;
-      overflow: hidden;
-      background: linear-gradient(135deg, #162130 0%, #1d2c3f 56%, #182332 100%);
+      overflow: visible;
+      z-index: 30;
+      background:
+        radial-gradient(ellipse 38% 110% at 44% 100%, rgba(212, 168, 96, 0.16), transparent 72%),
+        linear-gradient(135deg, #162130 0%, #1d2c3f 56%, #182332 100%);
       color: var(--powder-white);
-      border-bottom: 2px solid rgba(205, 174, 114, 0.65);
+      border-bottom: 2px solid rgba(205, 174, 114, 0.72);
+    }
+
+    .topbar-bg-wrap {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
     }
 
     .topbar-ridge {
@@ -174,7 +185,7 @@ export function renderDashboardHtml(): string {
       width: 100%;
       height: 54px;
       pointer-events: none;
-      opacity: 0.22;
+      opacity: 0.24;
       z-index: 0;
     }
 
@@ -183,38 +194,164 @@ export function renderDashboardHtml(): string {
       inset: 0;
       pointer-events: none;
       overflow: hidden;
-      z-index: 0;
+      z-index: 1;
     }
 
     .ambient-flake {
       position: absolute;
-      top: -12px;
-      width: 6px;
-      height: 6px;
+      top: -16px;
+      width: var(--sz, 6px);
+      height: var(--sz, 6px);
       border-radius: 999px;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.92) 0%, rgba(224, 242, 254, 0.25) 70%, transparent 100%);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.96) 0%, rgba(224, 242, 254, 0.42) 62%, transparent 100%);
       animation: ambientFall var(--dur, 9s) linear infinite;
       animation-delay: var(--del, 0s);
       will-change: transform;
     }
 
+    .ambient-flake.crystal {
+      border-radius: 0;
+      background: none;
+      color: rgba(244, 249, 255, 0.88);
+      filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.35));
+      animation-name: ambientFallSpin;
+    }
+
     .ambient-flake.gold {
-      background: radial-gradient(circle, rgba(254, 240, 138, 0.95) 0%, rgba(205, 174, 114, 0.3) 70%, transparent 100%);
+      background: radial-gradient(circle, rgba(254, 240, 138, 0.95) 0%, rgba(205, 174, 114, 0.35) 70%, transparent 100%);
       animation-name: ambientFloat;
     }
 
     @keyframes ambientFall {
       0% { transform: translate3d(0, 0, 0); opacity: 0; }
-      15% { opacity: 0.85; }
-      85% { opacity: 0.7; }
-      100% { transform: translate3d(22px, 110px, 0); opacity: 0; }
+      14% { opacity: var(--op, 0.88); }
+      84% { opacity: var(--op, 0.78); }
+      100% { transform: translate3d(var(--drift, 24px), 106px, 0); opacity: 0; }
+    }
+
+    @keyframes ambientFallSpin {
+      0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+      14% { opacity: var(--op, 0.86); }
+      84% { opacity: var(--op, 0.74); }
+      100% { transform: translate3d(var(--drift, 28px), 108px, 0) rotate(130deg); opacity: 0; }
     }
 
     @keyframes ambientFloat {
-      0% { transform: translate3d(0, 74px, 0) scale(0.7); opacity: 0; }
-      30% { opacity: 0.85; }
-      75% { opacity: 0.65; }
-      100% { transform: translate3d(18px, -14px, 0) scale(1.1); opacity: 0; }
+      0% { transform: translate3d(0, 78px, 0) scale(0.7); opacity: 0; }
+      28% { opacity: 0.88; }
+      76% { opacity: 0.68; }
+      100% { transform: translate3d(var(--drift, 18px), -14px, 0) scale(1.1); opacity: 0; }
+    }
+
+    /* Peeking Kuma-chan perched right on top of the gold header line */
+    .kuma-peek-slot {
+      flex: 1 1 92px;
+      min-width: 84px;
+      align-self: stretch;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      position: relative;
+      z-index: 4;
+    }
+
+    .kuma-peek-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 0;
+      margin: 0 0 -13px 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: flex-end;
+      justify-content: center;
+      line-height: 0;
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .kuma-peek-btn:hover,
+    .kuma-peek-btn:focus-visible {
+      transform: translateY(-3px);
+      outline: none;
+    }
+
+    .kuma-peek-btn.is-greeting {
+      transform: translateY(-6px);
+    }
+
+    .kuma-peek-svg {
+      display: block;
+      width: 108px;
+      height: 60px;
+      filter: drop-shadow(0 3px 6px rgba(10, 16, 24, 0.42));
+      overflow: visible;
+    }
+
+    .kuma-eye {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: kumaBlink 6.4s ease-in-out infinite;
+    }
+
+    @keyframes kumaBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95.5% { transform: scaleY(0.12); }
+    }
+
+    .kuma-bubble {
+      position: absolute;
+      top: calc(100% + 14px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-6px);
+      width: max-content;
+      max-width: 310px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #213044 0%, #192535 100%);
+      border: 1.5px solid rgba(205, 174, 114, 0.78);
+      color: var(--powder-white);
+      font-size: 0.82rem;
+      line-height: 1.42;
+      font-weight: 500;
+      text-align: center;
+      box-shadow: 0 12px 28px rgba(8, 13, 22, 0.52);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms ease-out, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 40;
+    }
+
+    :root[data-theme="light"] .kuma-bubble {
+      background: #fdfbf7;
+      color: #1d2733;
+      border-color: rgba(184, 151, 99, 0.85);
+      box-shadow: 0 10px 26px rgba(24, 34, 47, 0.18);
+    }
+
+    .kuma-bubble::before {
+      content: "";
+      position: absolute;
+      top: -7px;
+      left: 50%;
+      width: 12px;
+      height: 12px;
+      background: inherit;
+      border-left: 1.5px solid rgba(205, 174, 114, 0.78);
+      border-top: 1.5px solid rgba(205, 174, 114, 0.78);
+      transform: translateX(-50%) rotate(45deg);
+    }
+
+    .kuma-bubble.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+
+    @media (max-width: 980px) {
+      .kuma-peek-slot {
+        display: none;
+      }
     }
 
     .topbar-inner {
@@ -3021,11 +3158,13 @@ export function renderDashboardHtml(): string {
 </head>
 <body>
   <header class="topbar">
-    <div class="topbar-ambient" id="topbar-ambient" aria-hidden="true"></div>
-    <svg class="topbar-ridge" viewBox="0 0 1600 90" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M 0,90 L 0,66 L 120,44 L 245,60 L 385,26 L 520,52 L 665,14 L 820,48 L 980,24 L 1140,56 L 1310,30 L 1460,52 L 1600,38 L 1600,90 Z" fill="#cdae72"/>
-      <path d="M 0,90 L 0,74 L 175,56 L 340,70 L 505,40 L 680,64 L 870,34 L 1055,66 L 1255,44 L 1435,68 L 1600,54 L 1600,90 Z" fill="#9fb8d4" opacity="0.55"/>
-    </svg>
+    <div class="topbar-bg-wrap" aria-hidden="true">
+      <div class="topbar-ambient" id="topbar-ambient"></div>
+      <svg class="topbar-ridge" viewBox="0 0 1600 90" preserveAspectRatio="none">
+        <path d="M 0,90 L 0,66 L 120,44 L 245,60 L 385,26 L 520,52 L 665,14 L 820,48 L 980,24 L 1140,56 L 1310,30 L 1460,52 L 1600,38 L 1600,90 Z" fill="#cdae72"/>
+        <path d="M 0,90 L 0,74 L 175,56 L 340,70 L 505,40 L 680,64 L 870,34 L 1055,66 L 1255,44 L 1435,68 L 1600,54 L 1600,90 Z" fill="#9fb8d4" opacity="0.55"/>
+      </svg>
+    </div>
     <div class="topbar-inner">
       <div class="brand">
         <a
@@ -3058,6 +3197,11 @@ export function renderDashboardHtml(): string {
             <span id="status-line"><span class="dot-live"></span>Loading live mountain forecast...</span>
           </div>
         </div>
+      </div>
+
+      <div class="kuma-peek-slot" id="kuma-peek-slot">
+        <button type="button" class="kuma-peek-btn" id="kuma-peek-btn" aria-label="Say hello to Kuma-chan"></button>
+        <div class="kuma-bubble" id="kuma-bubble" role="status" aria-live="polite"></div>
       </div>
 
       <div class="controls">
@@ -5230,6 +5374,7 @@ export function renderDashboardHtml(): string {
         (state.data.stale ? t.refreshing : "");
 
       renderTopbarAmbient();
+      renderHeaderKuma();
       renderAlertBanner();
       renderHomeMountains();
       renderDetailForecast();
@@ -7218,6 +7363,173 @@ export function renderDashboardHtml(): string {
       );
     }
 
+    function renderHeaderKuma() {
+      const btn = document.getElementById("kuma-peek-btn");
+      if (!btn) return;
+      const green = isGreenSeason();
+      const seasonTag = green ? "green" : "winter";
+      if (btn.dataset.season === seasonTag) return;
+      btn.dataset.season = seasonTag;
+
+      const winterAccent =
+        // Cozy knit terracotta-red & cream chalet scarf tucked under Kuma-chan's chin + tiny snowflake on ear
+        '<g>' +
+          '<path d="M 35,51 Q 58,59 81,51 L 83,59 Q 58,66 33,59 Z" fill="#a84438" stroke="#16202c" stroke-width="1.4" stroke-linejoin="round"/>' +
+          '<path d="M 43,53.5 L 44.5,60.2 M 53,55.8 L 53.5,62.4 M 63,55.8 L 62.5,62.4 M 73,53.5 L 71.5,60.2" stroke="#f3e6cc" stroke-width="1.6" stroke-linecap="round" opacity="0.82"/>' +
+          '<path d="M 67,56 L 73,63 L 64,63.5 L 61,57 Z" fill="#92362c" stroke="#16202c" stroke-width="1.2" stroke-linejoin="round"/>' +
+          '<g transform="translate(86, 15)" stroke="#eef7ff" stroke-width="1.2" stroke-linecap="round" opacity="0.92">' +
+            '<line x1="0" y1="-4.5" x2="0" y2="4.5"/>' +
+            '<line x1="-3.9" y1="-2.25" x2="3.9" y2="2.25"/>' +
+            '<line x1="-3.9" y1="2.25" x2="3.9" y2="-2.25"/>' +
+          "</g>" +
+        "</g>";
+
+      const greenAccent =
+        // Cute Nagano mountain sprout & tiny blossom tucked by Kuma-chan's ear in Green Season
+        '<g transform="translate(83, 18)">' +
+          '<path d="M 0,4 Q 5,-4 12,-2 Q 7,6 0,4 Z" fill="#5da86a" stroke="#16202c" stroke-width="1.1"/>' +
+          '<circle cx="-1" cy="-2" r="2.6" fill="#fef08a" stroke="#16202c" stroke-width="0.9"/>' +
+          '<circle cx="-1" cy="-2" r="1" fill="#d97706"/>' +
+        "</g>";
+
+      btn.innerHTML =
+        '<svg class="kuma-peek-svg" viewBox="0 0 116 64" aria-hidden="true">' +
+          "<defs>" +
+            '<radialGradient id="kumaFurGrad" cx="46%" cy="32%" r="68%">' +
+              '<stop offset="0%" stop-color="#dfbf86"/>' +
+              '<stop offset="56%" stop-color="#be965d"/>' +
+              '<stop offset="100%" stop-color="#8c6739"/>' +
+            "</radialGradient>" +
+            '<radialGradient id="kumaHalo" cx="50%" cy="68%" r="52%">' +
+              '<stop offset="0%" stop-color="rgba(232,197,132,0.28)"/>' +
+              '<stop offset="100%" stop-color="rgba(232,197,132,0)"/>' +
+            "</radialGradient>" +
+          "</defs>" +
+          // Warm chalet aura behind Kuma-chan
+          '<ellipse cx="58" cy="48" rx="48" ry="26" fill="url(#kumaHalo)"/>' +
+          // Round ears with cream inner fuzz
+          '<circle cx="33" cy="21" r="11" fill="url(#kumaFurGrad)" stroke="#16202c" stroke-width="1.7"/>' +
+          '<circle cx="33" cy="21.5" r="5.5" fill="#ead6b1"/>' +
+          '<circle cx="83" cy="21" r="11" fill="url(#kumaFurGrad)" stroke="#16202c" stroke-width="1.7"/>' +
+          '<circle cx="83" cy="21.5" r="5.5" fill="#ead6b1"/>' +
+          // Plump friendly bear head peeking over the ledge
+          '<ellipse cx="58" cy="39" rx="29.5" ry="24.5" fill="url(#kumaFurGrad)" stroke="#16202c" stroke-width="1.7"/>' +
+          // Soft cream snout/muzzle
+          '<ellipse cx="58" cy="44.5" rx="13" ry="9.8" fill="#f5e9d2"/>' +
+          // Warm rosy cheeks
+          '<ellipse cx="38.5" cy="41.5" rx="5.2" ry="3.1" fill="rgba(226,124,104,0.34)"/>' +
+          '<ellipse cx="77.5" cy="41.5" rx="5.2" ry="3.1" fill="rgba(226,124,104,0.34)"/>' +
+          // Expressive blinking eyes with cozy catchlights
+          '<g class="kuma-eye">' +
+            '<circle cx="46" cy="34.5" r="3.4" fill="#16202c"/>' +
+            '<circle cx="47.2" cy="33.3" r="1.2" fill="#ffffff"/>' +
+          "</g>" +
+          '<g class="kuma-eye">' +
+            '<circle cx="70" cy="34.5" r="3.4" fill="#16202c"/>' +
+            '<circle cx="71.2" cy="33.3" r="1.2" fill="#ffffff"/>' +
+          "</g>" +
+          // Cute rounded nose + warm smile
+          '<path d="M 53.5,39.8 Q 58,38.4 62.5,39.8 Q 61.8,44 58,44.4 Q 54.2,44 53.5,39.8 Z" fill="#16202c"/>' +
+          '<ellipse cx="56.6" cy="40.5" rx="1.5" ry="0.7" fill="rgba(255,255,255,0.45)"/>' +
+          '<path d="M 58,44.2 L 58,47.2 M 53.4,47.2 Q 58,51.2 62.6,47.2" fill="none" stroke="#16202c" stroke-width="1.6" stroke-linecap="round"/>' +
+          // Seasonal chalet accent
+          (green ? greenAccent : winterAccent) +
+          // Two cute bear paws gripping the gold shelf line!
+          '<g>' +
+            '<ellipse cx="26.5" cy="57.5" rx="10.2" ry="6.2" fill="url(#kumaFurGrad)" stroke="#16202c" stroke-width="1.6"/>' +
+            '<circle cx="22.8" cy="56.2" r="1.6" fill="#ead6b1"/>' +
+            '<circle cx="26.5" cy="55.4" r="1.7" fill="#ead6b1"/>' +
+            '<circle cx="30.2" cy="56.4" r="1.6" fill="#ead6b1"/>' +
+          "</g>" +
+          '<g>' +
+            '<ellipse cx="89.5" cy="57.5" rx="10.2" ry="6.2" fill="url(#kumaFurGrad)" stroke="#16202c" stroke-width="1.6"/>' +
+            '<circle cx="85.8" cy="56.4" r="1.6" fill="#ead6b1"/>' +
+            '<circle cx="89.5" cy="55.4" r="1.7" fill="#ead6b1"/>' +
+            '<circle cx="93.2" cy="56.2" r="1.6" fill="#ead6b1"/>' +
+          "</g>" +
+        "</svg>";
+    }
+
+    let kumaBubbleTimer = null;
+    let kumaGreetIdx = 0;
+    function triggerKumaHeaderGreeting() {
+      const btn = document.getElementById("kuma-peek-btn");
+      const bubble = document.getElementById("kuma-bubble");
+      if (!btn || !bubble) return;
+      const isJa = state.lang === "ja";
+      const green = isGreenSeason();
+      const hr = getJstHour();
+      const tangram = (state.data?.summaries || []).find((r) => r.resort.id === "tangram");
+      const s24 = tangram ? snowVal(tangram.bands.mid.totals, "next24hSnowCm") : 0;
+
+      const timeWelcome = hr < 11
+        ? (isJa ? "おはよう！Shiki 4 へようこそ。コーヒーを入れて今日の山をチェックしよう。" : "Good morning at Shiki 4! Put the kettle on & check the mountain.")
+        : hr < 16
+        ? (isJa ? "こんにちは！Shiki 4 でゆっくり自分の家みたいに過ごしてね。" : "Make yourself right at home at Shiki 4 — the mountains are yours today.")
+        : (isJa ? "おかえりなさい！滑ったあとは檜風呂でゆっくり温まろう。" : "Welcome home! Kick off your boots — the hinoki ofuro is waiting.");
+
+      const lines = green
+        ? (isJa
+            ? [
+                timeWelcome,
+                "ひみつ：エリアマップの森の中に僕と仲間たちが隠れてるよ！探してみてね。",
+                "野尻湖テラスまでは徒歩6分のタングラム第5リフトですぐだよ。",
+                "夕食やアクティビティの予約は Emily（エミリー）にいつでも相談してね！",
+              ]
+            : [
+                timeWelcome,
+                "Psst — can you spot me and my forest friends hiding on the Area Map?",
+                "Nojiriko Terrace is a 6-min walk + scenic chairlift ride up to 1,100 m!",
+                "Need dinner plans or boat rentals? Message Emily anytime.",
+              ])
+        : (isJa
+            ? [
+                s24 >= 10
+                  ? "わぁい！24時間で " + fmtCm(s24) + "cm のマダパウ予報！朝イチ準備しよう！"
+                  : timeWelcome,
+                "ひみつ：コースマップに僕やカモシカ・フクロウたちが隠れてるよ！見つけられる？",
+                "タングラム第3・第5リフト＆温泉まではお散歩6分。近いでしょ？",
+                "斑尾のレストラン（ルドルフやどんぐり亭）は人気だから、早めに Emily に相談してね！",
+              ]
+            : [
+                s24 >= 10
+                  ? "Woohoo — " + fmtCm(s24) + " cm of fresh Madapow in the next 24h! Wax those skis!"
+                  : timeWelcome,
+                "Psst — can you find me, the owls & kamoshika hiding on the Trail Map?",
+                "Tangram lifts & hot springs are just a 6-minute stroll up the lane.",
+                "Hungry tonight? Rudolf & Donguri-tei fill fast — message Emily to book!",
+              ]);
+
+      const msg = lines[kumaGreetIdx % lines.length];
+      kumaGreetIdx += 1;
+      bubble.textContent = msg;
+      bubble.classList.add("show");
+      btn.classList.add("is-greeting");
+
+      // Also gently cycle the concierge tip bar if forecast data is loaded
+      state.kumaTipIndex = (state.kumaTipIndex || 0) + 1;
+      if (state.data) renderAlertBanner();
+
+      if (kumaBubbleTimer) clearTimeout(kumaBubbleTimer);
+      kumaBubbleTimer = setTimeout(() => {
+        bubble.classList.remove("show");
+        btn.classList.remove("is-greeting");
+      }, 6500);
+    }
+
+    const kumaPeekBtn = document.getElementById("kuma-peek-btn");
+    if (kumaPeekBtn) {
+      kumaPeekBtn.addEventListener("click", triggerKumaHeaderGreeting);
+    }
+
+    const MINI_SNOWFLAKE_SVG =
+      '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">' +
+        '<line x1="12" y1="2" x2="12" y2="22"/>' +
+        '<line x1="3.3" y1="7" x2="20.7" y2="17"/>' +
+        '<line x1="3.3" y1="17" x2="20.7" y2="7"/>' +
+        '<circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/>' +
+      "</svg>";
+
     function renderTopbarAmbient() {
       const container = document.getElementById("topbar-ambient");
       if (!container) return;
@@ -7226,30 +7538,75 @@ export function renderDashboardHtml(): string {
       const green = isGreenSeason();
       const s24 = tangram ? snowVal(tangram.bands.mid.totals, "next24hSnowCm") : 0;
       const cond = tangram?.bands?.mid?.current?.condition || "";
-      const isSnowing = !green && (s24 >= 3 || /snow|powder/i.test(cond));
-      const mode = isSnowing ? "snow" : "gold";
+      const mode = green
+        ? "gold"
+        : s24 >= 6 || /snow|powder/i.test(cond)
+        ? "snow-heavy"
+        : "snow-gentle";
       if (state.ambientMode === mode) return;
       state.ambientMode = mode;
-      const dots = mode === "snow"
-        ? [
-            [8, 8.5, 0], [19, 10.2, -3.1], [31, 7.8, -5.4], [44, 11.0, -1.8],
-            [56, 9.2, -6.2], [68, 8.4, -2.5], [79, 10.8, -4.7], [91, 9.0, -7.1],
-          ]
-        : [
-            [14, 11.5, -1.2], [33, 13.0, -4.5], [54, 10.5, -2.8], [73, 12.2, -6.1], [89, 11.0, -3.6],
-          ];
-      container.innerHTML = dots
-        .map(
-          ([left, dur, del]) =>
-            '<span class="ambient-flake ' +
-            (mode === "gold" ? "gold" : "") +
-            '" style="left:' +
-            left +
-            "%;--dur:" +
-            dur +
-            "s;--del:" +
-            del +
-            's;"></span>'
+
+      if (mode === "gold") {
+        // Warm golden Nagano fireflies / sunlight motes in Green Season
+        const fireflies = [
+          [7, 11.5, -1.2, 6, 16], [18, 13.0, -4.5, 5, -14], [29, 10.8, -7.2, 7, 18],
+          [42, 12.6, -2.8, 5, -12], [55, 11.0, -6.1, 6, 15], [68, 13.2, -3.6, 5, 20],
+          [80, 10.4, -8.0, 7, -16], [92, 12.2, -5.0, 6, 14],
+        ];
+        container.innerHTML = fireflies
+          .map(
+            ([left, dur, del, sz, drift]) =>
+              '<span class="ambient-flake gold" style="left:' + left + "%;--dur:" + dur + "s;--del:" + del + "s;--sz:" + sz + "px;--drift:" + drift + 'px;"></span>'
+          )
+          .join("");
+        return;
+      }
+
+      // Gentle falling snow ALL winter long — richer snowfall when powder is falling
+      // [left%, durSec, delaySec, sizePx, driftPx, opacity, isCrystal]
+      const baseFlakes = [
+        [4, 9.2, -1.1, 11, 22, 0.85, 1],
+        [11, 7.6, -4.2, 6, 16, 0.88, 0],
+        [18, 10.4, -6.5, 5, 28, 0.72, 0],
+        [25, 8.8, -2.4, 12, 24, 0.88, 1],
+        [32, 7.2, -5.8, 6, 14, 0.84, 0],
+        [39, 9.8, -0.7, 5, 26, 0.78, 0],
+        [46, 8.4, -3.9, 11, 20, 0.86, 1],
+        [53, 10.8, -7.4, 6, 30, 0.80, 0],
+        [60, 7.9, -2.1, 5, 18, 0.85, 0],
+        [67, 9.5, -5.2, 12, 24, 0.88, 1],
+        [74, 8.1, -1.6, 6, 16, 0.82, 0],
+        [81, 10.2, -6.8, 5, 26, 0.76, 0],
+        [88, 8.6, -3.3, 11, 22, 0.86, 1],
+        [95, 7.5, -4.9, 6, 18, 0.84, 0],
+        [22, 11.4, -8.3, 4, 20, 0.68, 0],
+        [57, 11.0, -9.1, 4, 22, 0.70, 0],
+        [77, 11.8, -2.9, 4, 18, 0.68, 0],
+      ];
+
+      const extraStormFlakes =
+        mode === "snow-heavy"
+          ? [
+              [8, 6.4, -2.8, 6, 26, 0.90, 0],
+              [15, 7.1, -5.1, 10, 30, 0.84, 1],
+              [29, 6.8, -0.9, 5, 24, 0.88, 0],
+              [42, 6.2, -3.5, 11, 28, 0.86, 1],
+              [50, 7.4, -6.2, 6, 22, 0.90, 0],
+              [63, 6.6, -1.8, 5, 26, 0.86, 0],
+              [71, 7.0, -4.4, 10, 30, 0.84, 1],
+              [85, 6.5, -0.4, 6, 24, 0.90, 0],
+              [92, 7.2, -5.9, 5, 28, 0.82, 0],
+            ]
+          : [];
+
+      const flakes = [...baseFlakes, ...extraStormFlakes];
+      container.innerHTML = flakes
+        .map(([left, dur, del, sz, drift, op, isCrystal]) =>
+          '<span class="ambient-flake' +
+          (isCrystal ? " crystal" : "") +
+          '" style="left:' + left + "%;--dur:" + dur + "s;--del:" + del + "s;--sz:" + sz + "px;--drift:" + drift + "px;--op:" + op + ';">' +
+          (isCrystal ? MINI_SNOWFLAKE_SVG : "") +
+          "</span>"
         )
         .join("");
     }
@@ -9099,6 +9456,8 @@ export function renderDashboardHtml(): string {
     resetIdleTimer();
 
     applyStaticTranslations();
+    renderHeaderKuma();
+    renderTopbarAmbient();
     fetchForecasts(false);
     setInterval(() => fetchForecasts(false), 15 * 60 * 1000);
   </script>
