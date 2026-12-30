@@ -7399,13 +7399,6 @@ export function renderDashboardHtml(): string {
                 "</div>" +
               "</div>" +
             "</div>" +
-            '<div class="vibe-strip">' +
-              '<span class="vibe-badge">' + uiIcon("trails", 13) + " " + escapeHtml(trailVibe.label) + "</span>" +
-              '<div class="powder-gauge">' +
-                '<div class="powder-gauge-track"><div class="powder-gauge-fill" style="width:' + trailVibe.pct + '%;background:linear-gradient(90deg,#34d399 0%,#cdae72 70%,#fde047 100%);"></div></div>' +
-                '<span class="powder-gauge-label">' + escapeHtml(trailVibe.tier) + "</span>" +
-              "</div>" +
-            "</div>" +
             '<div class="ops-hero-grid">' +
               '<div class="ops-kpi is-open ops-kpi-clickable" data-open-green="hiking"><div class="ops-kpi-top"><span>' + escapeHtml(isJa ? "ハイキング" : "Hiking") + '</span>' + uiIcon("trails", 15) + '</div><div class="ops-kpi-val">' + escapeHtml(isJa ? "斑尾山・湿原" : "Summit & Marsh") + '</div></div>' +
               '<div class="ops-kpi is-open ops-kpi-clickable" data-open-green="cycling"><div class="ops-kpi-top"><span>' + escapeHtml(isJa ? "サイクリング" : "Cycling") + '</span>' + uiIcon("car", 15) + '</div><div class="ops-kpi-val">' + escapeHtml(isJa ? "県道504・MTB" : "Rt.504 & MTB") + '</div></div>' +
@@ -7428,6 +7421,13 @@ export function renderDashboardHtml(): string {
                 '<span class="total-sub">' + escapeHtml(cardinalLabel(mid.current.windCardinal)) + "</span>" +
               "</div>" +
             "</div>" +
+            '<div class="vibe-strip">' +
+              '<span class="vibe-badge">' + uiIcon("trails", 13) + " " + escapeHtml(trailVibe.label) + "</span>" +
+              '<div class="powder-gauge">' +
+                '<div class="powder-gauge-track"><div class="powder-gauge-fill" style="width:' + trailVibe.pct + '%;background:linear-gradient(90deg,#34d399 0%,#cdae72 70%,#fde047 100%);"></div></div>' +
+                '<span class="powder-gauge-label">' + escapeHtml(trailVibe.tier) + "</span>" +
+              "</div>" +
+            "</div>" +
           "</article>" +
           '<article class="mountain-panel ' + (homeSelected && state.selectedBand === "base" ? "active" : "") + '" data-green-band="base">' +
             '<div class="mp-header">' +
@@ -7443,13 +7443,6 @@ export function renderDashboardHtml(): string {
                   '<span class="mp-hero-temp num">' + fmtTemp(base.current.tempC) + "</span>" +
                   '<span class="mp-hero-cond">' + escapeHtml(condLabel(base.current.condition)) + "</span>" +
                 "</div>" +
-              "</div>" +
-            "</div>" +
-            '<div class="vibe-strip">' +
-              '<span class="vibe-badge">' + uiIcon("sun", 13) + " " + escapeHtml(lakeVibeLabel) + "</span>" +
-              '<div class="powder-gauge">' +
-                '<div class="powder-gauge-track"><div class="powder-gauge-fill" style="width:' + lakeCalmPct + '%;background:linear-gradient(90deg,#38bdf8 0%,#2dd4bf 60%,#fde047 100%);"></div></div>' +
-                '<span class="powder-gauge-label">' + escapeHtml(isJa ? "凪度" : "Calm") + "</span>" +
               "</div>" +
             "</div>" +
             '<div class="ops-hero-grid">' +
@@ -7471,6 +7464,13 @@ export function renderDashboardHtml(): string {
                 '<span class="total-label">' + uiIcon("moon", 13) + escapeHtml(isJa ? "日の入" : "Sunset") + "</span>" +
                 '<span class="total-val num">' + sun.sunset + "</span>" +
                 '<span class="total-sub">JST</span>' +
+              "</div>" +
+            "</div>" +
+            '<div class="vibe-strip">' +
+              '<span class="vibe-badge">' + uiIcon("sun", 13) + " " + escapeHtml(lakeVibeLabel) + "</span>" +
+              '<div class="powder-gauge">' +
+                '<div class="powder-gauge-track"><div class="powder-gauge-fill" style="width:' + lakeCalmPct + '%;background:linear-gradient(90deg,#38bdf8 0%,#2dd4bf 60%,#fde047 100%);"></div></div>' +
+                '<span class="powder-gauge-label">' + escapeHtml(isJa ? "凪度" : "Calm") + "</span>" +
               "</div>" +
             "</div>" +
           "</article>";
@@ -7667,16 +7667,13 @@ export function renderDashboardHtml(): string {
             "</span>" +
             '<span class="mp-hero-cond">' +
             escapeHtml(condLabel(mid.current.condition)) +
-            "</span>" +
+            ' <span class="num" style="opacity:0.75;">· ' +
+            fmtTemp(top.current.tempC) +
+            "/" +
+            fmtTemp(base.current.tempC) +
+            "</span></span>" +
             "</div>" +
             "</div>" +
-            "</div>" +
-            '<div class="vibe-strip">' +
-              '<span class="vibe-badge">' + uiIcon("snowflake", 13) + " " + escapeHtml(powderVibe.label) + "</span>" +
-              '<div class="powder-gauge" title="' + escapeHtml(isJa ? "72時間積雪ポテンシャル" : "72-hour fresh powder potential") + '">' +
-                '<div class="powder-gauge-track"><div class="powder-gauge-fill" style="width:' + powderVibe.pct + '%;"></div></div>' +
-                '<span class="powder-gauge-label">' + escapeHtml(powderVibe.tier) + "</span>" +
-              "</div>" +
             "</div>" +
             opsHero +
             '<div class="totals-row">' +
@@ -7725,25 +7722,20 @@ export function renderDashboardHtml(): string {
             "</span>" +
             "</div>" +
             "</div>" +
-            '<div class="elev-bar">' +
-            renderElevChip(t.top, top) +
-            renderElevChip(t.mid, mid) +
-            renderElevChip(t.base, base) +
-            "</div>" +
-            '<div class="fl-strip ' +
-            (snowToBase ? "" : "high") +
-            '">' +
-            '<span class="fl-strip-left">' +
-            uiIcon(snowToBase ? "snowflake" : "raindrop", 14) +
-            escapeHtml(snowToBase ? t.snowToBase : t.snowAboveElev(snowLine)) +
-            "</span>" +
-            (snowToBase
-              ? ""
-              : '<span class="num">' +
-                escapeHtml(t.base) +
-                " " +
-                base.elevationM +
-                " m</span>") +
+            '<div class="vibe-strip">' +
+              '<span class="vibe-badge">' + uiIcon("snowflake", 13) + " " + escapeHtml(powderVibe.label) + "</span>" +
+              '<div style="display:flex;align-items:center;gap:8px;flex:1 1 auto;justify-content:flex-end;">' +
+                '<div class="powder-gauge" title="' + escapeHtml(isJa ? "72時間積雪ポテンシャル" : "72-hour fresh powder potential") + '">' +
+                  '<div class="powder-gauge-track"><div class="powder-gauge-fill" style="width:' + powderVibe.pct + '%;"></div></div>' +
+                  '<span class="powder-gauge-label">' + escapeHtml(powderVibe.tier) + "</span>" +
+                "</div>" +
+                (!snowToBase
+                  ? '<span class="green-tag family num" title="' + escapeHtml(t.snowAboveElev(snowLine)) + '">' +
+                      uiIcon("raindrop", 11) +
+                      escapeHtml((isJa ? "雪線 " : "Snow >") + snowLine + "m") +
+                    "</span>"
+                  : "") +
+              "</div>" +
             "</div>" +
             "</article>"
           );
