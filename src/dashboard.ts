@@ -3562,7 +3562,7 @@ export function renderDashboardHtml(): string {
         <span class="tab-label">Activities, Onsen &amp; Dining</span>
       </button>
       <button type="button" class="stage-tab" role="tab" data-tab="trips" aria-selected="false" id="tab-btn-trips">
-        <span class="tab-label">Day Trips &amp; Roads</span>
+        <span class="tab-label">Nearby Resorts &amp; Roads</span>
       </button>
     </nav>
 
@@ -3663,7 +3663,7 @@ export function renderDashboardHtml(): string {
     <section class="lower-grid stage-pane" id="trips-panel" data-pane="trips" role="tabpanel" aria-label="Nearby day trips and road conditions">
       <div class="section-panel">
         <div class="section-head">
-          <h3 id="resorts-heading">Day-Trip Resorts</h3>
+          <h3 id="resorts-heading">Nearby Ski Resorts</h3>
           <span id="resort-count-label" style="font-size: 0.78rem; color: var(--ink-muted);">Tap any resort to load its 6-day forecast</span>
         </div>
 
@@ -3863,7 +3863,7 @@ export function renderDashboardHtml(): string {
         condShort: {
           "Partly Cloudy": "Pt Cloudy",
         },
-        resortsHeading: "Day-Trip Resorts",
+        resortsHeading: "Nearby Ski Resorts",
         regionNearby: "<45 min",
         regionHonshu: "Nagano & Niigata",
         regionNorth: "Hokkaido & Tohoku",
@@ -3885,7 +3885,7 @@ export function renderDashboardHtml(): string {
         tabForecast: "6-Day Forecast",
         tabMap: "Trail & Radar Map",
         tabOps: "Lifts & Trails",
-        tabTrips: "Day Trips & Roads",
+        tabTrips: "Nearby Resorts & Roads",
         backToTangram: "Tangram",
         opsSelectPrompt: "Live lift & trail status is tracked for Tangram and Madarao.",
         minDrive: "min drive",
@@ -4076,7 +4076,7 @@ export function renderDashboardHtml(): string {
         tabForecast: "6日間予報",
         tabMap: "コース・レーダー地図",
         tabOps: "リフト・コース",
-        tabTrips: "周辺リゾート・道路",
+        tabTrips: "周辺スキー場・道路",
         backToTangram: "タングラム",
         opsSelectPrompt: "リフト・コース実況はタングラムと斑尾高原に対応しています。",
         minDrive: "分（車）",
