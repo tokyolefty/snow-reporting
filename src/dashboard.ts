@@ -617,16 +617,16 @@ export function renderDashboardHtml(): string {
       transform: translateX(-50%) translateY(-6px);
       width: max-content;
       max-width: 310px;
-      padding: 10px 14px;
+      padding: 10px 15px;
       border-radius: 14px;
-      background: linear-gradient(180deg, #213044 0%, #192535 100%);
-      border: 1.5px solid rgba(205, 174, 114, 0.78);
-      color: var(--powder-white);
-      font-size: 0.82rem;
+      background: #ffffff;
+      border: 1.5px solid #cdae72;
+      color: #18222f;
+      font-size: 0.84rem;
       line-height: 1.42;
-      font-weight: 500;
+      font-weight: 600;
       text-align: center;
-      box-shadow: 0 12px 28px rgba(8, 13, 22, 0.52);
+      box-shadow: 0 12px 30px rgba(8, 13, 22, 0.55);
       opacity: 0;
       pointer-events: none;
       transition: opacity 220ms ease-out, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -634,10 +634,10 @@ export function renderDashboardHtml(): string {
     }
 
     :root[data-theme="light"] .kuma-bubble {
-      background: #fdfbf7;
-      color: #1d2733;
-      border-color: rgba(184, 151, 99, 0.85);
-      box-shadow: 0 10px 26px rgba(24, 34, 47, 0.18);
+      background: #ffffff;
+      color: #18222f;
+      border-color: rgba(184, 151, 99, 0.9);
+      box-shadow: 0 10px 26px rgba(24, 34, 47, 0.2);
     }
 
     .kuma-bubble::before {
@@ -648,8 +648,8 @@ export function renderDashboardHtml(): string {
       width: 12px;
       height: 12px;
       background: inherit;
-      border-left: 1.5px solid rgba(205, 174, 114, 0.78);
-      border-top: 1.5px solid rgba(205, 174, 114, 0.78);
+      border-left: 1.5px solid #cdae72;
+      border-top: 1.5px solid #cdae72;
       transform: translateX(-50%) rotate(45deg);
     }
 
