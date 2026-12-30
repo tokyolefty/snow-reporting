@@ -70,8 +70,8 @@ export function renderDashboardHtml(): string {
       --rain: #9e473b;
       --rain-tint: #f6eae8;
 
-      --radius-sm: 3px;
-      --radius-md: 4px;
+      --radius-sm: 8px;
+      --radius-md: 14px;
       --font-display: "Cormorant Garamond", "Shippori Mincho", Georgia, "Hiragino Mincho ProN", serif;
       --font-sans: "Plus Jakarta Sans", "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", system-ui, sans-serif;
       --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
@@ -118,12 +118,23 @@ export function renderDashboardHtml(): string {
     html, body {
       margin: 0;
       padding: 0;
-      background: var(--bg);
+      background:
+        radial-gradient(ellipse 68% 42% at 84% -6%, rgba(205, 174, 114, 0.16), transparent 62%),
+        radial-gradient(ellipse 52% 36% at 14% 4%, rgba(110, 152, 198, 0.08), transparent 60%),
+        var(--bg);
       color: var(--ink);
       font-family: var(--font-sans);
       font-size: 15px;
       line-height: 1.45;
       -webkit-font-smoothing: antialiased;
+    }
+
+    :root[data-theme="dark"] html,
+    :root[data-theme="dark"] body {
+      background:
+        radial-gradient(ellipse 64% 38% at 16% -8%, rgba(205, 174, 114, 0.12), transparent 58%),
+        radial-gradient(ellipse 58% 36% at 86% 2%, rgba(92, 148, 206, 0.11), transparent 58%),
+        var(--bg);
     }
 
     .num {
@@ -139,17 +150,72 @@ export function renderDashboardHtml(): string {
       gap: 14px;
     }
 
-    /* Full-bleed Kuma Navy architectural header bar (matching maisondekuma.com) */
+    /* Full-bleed Kuma Navy chalet header bar with alpine ridge silhouette & gentle ambient motion */
     .topbar {
-      background: var(--kuma-navy);
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #162130 0%, #1d2c3f 56%, #182332 100%);
       color: var(--powder-white);
-      border-bottom: 2px solid rgba(184, 151, 99, 0.65);
+      border-bottom: 2px solid rgba(205, 174, 114, 0.65);
+    }
+
+    .topbar-ridge {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 54px;
+      pointer-events: none;
+      opacity: 0.22;
+      z-index: 0;
+    }
+
+    .topbar-ambient {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .ambient-flake {
+      position: absolute;
+      top: -12px;
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.92) 0%, rgba(224, 242, 254, 0.25) 70%, transparent 100%);
+      animation: ambientFall var(--dur, 9s) linear infinite;
+      animation-delay: var(--del, 0s);
+      will-change: transform;
+    }
+
+    .ambient-flake.gold {
+      background: radial-gradient(circle, rgba(254, 240, 138, 0.95) 0%, rgba(205, 174, 114, 0.3) 70%, transparent 100%);
+      animation-name: ambientFloat;
+    }
+
+    @keyframes ambientFall {
+      0% { transform: translate3d(0, 0, 0); opacity: 0; }
+      15% { opacity: 0.85; }
+      85% { opacity: 0.7; }
+      100% { transform: translate3d(22px, 110px, 0); opacity: 0; }
+    }
+
+    @keyframes ambientFloat {
+      0% { transform: translate3d(0, 74px, 0) scale(0.7); opacity: 0; }
+      30% { opacity: 0.85; }
+      75% { opacity: 0.65; }
+      100% { transform: translate3d(18px, -14px, 0) scale(1.1); opacity: 0; }
     }
 
     .topbar-inner {
+      position: relative;
+      z-index: 1;
       max-width: 1480px;
       margin: 0 auto;
-      padding: 10px 20px;
+      padding: 11px 20px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -179,8 +245,10 @@ export function renderDashboardHtml(): string {
       display: block;
       height: 58px;
       width: auto;
-      border: 2px solid rgba(184, 151, 99, 0.78);
+      border-radius: 8px;
+      border: 2px solid rgba(205, 174, 114, 0.82);
       background: #1d2733;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
     }
 
     .brand-text {
@@ -396,27 +464,223 @@ export function renderDashboardHtml(): string {
       text-align: right;
     }
 
-    /* Alert & Morning Briefing ribbon */
+    /* Kuma's Chalet Concierge Note & Alert Ribbon */
     .alert-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px 14px;
-      padding: 9px 14px;
+      padding: 10px 15px;
       border-radius: var(--radius-md);
-      background: var(--gold-tint);
+      background: linear-gradient(135deg, var(--gold-tint) 0%, var(--surface) 100%);
       border: 1px solid var(--gold-tint-strong);
       color: var(--ink);
       font-size: 0.88rem;
       font-weight: 600;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
     }
 
     .alert-bar.quiet {
-      background: var(--surface);
-      border-color: var(--border);
+      background: linear-gradient(135deg, var(--surface) 0%, var(--surface-subtle) 100%);
+      border-color: var(--border-strong);
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .kuma-concierge-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 10px 4px 5px;
+      border-radius: 999px;
+      border: 1px solid var(--gold-tint-strong);
+      background: var(--gold-tint);
+      color: var(--ink);
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms ease-out, background-color 150ms ease-out;
+      flex-shrink: 0;
+    }
+
+    .kuma-concierge-btn:hover {
+      border-color: var(--gold);
+      transform: translateY(-1px);
+    }
+
+    .kuma-concierge-btn:active {
+      transform: scale(0.96);
+    }
+
+    .kuma-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: linear-gradient(145deg, #25364c 0%, #15202e 100%);
+      border: 1.5px solid #e4ca93;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .kuma-note-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .kuma-note-lead {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .kuma-note-whisper {
+      font-size: 0.77rem;
       font-weight: 500;
       color: var(--ink-secondary);
+      line-height: 1.3;
+    }
+
+    .kuma-tip-cycle {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--gold-deep);
+    }
+
+    /* Playful Chalet Vibe & Powder Depth Gauge inside Hero Cards */
+    .vibe-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .vibe-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--gold-deep);
+      white-space: nowrap;
+    }
+
+    .powder-gauge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1 1 auto;
+      max-width: 220px;
+    }
+
+    .powder-gauge-track {
+      flex: 1 1 auto;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.22);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .powder-gauge-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #60a5fa 0%, #cdae72 60%, #fde047 100%);
+      transition: width 420ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .powder-gauge-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    /* Full-Screen Map Wildlife Scavenger Hunt HUD Pill */
+    .map-wildlife-hud {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      z-index: 10;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(228, 202, 147, 0.78);
+      background: rgba(20, 31, 45, 0.92);
+      color: #f9f8f6;
+      font-size: 0.8rem;
+      font-weight: 700;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
+      pointer-events: auto;
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease-out;
+    }
+
+    .map-wildlife-hud.pop {
+      transform: scale(1.07);
+      border-color: #fde047;
+    }
+
+    .map-wildlife-hud.complete {
+      background: linear-gradient(135deg, rgba(205, 174, 114, 0.96), rgba(232, 210, 158, 0.96));
+      color: #141d28;
+      border-color: #fef08a;
+    }
+
+    #custom-trail-wrap:not(.is-fullscreen) .map-wildlife-hud {
+      display: none !important;
+    }
+
+    /* Playful "Pick an Adventure" Spotlight Button & Card Glow */
+    .surprise-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1.5px solid var(--gold);
+      background: linear-gradient(135deg, var(--gold-tint) 0%, var(--surface) 100%);
+      color: var(--gold-deep);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms ease-out, box-shadow 150ms ease-out;
+    }
+
+    .surprise-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(184, 151, 99, 0.25);
+    }
+
+    .surprise-btn:active {
+      transform: scale(0.96);
+    }
+
+    .green-activity-card {
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease-out, box-shadow 180ms ease-out;
+    }
+
+    .green-activity-card.spotlight {
+      border-color: #fde047 !important;
+      box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.45), 0 12px 28px rgba(184, 151, 99, 0.28);
+      transform: translateY(-2px);
     }
 
     .alert-right {
@@ -491,21 +755,33 @@ export function renderDashboardHtml(): string {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 13px 15px;
+      padding: 15px 17px;
       cursor: pointer;
-      transition: border-color 160ms ease-out, background-color 160ms ease-out;
+      transition: border-color 180ms ease-out, background-color 180ms ease-out, transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease-out;
       display: flex;
       flex-direction: column;
       gap: 10px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
     }
 
     .mountain-panel:hover {
       border-color: var(--border-strong);
+      transform: translateY(-1px);
     }
 
     .mountain-panel.active {
       border-color: var(--gold);
-      box-shadow: 0 0 0 1px var(--gold);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.16), 0 0 0 1.5px var(--gold);
+    }
+
+    :root[data-theme="dark"] .mountain-panel {
+      background: linear-gradient(165deg, #1d2a3a 0%, #17212e 100%);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.24);
+    }
+
+    :root[data-theme="dark"] .mountain-panel.active {
+      background: linear-gradient(165deg, #213044 0%, #182332 100%);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.36), 0 0 0 1.5px var(--gold);
     }
 
     .mp-proximity {
@@ -2355,6 +2631,11 @@ export function renderDashboardHtml(): string {
 </head>
 <body>
   <header class="topbar">
+    <div class="topbar-ambient" id="topbar-ambient" aria-hidden="true"></div>
+    <svg class="topbar-ridge" viewBox="0 0 1600 90" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M 0,90 L 0,66 L 120,44 L 245,60 L 385,26 L 520,52 L 665,14 L 820,48 L 980,24 L 1140,56 L 1310,30 L 1460,52 L 1600,38 L 1600,90 Z" fill="#cdae72"/>
+      <path d="M 0,90 L 0,74 L 175,56 L 340,70 L 505,40 L 680,64 L 870,34 L 1055,66 L 1255,44 L 1435,68 L 1600,54 L 1600,90 Z" fill="#9fb8d4" opacity="0.55"/>
+    </svg>
     <div class="topbar-inner">
       <div class="brand">
         <a
@@ -2497,6 +2778,7 @@ export function renderDashboardHtml(): string {
           <button type="button" class="map-fs-close" id="map-fs-close" aria-label="Close full-screen map"><span style="font-size:1.25rem;line-height:1;">&times;</span> <span id="map-fs-close-label">Close Map</span></button>
           <svg id="madarao-trail-svg" viewBox="0 0 1600 960" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mt. Madarao and Tangram Interactive Trail Map"></svg>
           <div class="map-inspector" id="map-inspector" role="dialog" aria-live="polite"></div>
+          <div class="map-wildlife-hud" id="map-wildlife-hud" aria-live="polite"></div>
           <div class="map-zoom-controls">
             <button type="button" class="map-zoom-btn" id="map-zoom-in" aria-label="Zoom in">+</button>
             <button type="button" class="map-zoom-btn" id="map-zoom-out" aria-label="Zoom out">&minus;</button>
@@ -3040,6 +3322,14 @@ export function renderDashboardHtml(): string {
       trailFilter: "all",
       greenActivityFilter: "all",
       winterActivityFilter: "all",
+      spotlightWinterActId: null,
+      spotlightGreenActId: null,
+      kumaTipIndex: 0,
+      ambientMode: "",
+      discoveredWildlife: new Set((() => {
+        try { return JSON.parse(sessionStorage.getItem("mdk-wildlife-found") || "[]"); }
+        catch { return []; }
+      })()),
       selectedGreenTripId: null,
       mapMode: params.get("mapMode") === "weather" ? "weather" : "trails",
       mapLayer: validMapLayers.includes(params.get("mapLayer")) ? params.get("mapLayer") : "rain",
@@ -3446,6 +3736,7 @@ export function renderDashboardHtml(): string {
         btn.setAttribute("aria-pressed", String(btn.getAttribute("data-temp-unit") === state.tempUnit));
       });
       updateClock();
+      updateWildlifeHud(false);
     }
 
     function setLanguage(lang) {
@@ -3666,23 +3957,111 @@ export function renderDashboardHtml(): string {
       return [cx, cy, cw, ch];
     }
 
+    const WILDLIFE_WINTER_ROSTER = ["kuma", "kamoshika", "fox", "hare", "monkey", "tanuki", "owl", "squirrel", "eagle", "ducks", "boat"];
+    const WILDLIFE_GREEN_ROSTER = ["kuma", "kamoshika", "fox", "hare", "monkey", "tanuki", "owl", "squirrel", "eagle", "ducks", "boat", "boar"];
+    const WILDLIFE_HINTS = {
+      kuma: { en: "Look right beside Shiki Enclave at the bottom right!", ja: "右下の Shiki Enclave のすぐ隣を探してみて！" },
+      kamoshika: { en: "Spot a shaggy Kamoshika tucked in the quiet mountain forests.", ja: "静かな山の森の中にニホンカモシカが隠れています。" },
+      fox: { en: "Watch the lower wooded edges for a bushy-tailed red fox.", ja: "森のふもとの縁に赤いキツネが顔を出しています。" },
+      hare: { en: "Look for a snow-white (or summer brown) mountain hare in the glades.", ja: "林間の空き地にニホンノウサギが隠れています。" },
+      monkey: { en: "Wild Nagano macaques are relaxing in the central and eastern woods.", ja: "中央や東側の森の中にニホンザルがいます。" },
+      tanuki: { en: "A plump masked Tanuki is foraging near the lower pines.", ja: "ふもとの森の近くでタヌキがのんびり散歩中。" },
+      owl: { en: "Look high up inside the evergreen tree canopies for a watchful Owl!", ja: "針葉樹の森の高い木立の中にフクロウが止まっています！" },
+      squirrel: { en: "A tufted-ear squirrel is hiding in the far-left and far-right conifers.", ja: "左右の森の針葉樹の中にニホンリスが隠れています。" },
+      eagle: { en: "Scan the open sky above Mt. Madarao for a soaring Golden Eagle.", ja: "斑尾山の上空を舞うイヌワシを探してみて！" },
+      ducks: { en: "Check the calm far-right cove of Lake Nojiri for paddling ducks.", ja: "野尻湖の右奥の静かな入り江にカモ親子がいます。" },
+      boat: { en: "Tap the wooden fisherman boat or leaping fish on Lake Nojiri!", ja: "野尻湖の釣り船か跳ねる魚をタップしてみて！" },
+      boar: { en: "Look in the shaded lower woodland for a foraging Wild Boar.", ja: "ふもとの木陰の森の中にイノシシがいます。" },
+    };
+
+    function updateWildlifeHud(justFoundNew = false) {
+      const hud = document.getElementById("map-wildlife-hud");
+      if (!hud) return;
+      const isJa = state.lang === "ja";
+      const roster = isGreenSeason() ? WILDLIFE_GREEN_ROSTER : WILDLIFE_WINTER_ROSTER;
+      const foundCount = roster.filter((k) => state.discoveredWildlife.has(k)).length;
+      const allFound = foundCount >= roster.length;
+      hud.classList.toggle("complete", allFound);
+      if (justFoundNew) {
+        hud.classList.remove("pop");
+        void hud.offsetWidth;
+        hud.classList.add("pop");
+        setTimeout(() => hud.classList.remove("pop"), 320);
+      }
+      hud.innerHTML = allFound
+        ? (isJa
+            ? "&#127942; 全" + roster.length + "種の森の仲間をコンプリート！"
+            : "&#127942; All " + roster.length + " Mountain Creatures Found!")
+        : (isJa
+            ? '&#128062; 森の仲間図鑑 · <span class="num">' + foundCount + " / " + roster.length + "</span> 発見 · ヒント"
+            : '&#128062; Wildlife Hunt · <span class="num">' + foundCount + " / " + roster.length + "</span> Found · Hint");
+    }
+
     function openMapFullscreen() {
       if (state.mapFullscreen) return;
       state.mapFullscreen = true;
       customTrailWrapEl.classList.add("is-fullscreen");
       document.body.classList.add("map-fs-open");
+      updateWildlifeHud(false);
       renderCustomTrailMap();
       requestAnimationFrame(() => commitMapViewBox());
     }
 
     function selectMapFeatureAndReveal(feat) {
       state.selectedMapFeature = feat;
+      const roster = isGreenSeason() ? WILDLIFE_GREEN_ROSTER : WILDLIFE_WINTER_ROSTER;
+      let isNew = false;
+      if (feat && roster.includes(feat.kind) && !state.discoveredWildlife.has(feat.kind)) {
+        state.discoveredWildlife.add(feat.kind);
+        isNew = true;
+        try {
+          sessionStorage.setItem("mdk-wildlife-found", JSON.stringify([...state.discoveredWildlife]));
+        } catch {}
+      }
       if (!state.mapFullscreen) {
         openMapFullscreen();
+        if (isNew) updateWildlifeHud(true);
       } else {
+        updateWildlifeHud(isNew);
         renderCustomTrailMap();
       }
     }
+
+    document.getElementById("map-wildlife-hud").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const isJa = state.lang === "ja";
+      const roster = isGreenSeason() ? WILDLIFE_GREEN_ROSTER : WILDLIFE_WINTER_ROSTER;
+      const missing = roster.filter((k) => !state.discoveredWildlife.has(k));
+      const hintKey = missing.length > 0 ? missing[Math.floor(Math.random() * missing.length)] : null;
+      const title =
+        missing.length === 0
+          ? isJa ? "森の仲間マスター達成！" : "Shiki 4 Master Explorer!"
+          : isJa ? "森の仲間探しヒント" : "Mountain Wildlife Hunt";
+      const sub =
+        missing.length === 0
+          ? isJa ? "斑尾山と野尻湖の全キャラクターを発見しました" : "You spotted every hidden creature on Mt. Madarao & Lake Nojiri"
+          : isJa
+          ? "あと " + missing.length + " 種類隠れています（タップして集めよう）"
+          : missing.length + " more hidden creatures to discover around the map";
+      const note =
+        missing.length === 0
+          ? isJa
+            ? "おめでとうございます！メゾン・ド・クマで温かい飲み物や檜風呂をお楽しみください。"
+            : "Bravo! You found them all—celebrate with a warm drink or hinoki soak back at Maison de Kuma."
+          : isJa
+          ? WILDLIFE_HINTS[hintKey]?.ja || ""
+          : WILDLIFE_HINTS[hintKey]?.en || "";
+      mapInspectorEl.innerHTML =
+        '<div class="map-inspector-head"><div>' +
+        '<div class="map-inspector-title">' + escapeHtml(title) + "</div>" +
+        '<div class="map-inspector-sub">' + escapeHtml(sub) + "</div>" +
+        '</div><button type="button" class="map-inspector-close" id="close-map-inspector">&times;</button></div>' +
+        '<div class="map-inspector-note">' + escapeHtml(note) + "</div>";
+      mapInspectorEl.classList.add("visible");
+      document.getElementById("close-map-inspector").addEventListener("click", () => {
+        mapInspectorEl.classList.remove("visible");
+      });
+    });
 
     function closeMapFullscreen() {
       if (!state.mapFullscreen) return;
@@ -3826,7 +4205,7 @@ export function renderDashboardHtml(): string {
 
     customTrailStageEl.addEventListener("pointerdown", (e) => {
       if (!state.mapFullscreen) return;
-      if (e.target.closest(".map-zoom-controls") || e.target.closest(".map-inspector") || e.target.closest(".map-fs-close")) return;
+      if (e.target.closest(".map-zoom-controls") || e.target.closest(".map-inspector") || e.target.closest(".map-fs-close") || e.target.closest(".map-wildlife-hud")) return;
       activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
       if (activePointers.size === 1) {
@@ -4131,6 +4510,7 @@ export function renderDashboardHtml(): string {
         " JST" +
         (state.data.stale ? t.refreshing : "");
 
+      renderTopbarAmbient();
       renderAlertBanner();
       renderHomeMountains();
       renderDetailForecast();
@@ -6105,6 +6485,106 @@ export function renderDashboardHtml(): string {
       return { icon: "trails", text: t.gearStandard };
     }
 
+    function kumaAvatarSvg() {
+      return (
+        '<svg width="22" height="22" viewBox="0 0 28 28" fill="none" aria-hidden="true">' +
+          '<circle cx="7.5" cy="8.5" r="3.4" fill="#cdae72"/>' +
+          '<circle cx="20.5" cy="8.5" r="3.4" fill="#cdae72"/>' +
+          '<circle cx="14" cy="15" r="8.5" fill="#d9bc82"/>' +
+          '<ellipse cx="14" cy="17.2" rx="4" ry="3" fill="#f6efe2"/>' +
+          '<circle cx="11.2" cy="13.2" r="1.2" fill="#18222f"/>' +
+          '<circle cx="16.8" cy="13.2" r="1.2" fill="#18222f"/>' +
+          '<ellipse cx="14" cy="16.1" rx="1.6" ry="1.1" fill="#18222f"/>' +
+        "</svg>"
+      );
+    }
+
+    function renderTopbarAmbient() {
+      const container = document.getElementById("topbar-ambient");
+      if (!container) return;
+      const summaries = state.data?.summaries || [];
+      const tangram = summaries.find((r) => r.resort.id === "tangram") || summaries[0];
+      const green = isGreenSeason();
+      const s24 = tangram ? snowVal(tangram.bands.mid.totals, "next24hSnowCm") : 0;
+      const cond = tangram?.bands?.mid?.current?.condition || "";
+      const isSnowing = !green && (s24 >= 3 || /snow|powder/i.test(cond));
+      const mode = isSnowing ? "snow" : "gold";
+      if (state.ambientMode === mode) return;
+      state.ambientMode = mode;
+      const dots = mode === "snow"
+        ? [
+            [8, 8.5, 0], [19, 10.2, -3.1], [31, 7.8, -5.4], [44, 11.0, -1.8],
+            [56, 9.2, -6.2], [68, 8.4, -2.5], [79, 10.8, -4.7], [91, 9.0, -7.1],
+          ]
+        : [
+            [14, 11.5, -1.2], [33, 13.0, -4.5], [54, 10.5, -2.8], [73, 12.2, -6.1], [89, 11.0, -3.6],
+          ];
+      container.innerHTML = dots
+        .map(
+          ([left, dur, del]) =>
+            '<span class="ambient-flake ' +
+            (mode === "gold" ? "gold" : "") +
+            '" style="left:' +
+            left +
+            "%;--dur:" +
+            dur +
+            "s;--del:" +
+            del +
+            's;"></span>'
+        )
+        .join("");
+    }
+
+    function getJstHour() {
+      const nowJst = new Date(
+        new Date().toLocaleString("en-US", { timeZone: "Asia/Tokyo" })
+      );
+      return nowJst.getHours();
+    }
+
+    function getKumaConciergeMessage(tangram, green) {
+      const isJa = state.lang === "ja";
+      const hr = getJstHour();
+      const mid = tangram.bands.mid;
+      const s24 = snowVal(mid.totals, "next24hSnowCm");
+      const rain24 = mid.totals?.next24hRainMm ?? 0;
+
+      const liveWhisper = green
+        ? (rain24 >= 8
+            ? (isJa ? "クマのメモ：雨の日はタングラム温泉や小布施の栗スイーツ＆酒蔵めぐりが最高です。" : "Kuma's Note: Cozy rainy day—perfect for Tangram Onsen or Obuse sake & chestnut cafés.")
+            : hr < 11
+            ? (isJa ? "クマのメモ：朝の野尻湖は鏡のように穏やか。SUPやバス釣りのゴールデンタイム！" : "Kuma's Note: Lake Nojiri is glass-calm this morning—prime window for SUP or bass fishing!")
+            : hr < 16
+            ? (isJa ? "クマのメモ：野尻湖テラスの観光リフトで1,100mの絶景コーヒーはいかが？" : "Kuma's Note: Ride the scenic lift up to Nojiriko Terrace (1,100 m) for coffee above the lake.")
+            : (isJa ? "クマのメモ：高原の夕暮れ時。地図に隠れた12種類の動物を全部見つけられるかな？" : "Kuma's Note: Golden evening on the deck—see if you can spot all 12 hidden creatures on the map!"))
+        : (s24 >= 20
+            ? (isJa ? "クマのメモ：極上マダパウ到来！朝イチはタングラム第5クワッド、午後はツリーランへ。" : "Kuma's Note: Deep Madapow alert! Catch first chair on Tangram Quad #5, then dive into the beech trees.")
+            : hr < 10
+            ? (isJa ? "クマのメモ：おはようございます！タングラムのリフト乗り場まで徒歩6分、良い1日を！" : "Kuma's Note: Good morning from Shiki 4! Tangram's lifts are a 6-minute stroll away—have an epic day.")
+            : hr < 15
+            ? (isJa ? "クマのメモ：ひと休みなら標高1,100mの野尻湖テラスへ。妙高連山の大パノラマが絶景です。" : "Kuma's Note: Need a midday break? Ride Quad #5 to Nojiriko Terrace for panoramic Mt. Myoko views.")
+            : (isJa ? "クマのメモ：滑り終わったら徒歩6分のタングラム露天風呂か、メゾン・ド・クマの檜風呂でほっと一息。" : "Kuma's Note: Après-ski time—unwind at Tangram's snow rotenburo or back in Maison de Kuma's hinoki bath."));
+
+      const bonusTips = green
+        ? [
+            { en: "Secret: Open the full-screen Area Map and hunt for all 12 hidden Nagano creatures!", ja: "豆知識：エリアマップ全画面で12種類の長野の動物探しに挑戦してみて！" },
+            { en: "Local tip: The 16 km Lake Nojiri cycling loop takes ~1 hr and passes charming lakeside cafés.", ja: "おすすめ：野尻湖1周16kmサイクリングは約1時間、湖畔のカフェ巡りにぴったり。" },
+            { en: "Did you know? Mt. Madarao sits right on the 110 km Shinetsu Trail beech-forest ridge.", ja: "豆知識：斑尾山は全長110kmの信越トレイルの起点。ブナ林の涼しさが格別です。" },
+            { en: "Need inspiration? Tap 'Outdoor Activities' and try the random Adventure Picker!", ja: "迷ったら「釣り・ハイク・自転車」タブのおすすめランダム提案を試してみて！" },
+          ]
+        : [
+            { en: "Fun challenge: Open the full-screen Trail Map and try finding all 11 hidden mountain creatures!", ja: "お楽しみ：コースマップ全画面で11種類の山の仲間（フクロウやタヌキ等）を全部見つけてみて！" },
+            { en: "Insider tip: On snowy days, Tangram's north-facing slopes hold dry powder well into the afternoon.", ja: "豆知識：タングラムの北向き斜面は午後まで軽いパウダースノーが残りやすい穴場です。" },
+            { en: "Non-ski day? Check 'Off-Slope & Onsen' for heated-boat smelt fishing, snowshoeing & snow monkeys!", ja: "スキー以外も充実：「温泉・雪遊び」タブでドーム船わかさぎ釣りやスノーシューをチェック！" },
+            { en: "Summit link tip: Always check Lift #15's last chair time before skiing back from Madarao to Tangram.", ja: "連絡リフト注意：斑尾側からタングラムへ戻る第15リフトの最終運行時間を事前に確認しましょう。" },
+          ];
+
+      const idx = state.kumaTipIndex % (bonusTips.length + 1);
+      if (idx === 0) return liveWhisper;
+      const tip = bonusTips[idx - 1];
+      return isJa ? tip.ja : tip.en;
+    }
+
     function renderAlertBanner() {
       const t = tr();
       const isJa = state.lang === "ja";
@@ -6143,18 +6623,35 @@ export function renderDashboardHtml(): string {
           rain24 >= 8
             ? isJa ? "レインシェル推奨" : "Pack a rain shell"
             : isJa ? "日の出 " + sun.sunrise + " · 日の入 " + sun.sunset : "Sunrise " + sun.sunrise + " · Sunset " + sun.sunset;
+        const whisper = getKumaConciergeMessage(tangram, true);
 
-        document.getElementById("alert-container").innerHTML =
+        const container = document.getElementById("alert-container");
+        container.innerHTML =
           '<div class="alert-bar quiet">' +
-          '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
-          weatherIcon(mid.current.condition, 24) +
-          '<span class="alert-tag">' + escapeHtml(subTag) + "</span>" +
-          "<span>" + escapeHtml(headline) + "</span>" +
+          '<div style="display:flex;align-items:center;gap:12px;flex:1 1 360px;min-width:0;">' +
+          '<button type="button" class="kuma-concierge-btn" id="kuma-tip-btn" title="' + escapeHtml(isJa ? "タップでクマの豆知識を切り替え" : "Tap Kuma for another chalet tip") + '">' +
+            '<span class="kuma-avatar">' + kumaAvatarSvg() + "</span>" +
+            '<span class="kuma-tip-cycle">' + escapeHtml(isJa ? "クマメモ ↻" : "Kuma Tip ↻") + "</span>" +
+          "</button>" +
+          '<div class="kuma-note-copy">' +
+            '<div class="kuma-note-lead" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+              '<span class="alert-tag">' + escapeHtml(subTag) + "</span>" +
+              "<span>" + escapeHtml(headline) + "</span>" +
+            "</div>" +
+            '<div class="kuma-note-whisper">' + escapeHtml(whisper) + "</div>" +
+          "</div>" +
           "</div>" +
           '<div class="alert-right">' +
           '<span class="gear-cue num">' + uiIcon("sun", 13) + " " + escapeHtml(gearText) + "</span>" +
           "</div>" +
           "</div>";
+        const kumaBtn = document.getElementById("kuma-tip-btn");
+        if (kumaBtn) {
+          kumaBtn.addEventListener("click", () => {
+            state.kumaTipIndex += 1;
+            renderAlertBanner();
+          });
+        }
         return;
       }
       const topJapan24 = [...summaries].sort(
@@ -6196,20 +6693,25 @@ export function renderDashboardHtml(): string {
           : tangram.powderAlert.headline;
 
       const gear = buildGearCue(tangram);
+      const whisper = getKumaConciergeMessage(tangram, false);
 
       const container = document.getElementById("alert-container");
       container.innerHTML =
         '<div class="alert-bar ' +
         (isAlert ? "" : "quiet") +
         '">' +
-        '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
-        weatherIcon(tangram.bands.mid.current.condition, 24) +
-        '<span class="alert-tag">' +
-        escapeHtml(tag) +
-        "</span>" +
-        "<span>" +
-        escapeHtml(headline) +
-        "</span>" +
+        '<div style="display:flex;align-items:center;gap:12px;flex:1 1 360px;min-width:0;">' +
+        '<button type="button" class="kuma-concierge-btn" id="kuma-tip-btn" title="' + escapeHtml(isJa ? "タップでクマの豆知識を切り替え" : "Tap Kuma for another chalet tip") + '">' +
+          '<span class="kuma-avatar">' + kumaAvatarSvg() + "</span>" +
+          '<span class="kuma-tip-cycle">' + escapeHtml(isJa ? "クマメモ ↻" : "Kuma Tip ↻") + "</span>" +
+        "</button>" +
+        '<div class="kuma-note-copy">' +
+          '<div class="kuma-note-lead" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+            '<span class="alert-tag">' + escapeHtml(tag) + "</span>" +
+            "<span>" + escapeHtml(headline) + "</span>" +
+          "</div>" +
+          '<div class="kuma-note-whisper">' + escapeHtml(whisper) + "</div>" +
+        "</div>" +
         "</div>" +
         '<div class="alert-right">' +
         '<span class="gear-cue">' +
@@ -6230,6 +6732,14 @@ export function renderDashboardHtml(): string {
         ")</button>" +
         "</div>" +
         "</div>";
+
+      const kumaBtn = document.getElementById("kuma-tip-btn");
+      if (kumaBtn) {
+        kumaBtn.addEventListener("click", () => {
+          state.kumaTipIndex += 1;
+          renderAlertBanner();
+        });
+      }
 
       const jumpBtn = container.querySelector("[data-jump-resort]");
       if (jumpBtn) {
@@ -6272,6 +6782,19 @@ export function renderDashboardHtml(): string {
 
         const homeGrid = document.getElementById("home-grid");
         const homeSelected = !state.selectedGreenTripId;
+        const trailVibe =
+          rain24 >= 8
+            ? { pct: 34, label: isJa ? "雨の森・温泉＆カフェ日和" : "Cozy Rainy Onsen Day", tier: isJa ? "まったり" : "Onsen Day" }
+            : Math.round(mid.current.windKmh || 0) >= 24
+            ? { pct: 64, label: isJa ? "爽風トレッキング日和" : "Breezy Ridge Hike", tier: isJa ? "防風シェル" : "Wind Shell" }
+            : { pct: 92, label: isJa ? "絶好の山頂ハイク＆自転車日和" : "Prime Summit & Bike Day", tier: isJa ? "最高コンデ" : "Prime Day" };
+        const lakeCalmPct = Math.max(18, Math.min(96, Math.round(100 - lakeWind * 2.6)));
+        const lakeVibeLabel =
+          lakeWind <= 12
+            ? isJa ? "鏡のような湖面・SUP＆バス日和" : "Glass-Calm Water · Prime SUP"
+            : lakeWind <= 22
+            ? isJa ? "心地よい湖畔のそよ風" : "Gentle Lakeside Breeze"
+            : isJa ? "波立ちあり・湖畔サイクリング向き" : "Breezy Cove · Great Cycling";
         homeGrid.innerHTML =
           '<article class="mountain-panel ' + (homeSelected && state.selectedBand !== "base" ? "active" : "") + '" data-green-band="mid">' +
             '<div class="mp-header">' +
@@ -6287,6 +6810,13 @@ export function renderDashboardHtml(): string {
                   '<span class="mp-hero-temp num">' + fmtTemp(mid.current.tempC) + "</span>" +
                   '<span class="mp-hero-cond">' + escapeHtml(condLabel(mid.current.condition)) + "</span>" +
                 "</div>" +
+              "</div>" +
+            "</div>" +
+            '<div class="vibe-strip">' +
+              '<span class="vibe-badge">' + uiIcon("trails", 13) + " " + escapeHtml(trailVibe.label) + "</span>" +
+              '<div class="powder-gauge">' +
+                '<div class="powder-gauge-track"><div class="powder-gauge-fill" style="width:' + trailVibe.pct + '%;background:linear-gradient(90deg,#34d399 0%,#cdae72 70%,#fde047 100%);"></div></div>' +
+                '<span class="powder-gauge-label">' + escapeHtml(trailVibe.tier) + "</span>" +
               "</div>" +
             "</div>" +
             '<div class="ops-hero-grid">' +
@@ -6326,6 +6856,13 @@ export function renderDashboardHtml(): string {
                   '<span class="mp-hero-temp num">' + fmtTemp(base.current.tempC) + "</span>" +
                   '<span class="mp-hero-cond">' + escapeHtml(condLabel(base.current.condition)) + "</span>" +
                 "</div>" +
+              "</div>" +
+            "</div>" +
+            '<div class="vibe-strip">' +
+              '<span class="vibe-badge">' + uiIcon("sun", 13) + " " + escapeHtml(lakeVibeLabel) + "</span>" +
+              '<div class="powder-gauge">' +
+                '<div class="powder-gauge-track"><div class="powder-gauge-fill" style="width:' + lakeCalmPct + '%;background:linear-gradient(90deg,#38bdf8 0%,#2dd4bf 60%,#fde047 100%);"></div></div>' +
+                '<span class="powder-gauge-label">' + escapeHtml(isJa ? "凪度" : "Calm") + "</span>" +
               "</div>" +
             "</div>" +
             '<div class="ops-hero-grid">' +
@@ -6478,6 +7015,42 @@ export function renderDashboardHtml(): string {
               "</div>"
             : "";
 
+          const powderVibe = (() => {
+            if (s72 >= 55 || s24 >= 25) {
+              return {
+                pct: 96,
+                label: isJa ? "腰パウダー級・マダパウ祭り" : "Waist-Deep Madapow",
+                tier: isJa ? "3日間 " + fmtCm(s72) + "cm" : "Waist-Deep",
+              };
+            }
+            if (s72 >= 30 || s24 >= 12) {
+              return {
+                pct: 74,
+                label: isJa ? "膝パウダー級・ツリーラン日和" : "Knee-Deep Powder",
+                tier: isJa ? "膝上レベル" : "Knee-Deep",
+              };
+            }
+            if (s72 >= 12 || s24 >= 5) {
+              return {
+                pct: 48,
+                label: isJa ? "ブーツトップ新雪・快適クルーズ" : "Boot-Top Fresh Snow",
+                tier: isJa ? "ブーツ丈" : "Boot-Top",
+              };
+            }
+            if (mid.current.condition === "Bluebird" || mid.current.condition === "Partly Cloudy") {
+              return {
+                pct: 26,
+                label: isJa ? "快晴コーデュロイ・絶景日和" : "Bluebird Corduroy",
+                tier: isJa ? "圧雪ベスト" : "Cruiser",
+              };
+            }
+            return {
+              pct: 20,
+              label: isJa ? "穏やかなゲレンデ＆温泉日和" : "Mellow Slopes & Onsen",
+              tier: isJa ? "まったり" : "Chill Day",
+            };
+          })();
+
           return (
             '<article class="mountain-panel ' +
             (isActive ? "active" : "") +
@@ -6510,6 +7083,13 @@ export function renderDashboardHtml(): string {
             "</span>" +
             "</div>" +
             "</div>" +
+            "</div>" +
+            '<div class="vibe-strip">' +
+              '<span class="vibe-badge">' + uiIcon("snowflake", 13) + " " + escapeHtml(powderVibe.label) + "</span>" +
+              '<div class="powder-gauge" title="' + escapeHtml(isJa ? "72時間積雪ポテンシャル" : "72-hour fresh powder potential") + '">' +
+                '<div class="powder-gauge-track"><div class="powder-gauge-fill" style="width:' + powderVibe.pct + '%;"></div></div>' +
+                '<span class="powder-gauge-label">' + escapeHtml(powderVibe.tier) + "</span>" +
+              "</div>" +
             "</div>" +
             opsHero +
             '<div class="totals-row">' +
@@ -6994,6 +7574,7 @@ export function renderDashboardHtml(): string {
         '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
         "<h3>" + escapeHtml(isJa ? "冬の温泉・スノーシュー＆周辺アクティビティ" : "Winter Off-Slope Activities & Onsen") + "</h3>" +
         '<span class="region-pill">' + escapeHtml(isJa ? "スキー以外の楽しみ方" : "Beyond the Slopes") + "</span>" +
+        '<button type="button" class="surprise-btn" id="winter-surprise-btn">&#10022; ' + escapeHtml(isJa ? "おすすめをランダム提案" : "Pick an Adventure") + "</button>" +
         "</div>" +
         '<div class="segmented" role="group" aria-label="Filter winter activities">' +
         cats
@@ -7015,8 +7596,9 @@ export function renderDashboardHtml(): string {
           .map(
             (a) =>
               '<article class="green-activity-card ' +
-              (a.featured ? "featured" : "") +
-              '">' +
+              (a.featured ? "featured " : "") +
+              (a.id === state.spotlightWinterActId ? "spotlight" : "") +
+              '" data-act-card="' + a.id + '">' +
               '<div class="green-activity-head">' +
               "<div>" +
               '<div class="green-activity-title">' + escapeHtml(isJa ? a.nameJa : a.nameEn) + "</div>" +
@@ -7034,9 +7616,22 @@ export function renderDashboardHtml(): string {
           .join("") +
         "</div>";
 
+      const winterSurpriseBtn = document.getElementById("winter-surprise-btn");
+      if (winterSurpriseBtn && items.length > 0) {
+        winterSurpriseBtn.addEventListener("click", () => {
+          const pool = items.length > 1 ? items.filter((it) => it.id !== state.spotlightWinterActId) : items;
+          const pick = pool[Math.floor(Math.random() * pool.length)];
+          state.spotlightWinterActId = pick.id;
+          renderWinterActivitiesPanel();
+          const card = panel.querySelector('[data-act-card="' + pick.id + '"]');
+          if (card) card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+      }
+
       panel.querySelectorAll("[data-winter-act]").forEach((btn) => {
         btn.addEventListener("click", () => {
           state.winterActivityFilter = btn.getAttribute("data-winter-act") || "all";
+          state.spotlightWinterActId = null;
           renderWinterActivitiesPanel();
         });
       });
@@ -7066,6 +7661,7 @@ export function renderDashboardHtml(): string {
           '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
           "<h3>" + escapeHtml(isJa ? "周辺アウトドア＆アクティビティ" : "Local Outdoor Activities & Hours") + "</h3>" +
           '<span class="region-pill">' + escapeHtml(isJa ? "Shiki Enclave 周辺" : "Around Shiki Enclave") + "</span>" +
+          '<button type="button" class="surprise-btn" id="green-surprise-btn">&#10022; ' + escapeHtml(isJa ? "おすすめをランダム提案" : "Pick an Adventure") + "</button>" +
           "</div>" +
           '<div class="segmented" role="group" aria-label="Filter green activities">' +
           cats
@@ -7087,8 +7683,9 @@ export function renderDashboardHtml(): string {
             .map(
               (a) =>
                 '<article class="green-activity-card ' +
-                (a.featured ? "featured" : "") +
-                '">' +
+                (a.featured ? "featured " : "") +
+                (a.id === state.spotlightGreenActId ? "spotlight" : "") +
+                '" data-act-card="' + a.id + '">' +
                 '<div class="green-activity-head">' +
                 "<div>" +
                 '<div class="green-activity-title">' + escapeHtml(isJa ? a.nameJa : a.nameEn) + "</div>" +
@@ -7106,9 +7703,22 @@ export function renderDashboardHtml(): string {
             .join("") +
           "</div>";
 
+        const greenSurpriseBtn = document.getElementById("green-surprise-btn");
+        if (greenSurpriseBtn && items.length > 0) {
+          greenSurpriseBtn.addEventListener("click", () => {
+            const pool = items.length > 1 ? items.filter((it) => it.id !== state.spotlightGreenActId) : items;
+            const pick = pool[Math.floor(Math.random() * pool.length)];
+            state.spotlightGreenActId = pick.id;
+            renderOpsPanel();
+            const card = panel.querySelector('[data-act-card="' + pick.id + '"]');
+            if (card) card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          });
+        }
+
         panel.querySelectorAll("[data-green-act]").forEach((btn) => {
           btn.addEventListener("click", () => {
             state.greenActivityFilter = btn.getAttribute("data-green-act") || "all";
+            state.spotlightGreenActId = null;
             renderOpsPanel();
           });
         });
