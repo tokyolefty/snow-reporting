@@ -3343,6 +3343,23 @@ export function renderDashboardHtml(): string {
       lastTrailMapUrl: "",
     };
 
+    const WILDLIFE_WINTER_ROSTER = ["kuma", "kamoshika", "fox", "hare", "monkey", "tanuki", "owl", "squirrel", "eagle", "ducks", "boat"];
+    const WILDLIFE_GREEN_ROSTER = ["kuma", "kamoshika", "fox", "hare", "monkey", "tanuki", "owl", "squirrel", "eagle", "ducks", "boat", "boar"];
+    const WILDLIFE_HINTS = {
+      kuma: { en: "Look right beside Shiki Enclave at the bottom right!", ja: "右下の Shiki Enclave のすぐ隣を探してみて！" },
+      kamoshika: { en: "Spot a shaggy Kamoshika tucked in the quiet mountain forests.", ja: "静かな山の森の中にニホンカモシカが隠れています。" },
+      fox: { en: "Watch the lower wooded edges for a bushy-tailed red fox.", ja: "森のふもとの縁に赤いキツネが顔を出しています。" },
+      hare: { en: "Look for a snow-white (or summer brown) mountain hare in the glades.", ja: "林間の空き地にニホンノウサギが隠れています。" },
+      monkey: { en: "Wild Nagano macaques are relaxing in the central and eastern woods.", ja: "中央や東側の森の中にニホンザルがいます。" },
+      tanuki: { en: "A plump masked Tanuki is foraging near the lower pines.", ja: "ふもとの森の近くでタヌキがのんびり散歩中。" },
+      owl: { en: "Look high up inside the evergreen tree canopies for a watchful Owl!", ja: "針葉樹の森の高い木立の中にフクロウが止まっています！" },
+      squirrel: { en: "A tufted-ear squirrel is hiding in the far-left and far-right conifers.", ja: "左右の森の針葉樹の中にニホンリスが隠れています。" },
+      eagle: { en: "Scan the open sky above Mt. Madarao for a soaring Golden Eagle.", ja: "斑尾山の上空を舞うイヌワシを探してみて！" },
+      ducks: { en: "Check the calm far-right cove of Lake Nojiri for paddling ducks.", ja: "野尻湖の右奥の静かな入り江にカモ親子がいます。" },
+      boat: { en: "Tap the wooden fisherman boat or leaping fish on Lake Nojiri!", ja: "野尻湖の釣り船か跳ねる魚をタップしてみて！" },
+      boar: { en: "Look in the shaded lower woodland for a foraging Wild Boar.", ja: "ふもとの木陰の森の中にイノシシがいます。" },
+    };
+
     function isGreenSeason() {
       if (state.seasonOverride === "green") return true;
       if (state.seasonOverride === "winter") return false;
@@ -3956,23 +3973,6 @@ export function renderDashboardHtml(): string {
       const cy = Math.max(0, Math.min(960 - ch, y));
       return [cx, cy, cw, ch];
     }
-
-    const WILDLIFE_WINTER_ROSTER = ["kuma", "kamoshika", "fox", "hare", "monkey", "tanuki", "owl", "squirrel", "eagle", "ducks", "boat"];
-    const WILDLIFE_GREEN_ROSTER = ["kuma", "kamoshika", "fox", "hare", "monkey", "tanuki", "owl", "squirrel", "eagle", "ducks", "boat", "boar"];
-    const WILDLIFE_HINTS = {
-      kuma: { en: "Look right beside Shiki Enclave at the bottom right!", ja: "右下の Shiki Enclave のすぐ隣を探してみて！" },
-      kamoshika: { en: "Spot a shaggy Kamoshika tucked in the quiet mountain forests.", ja: "静かな山の森の中にニホンカモシカが隠れています。" },
-      fox: { en: "Watch the lower wooded edges for a bushy-tailed red fox.", ja: "森のふもとの縁に赤いキツネが顔を出しています。" },
-      hare: { en: "Look for a snow-white (or summer brown) mountain hare in the glades.", ja: "林間の空き地にニホンノウサギが隠れています。" },
-      monkey: { en: "Wild Nagano macaques are relaxing in the central and eastern woods.", ja: "中央や東側の森の中にニホンザルがいます。" },
-      tanuki: { en: "A plump masked Tanuki is foraging near the lower pines.", ja: "ふもとの森の近くでタヌキがのんびり散歩中。" },
-      owl: { en: "Look high up inside the evergreen tree canopies for a watchful Owl!", ja: "針葉樹の森の高い木立の中にフクロウが止まっています！" },
-      squirrel: { en: "A tufted-ear squirrel is hiding in the far-left and far-right conifers.", ja: "左右の森の針葉樹の中にニホンリスが隠れています。" },
-      eagle: { en: "Scan the open sky above Mt. Madarao for a soaring Golden Eagle.", ja: "斑尾山の上空を舞うイヌワシを探してみて！" },
-      ducks: { en: "Check the calm far-right cove of Lake Nojiri for paddling ducks.", ja: "野尻湖の右奥の静かな入り江にカモ親子がいます。" },
-      boat: { en: "Tap the wooden fisherman boat or leaping fish on Lake Nojiri!", ja: "野尻湖の釣り船か跳ねる魚をタップしてみて！" },
-      boar: { en: "Look in the shaded lower woodland for a foraging Wild Boar.", ja: "ふもとの木陰の森の中にイノシシがいます。" },
-    };
 
     function updateWildlifeHud(justFoundNew = false) {
       const hud = document.getElementById("map-wildlife-hud");
