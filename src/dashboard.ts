@@ -9847,228 +9847,432 @@ export function renderDashboardHtml(): string {
       if (mount.dataset.season === tag) return;
       mount.dataset.season = tag;
 
-      const windowParticles = green
+      const leftWinParticles = green
         ? [
-            [92, 128, 4.6, -1.2], [134, 152, 5.4, -2.8], [176, 118, 4.9, -0.5],
-            [208, 162, 5.8, -3.4], [114, 184, 5.1, -1.9], [162, 174, 4.7, -4.0],
+            [72, 184, 4.8, -1.0], [126, 212, 5.5, -2.6], [192, 176, 5.0, -0.4],
+            [258, 224, 5.9, -3.4], [308, 192, 4.7, -1.8],
           ]
-            .map(
-              ([cx, cy, dur, del]) =>
-                '<circle cx="' + cx + '" cy="' + cy + '" r="2.6" fill="#fef08a" opacity="0.82" class="hearth-ember" style="--edur:' + dur + "s;--edel:" + del + 's;--edrift:8px;"/>'
+            .map(([cx, cy, dur, del]) =>
+              '<circle cx="' + cx + '" cy="' + cy + '" r="2.4" fill="#fef08a" opacity="0.8" class="hearth-ember" style="--edur:' + dur + "s;--edel:" + del + 's;--edrift:8px;"/>'
             )
             .join("")
         : [
-            [74, 62, 6.2, -0.6, 2.2], [102, 58, 7.5, -3.1, 1.8], [132, 60, 5.8, -1.9, 2.5],
-            [162, 56, 6.8, -4.4, 2.0], [192, 62, 7.2, -2.5, 2.4], [218, 58, 6.0, -5.0, 1.9],
-            [88, 60, 8.0, -3.8, 1.6], [148, 58, 6.5, -0.9, 2.1], [204, 60, 7.4, -4.9, 1.7],
+            [56, 134, 6.2, -0.6, 2.0], [98, 130, 7.6, -3.1, 1.7], [142, 134, 5.9, -1.9, 2.3],
+            [188, 128, 6.9, -4.4, 1.8], [236, 134, 7.2, -2.5, 2.2], [284, 130, 6.1, -5.0, 1.8],
+            [322, 134, 7.8, -1.3, 1.6], [120, 132, 8.2, -3.9, 1.5], [262, 132, 6.6, -0.8, 2.0],
           ]
-            .map(
-              ([cx, cy, dur, del, r]) =>
-                '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#eef7ff" class="hearth-win-flake" style="--wdur:' + dur + "s;--wdel:" + del + 's;"/>'
+            .map(([cx, cy, dur, del, r]) =>
+              '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#eef7ff" class="hearth-win-flake" style="--wdur:' + dur + "s;--wdel:" + del + 's;"/>'
             )
             .join("");
 
+      const rightWinParticles = green
+        ? [
+            [768, 190, 5.2, -1.4], [824, 218, 4.9, -3.1], [886, 180, 5.6, -0.7],
+          ]
+            .map(([cx, cy, dur, del]) =>
+              '<circle cx="' + cx + '" cy="' + cy + '" r="2.4" fill="#fef08a" opacity="0.8" class="hearth-ember" style="--edur:' + dur + "s;--edel:" + del + 's;--edrift:-8px;"/>'
+            )
+            .join("")
+        : [
+            [756, 132, 6.5, -1.1, 2.0], [798, 128, 7.4, -3.6, 1.8], [842, 134, 6.0, -2.2, 2.2],
+            [884, 130, 7.1, -4.8, 1.7], [918, 132, 6.7, -0.5, 2.0],
+          ]
+            .map(([cx, cy, dur, del, r]) =>
+              '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#eef7ff" class="hearth-win-flake" style="--wdur:' + dur + "s;--wdel:" + del + 's;"/>'
+            )
+            .join("");
+
+      // Subtle ceramic tile grid lines on the dark green corner hearth surround
+      const greenTileLines =
+        '<g stroke="rgba(220,235,220,0.09)" stroke-width="1">' +
+          '<line x1="362" y1="262" x2="618" y2="262"/>' +
+          '<line x1="362" y1="296" x2="618" y2="296"/>' +
+          '<line x1="362" y1="330" x2="618" y2="330"/>' +
+          '<line x1="398" y1="228" x2="398" y2="372"/>' +
+          '<line x1="436" y1="228" x2="436" y2="372"/>' +
+          '<line x1="490" y1="228" x2="490" y2="372"/>' +
+          '<line x1="544" y1="228" x2="544" y2="372"/>' +
+          '<line x1="582" y1="228" x2="582" y2="372"/>' +
+        "</g>";
+
       const embers = [
-        [434, 272, 2.9, -0.4, -10], [452, 266, 3.4, -1.7, 12], [468, 275, 2.6, -2.2, -6],
-        [484, 268, 3.1, -0.9, 14], [496, 274, 3.6, -2.6, -12], [446, 278, 2.8, -1.3, 8],
-        [476, 264, 3.3, -2.9, 6],
+        [478, 336, 2.4, -0.3, -4], [488, 332, 2.9, -1.2, 5], [496, 338, 2.2, -1.9, -3], [484, 339, 2.7, -0.8, 4],
       ]
-        .map(
-          ([cx, cy, dur, del, drift]) =>
-            '<circle cx="' + cx + '" cy="' + cy + '" r="2.2" fill="#fde047" class="hearth-ember" style="--edur:' + dur + "s;--edel:" + del + "s;--edrift:" + drift + 'px;"/>'
+        .map(([cx, cy, dur, del, drift]) =>
+          '<circle cx="' + cx + '" cy="' + cy + '" r="1.4" fill="#fde047" class="hearth-ember" style="--edur:' + dur + "s;--edel:" + del + "s;--edrift:" + drift + 'px;"/>'
         )
         .join("");
 
-      const kumaScarf = green
-        ? '<g transform="translate(766, 232)"><path d="M 0,4 Q 6,-5 14,-2 Q 8,6 0,4 Z" fill="#5da86a" stroke="#1b1410" stroke-width="1.2"/><circle cx="-1" cy="-2" r="3" fill="#fef08a" stroke="#1b1410" stroke-width="1"/></g>'
+      const kumaWinterScarf = green
+        ? '<path d="M 190,305 Q 224,316 254,302 L 258,314 Q 224,327 186,315 Z" fill="#4f7c62" opacity="0.92"/>'
         : '<g>' +
-            '<path d="M 702,282 Q 734,294 764,282 L 767,295 Q 734,306 699,295 Z" fill="#a84438" stroke="#1b1410" stroke-width="1.6" stroke-linejoin="round"/>' +
-            '<path d="M 712,286 L 714,297 M 726,289 L 727,300 M 740,289 L 739,300 M 754,286 L 752,297" stroke="#f3e6cc" stroke-width="1.8" stroke-linecap="round" opacity="0.82"/>' +
-            '<path d="M 744,292 L 755,314 L 741,316 L 735,295 Z" fill="#92362c" stroke="#1b1410" stroke-width="1.4" stroke-linejoin="round"/>' +
+            '<path d="M 188,303 Q 224,315 256,301 L 260,315 Q 224,328 184,315 Z" fill="#9c382c"/>' +
+            '<path d="M 198,307 L 200,317 M 212,310 L 213,320 M 228,310 L 227,320 M 242,307 L 240,317" stroke="#f0dfc2" stroke-width="1.8" stroke-linecap="round" opacity="0.72"/>' +
+            '<path d="M 234,312 L 246,334 L 233,337 L 226,316 Z" fill="#812c22"/>' +
+          "</g>";
+
+      const wifeAccent = green
+        ? '<g transform="translate(766, 250)"><path d="M 0,4 Q 6,-4 13,-1 Q 7,6 0,4 Z" fill="#639a6e"/><circle cx="-1" cy="-1" r="3.4" fill="#fef08a"/><circle cx="-1" cy="-1" r="1.3" fill="#d97706"/></g>'
+        : '<g transform="translate(764, 249)">' +
+            '<circle cx="0" cy="0" r="6" fill="#be3b34"/>' +
+            '<circle cx="-4" cy="2" r="4.2" fill="#d14b43"/>' +
+            '<circle cx="3.5" cy="2.5" r="4" fill="#a83029"/>' +
+            '<circle cx="0" cy="1" r="2.1" fill="#f7d782"/>' +
+            '<path d="M 5,3 Q 11,1 13,6 Q 8,8 5,3 Z" fill="#3f6e4b"/>' +
           "</g>";
 
       mount.innerHTML =
-        '<svg class="hearth-scene-svg" viewBox="0 0 960 430" role="img" aria-label="Kuma-chan relaxing by a crackling ski chalet fireplace">' +
+        '<svg class="hearth-scene-svg" viewBox="0 0 960 468" role="img" aria-label="Shiki 4 living room with wood stove, moon lantern, and Kuma-chan and his wife relaxing in leather armchairs">' +
           "<defs>" +
-            '<linearGradient id="hWallGrad" x1="0" y1="0" x2="0" y2="1">' +
-              '<stop offset="0%" stop-color="#1b1817"/>' +
-              '<stop offset="100%" stop-color="#2a2019"/>' +
+            '<linearGradient id="hPlaster" x1="0" y1="0" x2="0" y2="1">' +
+              '<stop offset="0%" stop-color="#dec39c"/>' +
+              '<stop offset="55%" stop-color="#c4a279"/>' +
+              '<stop offset="100%" stop-color="#8f6e49"/>' +
             "</linearGradient>" +
-            '<linearGradient id="hFloorGrad" x1="0" y1="0" x2="0" y2="1">' +
-              '<stop offset="0%" stop-color="#332318"/>' +
-              '<stop offset="100%" stop-color="#1b130e"/>' +
+            '<linearGradient id="hCedar" x1="0" y1="0" x2="0" y2="1">' +
+              '<stop offset="0%" stop-color="#6b4225"/>' +
+              '<stop offset="50%" stop-color="#4a2b16"/>' +
+              '<stop offset="100%" stop-color="#2b170a"/>' +
             "</linearGradient>" +
-            '<radialGradient id="hFireLight" cx="48%" cy="62%" r="54%">' +
-              '<stop offset="0%" stop-color="rgba(251,168,68,0.42)"/>' +
-              '<stop offset="48%" stop-color="rgba(224,116,42,0.14)"/>' +
-              '<stop offset="100%" stop-color="rgba(224,116,42,0)"/>' +
-            "</radialGradient>" +
-            '<radialGradient id="hFireboxGlow" cx="50%" cy="74%" r="58%">' +
-              '<stop offset="0%" stop-color="#ff9f38"/>' +
-              '<stop offset="52%" stop-color="#9a3412"/>' +
-              '<stop offset="100%" stop-color="#1d110d"/>' +
-            "</radialGradient>" +
-            '<linearGradient id="hWinSky" x1="0" y1="0" x2="0" y2="1">' +
-              '<stop offset="0%" stop-color="#0f1d34"/>' +
-              '<stop offset="100%" stop-color="#1f3554"/>' +
+            '<linearGradient id="hOakFloor" x1="0" y1="0" x2="0" y2="1">' +
+              '<stop offset="0%" stop-color="#9c6a3b"/>' +
+              '<stop offset="45%" stop-color="#764b26"/>' +
+              '<stop offset="100%" stop-color="#3c2310"/>' +
             "</linearGradient>" +
-            '<radialGradient id="hKumaBody" cx="32%" cy="38%" r="72%">' +
-              '<stop offset="0%" stop-color="#e8c382"/>' +
-              '<stop offset="52%" stop-color="#bd9256"/>' +
-              '<stop offset="100%" stop-color="#7c5930"/>' +
+            '<radialGradient id="hMoonOrb" cx="44%" cy="38%" r="60%">' +
+              '<stop offset="0%" stop-color="#fffef6"/>' +
+              '<stop offset="46%" stop-color="#fbe1ad"/>' +
+              '<stop offset="80%" stop-color="#dfad64"/>' +
+              '<stop offset="100%" stop-color="#b87c38"/>' +
             "</radialGradient>" +
-            '<clipPath id="hWinClip"><rect x="64" y="62" width="166" height="162" rx="4"/></clipPath>' +
+            '<radialGradient id="hMoonAura" cx="50%" cy="50%" r="50%">' +
+              '<stop offset="0%" stop-color="rgba(255,222,150,0.52)"/>' +
+              '<stop offset="52%" stop-color="rgba(235,172,88,0.16)"/>' +
+              '<stop offset="100%" stop-color="rgba(235,172,88,0)"/>' +
+            "</radialGradient>" +
+            '<radialGradient id="hStoveGlow" cx="50%" cy="58%" r="58%">' +
+              '<stop offset="0%" stop-color="rgba(255,168,64,0.62)"/>' +
+              '<stop offset="45%" stop-color="rgba(234,120,38,0.22)"/>' +
+              '<stop offset="100%" stop-color="rgba(234,120,38,0)"/>' +
+            "</radialGradient>" +
+            '<linearGradient id="hNightSky" x1="0" y1="0" x2="0" y2="1">' +
+              '<stop offset="0%" stop-color="#0a1322"/>' +
+              '<stop offset="100%" stop-color="#172740"/>' +
+            "</linearGradient>" +
+            '<linearGradient id="hGreenTile" x1="0" y1="0" x2="1" y2="1">' +
+              '<stop offset="0%" stop-color="#182e24"/>' +
+              '<stop offset="50%" stop-color="#213d2f"/>' +
+              '<stop offset="100%" stop-color="#12231b"/>' +
+            "</linearGradient>" +
+            '<linearGradient id="hLeatherL" x1="0" y1="0" x2="1" y2="1">' +
+              '<stop offset="0%" stop-color="#5a3622"/>' +
+              '<stop offset="44%" stop-color="#3a2013"/>' +
+              '<stop offset="100%" stop-color="#1d0f08"/>' +
+            "</linearGradient>" +
+            '<linearGradient id="hLeatherSeatL" x1="0.2" y1="0" x2="0.8" y2="1">' +
+              '<stop offset="0%" stop-color="#653d26"/>' +
+              '<stop offset="48%" stop-color="#3d2214"/>' +
+              '<stop offset="100%" stop-color="#23120a"/>' +
+            "</linearGradient>" +
+            '<linearGradient id="hLeatherR" x1="1" y1="0" x2="0" y2="1">' +
+              '<stop offset="0%" stop-color="#5a3622"/>' +
+              '<stop offset="44%" stop-color="#3a2013"/>' +
+              '<stop offset="100%" stop-color="#1d0f08"/>' +
+            "</linearGradient>" +
+            '<linearGradient id="hLeatherSeatR" x1="0.8" y1="0" x2="0.2" y2="1">' +
+              '<stop offset="0%" stop-color="#653d26"/>' +
+              '<stop offset="48%" stop-color="#3d2214"/>' +
+              '<stop offset="100%" stop-color="#23120a"/>' +
+            "</linearGradient>" +
+            '<radialGradient id="hFurWarmL" cx="62%" cy="38%" r="68%">' +
+              '<stop offset="0%" stop-color="#ecc88c"/>' +
+              '<stop offset="56%" stop-color="#c3955a"/>' +
+              '<stop offset="100%" stop-color="#875f32"/>' +
+            "</radialGradient>" +
+            '<radialGradient id="hFurWarmR" cx="38%" cy="38%" r="68%">' +
+              '<stop offset="0%" stop-color="#f0ce96"/>' +
+              '<stop offset="56%" stop-color="#c99c62"/>' +
+              '<stop offset="100%" stop-color="#8c6336"/>' +
+            "</radialGradient>" +
+            '<radialGradient id="hRoomVignette" cx="50%" cy="54%" r="64%">' +
+              '<stop offset="0%" stop-color="rgba(0,0,0,0)"/>' +
+              '<stop offset="68%" stop-color="rgba(16,10,6,0.08)"/>' +
+              '<stop offset="100%" stop-color="rgba(14,8,4,0.44)"/>' +
+            "</radialGradient>" +
+            '<clipPath id="hFrameClip"><rect x="14" y="14" width="932" height="440" rx="20"/></clipPath>' +
+            '<clipPath id="hWinLClip"><rect x="28" y="128" width="320" height="150" rx="3"/></clipPath>' +
+            '<clipPath id="hWinRClip"><rect x="734" y="128" width="200" height="150" rx="3"/></clipPath>' +
+            '<clipPath id="hStoveDoorClip"><path d="M 468,358 L 468,324 Q 468,306 488,306 Q 508,306 508,324 L 508,358 Z"/></clipPath>' +
           "</defs>" +
 
-          // Cabin timber backdrop & floor
-          '<rect x="16" y="16" width="928" height="398" rx="22" fill="url(#hWallGrad)" stroke="rgba(212,174,114,0.34)" stroke-width="1.8"/>' +
-          '<path d="M 18,334 L 942,334 L 942,392 Q 942,412 922,412 L 38,412 Q 18,412 18,392 Z" fill="url(#hFloorGrad)"/>' +
-          '<line x1="18" y1="334" x2="942" y2="334" stroke="rgba(212,174,114,0.22)" stroke-width="1.4"/>' +
-          // Subtle timber wall beams
-          '<line x1="18" y1="92" x2="942" y2="92" stroke="rgba(255,220,175,0.04)" stroke-width="2"/>' +
-          '<line x1="18" y1="182" x2="942" y2="182" stroke="rgba(255,220,175,0.04)" stroke-width="2"/>' +
-          '<line x1="18" y1="264" x2="942" y2="264" stroke="rgba(255,220,175,0.04)" stroke-width="2"/>' +
-          // Warm pulsing firelight cast across room & rug
-          '<ellipse cx="468" cy="285" rx="400" ry="185" fill="url(#hFireLight)"/>' +
-
-          // LEFT: Frosted Chalet Window looking out at Mt. Madarao
-          '<g>' +
-            '<rect x="54" y="52" width="186" height="182" rx="8" fill="#3a281c" stroke="#18110c" stroke-width="2"/>' +
-            '<g clip-path="url(#hWinClip)">' +
-              '<rect x="64" y="62" width="166" height="162" fill="url(#hWinSky)"/>' +
-              '<circle cx="196" cy="92" r="11" fill="#fef3c7" opacity="0.88"/>' +
-              '<circle cx="200" cy="89" r="10" fill="#132440"/>' +
-              '<circle cx="94" cy="86" r="1.3" fill="#fef9c3" opacity="0.8"/>' +
-              '<circle cx="142" cy="78" r="1.1" fill="#fef9c3" opacity="0.7"/>' +
-              '<circle cx="168" cy="108" r="1.2" fill="#fef9c3" opacity="0.65"/>' +
-              // Distant mountain & pine silhouettes outside
-              '<path d="M 62,188 L 114,136 L 154,162 L 194,126 L 234,174 L 234,226 L 62,226 Z" fill="' + (green ? "#1e3a2f" : "#304968") + '"/>' +
-              '<path d="M 62,202 Q 112,188 158,198 T 234,196 L 234,226 L 62,226 Z" fill="' + (green ? "#274d3c" : "#cadcf0") + '" opacity="0.86"/>' +
-              '<polygon points="84,218 94,178 104,218" fill="#142434"/>' +
-              '<polygon points="104,220 116,172 128,220" fill="#182b3e"/>' +
-              '<polygon points="196,218 208,176 220,218" fill="#142434"/>' +
-              windowParticles +
+          '<g clip-path="url(#hFrameClip)">' +
+            // 1. Warm Plaster Walls & Exposed Cedar Ceiling
+            '<rect x="14" y="14" width="932" height="366" fill="url(#hPlaster)"/>' +
+            // Signature vermilion-orange upper corner accent wall (straight from Shiki 4!)
+            '<polygon points="484,54 716,24 716,102 484,102" fill="#ba3c22" opacity="0.92"/>' +
+            // Timber ceiling vault & exposed rafters
+            '<path d="M 14,14 L 946,14 L 946,96 L 690,46 L 478,76 L 14,104 Z" fill="#361f10"/>' +
+            '<g stroke="#211107" stroke-width="2" opacity="0.68">' +
+              '<line x1="88" y1="14" x2="112" y2="96"/><line x1="176" y1="14" x2="196" y2="92"/>' +
+              '<line x1="264" y1="14" x2="282" y2="86"/><line x1="354" y1="14" x2="368" y2="82"/>' +
+              '<line x1="592" y1="14" x2="584" y2="58"/><line x1="782" y1="14" x2="770" y2="66"/>' +
+              '<line x1="868" y1="14" x2="854" y2="80"/>' +
             "</g>" +
-            // Window mullions & sill
-            '<line x1="147" y1="62" x2="147" y2="224" stroke="#3a281c" stroke-width="5"/>' +
-            '<line x1="64" y1="143" x2="230" y2="143" stroke="#3a281c" stroke-width="5"/>' +
-            '<rect x="46" y="230" width="202" height="12" rx="4" fill="#4f3726" stroke="#1b120d" stroke-width="1.5"/>' +
-          "</g>" +
+            // Heavy exposed solid timber cross-beams cleanly anchored edge-to-edge
+            '<polygon points="14,68 486,42 946,70 946,102 486,72 14,102" fill="url(#hCedar)"/>' +
+            '<polygon points="270,104 612,14 666,14 334,104" fill="url(#hCedar)"/>' +
+            '<line x1="276" y1="102" x2="618" y2="14" stroke="rgba(244,198,136,0.16)" stroke-width="1.6"/>' +
+            '<rect x="14" y="102" width="932" height="16" fill="url(#hCedar)"/>' +
+            // Vertical timber corner & wall posts
+            '<rect x="352" y="114" width="16" height="266" fill="url(#hCedar)"/>' +
+            '<rect x="614" y="106" width="16" height="274" fill="url(#hCedar)"/>' +
+            '<rect x="716" y="106" width="16" height="274" fill="url(#hCedar)"/>' +
 
-          // Stacked firewood basket between window and fireplace
-          '<g transform="translate(216, 294)">' +
-            '<ellipse cx="32" cy="40" rx="34" ry="8" fill="rgba(0,0,0,0.45)"/>' +
-            '<path d="M 4,14 L 60,14 L 54,40 L 10,40 Z" fill="#3a2618" stroke="#19100b" stroke-width="1.5"/>' +
-            '<circle cx="19" cy="14" r="7.5" fill="#7c5638" stroke="#2c1b10" stroke-width="1.4"/><circle cx="19" cy="14" r="3" fill="#c9a476" opacity="0.65"/>' +
-            '<circle cx="34" cy="12" r="8" fill="#6f4c30" stroke="#2c1b10" stroke-width="1.4"/><circle cx="34" cy="12" r="3.2" fill="#c9a476" opacity="0.65"/>' +
-            '<circle cx="48" cy="15" r="7" fill="#7c5638" stroke="#2c1b10" stroke-width="1.4"/><circle cx="48" cy="15" r="2.8" fill="#c9a476" opacity="0.65"/>' +
-            '<circle cx="27" cy="4" r="6.8" fill="#865f3e" stroke="#2c1b10" stroke-width="1.4"/><circle cx="27" cy="4" r="2.5" fill="#d8b78b" opacity="0.65"/>' +
-            '<circle cx="41" cy="5" r="6.8" fill="#734f32" stroke="#2c1b10" stroke-width="1.4"/><circle cx="41" cy="5" r="2.5" fill="#d8b78b" opacity="0.65"/>' +
-          "</g>" +
+            // 2. Warm Honey-Oak Plank Floorboards
+            '<rect x="14" y="370" width="932" height="86" fill="url(#hOakFloor)"/>' +
+            '<g stroke="rgba(48,26,12,0.3)" stroke-width="1.2">' +
+              '<line x1="14" y1="388" x2="946" y2="388"/>' +
+              '<line x1="14" y1="408" x2="946" y2="408"/>' +
+              '<line x1="14" y1="430" x2="946" y2="430"/>' +
+              '<line x1="210" y1="370" x2="148" y2="454"/>' +
+              '<line x1="398" y1="370" x2="366" y2="454"/>' +
+              '<line x1="564" y1="370" x2="594" y2="454"/>' +
+              '<line x1="746" y1="370" x2="808" y2="454"/>' +
+            "</g>" +
 
-          // CENTER: Stone & Hinoki Timber Chalet Fireplace
-          '<g>' +
-            // Chimney & stone surround
-            '<rect x="334" y="26" width="268" height="106" fill="#3b332d" stroke="#1a1512" stroke-width="1.8"/>' +
-            '<rect x="312" y="138" width="312" height="206" rx="6" fill="#473e37" stroke="#1a1512" stroke-width="2"/>' +
-            // Hand-laid river stone blocks
-            '<rect x="320" y="156" width="54" height="28" rx="4" fill="#574d44" stroke="#26201c" stroke-width="1.4"/>' +
-            '<rect x="320" y="190" width="38" height="32" rx="4" fill="#4f463e" stroke="#26201c" stroke-width="1.4"/>' +
-            '<rect x="320" y="228" width="44" height="34" rx="4" fill="#5b5047" stroke="#26201c" stroke-width="1.4"/>' +
-            '<rect x="320" y="268" width="40" height="32" rx="4" fill="#4d443c" stroke="#26201c" stroke-width="1.4"/>' +
-            '<rect x="320" y="305" width="46" height="30" rx="4" fill="#584e45" stroke="#26201c" stroke-width="1.4"/>' +
-            '<rect x="562" y="156" width="54" height="28" rx="4" fill="#524840" stroke="#26201c" stroke-width="1.4"/>' +
-            '<rect x="576" y="190" width="40" height="32" rx="4" fill="#5a5047" stroke="#26201c" stroke-width="1.4"/>' +
-            '<rect x="570" y="228" width="46" height="34" rx="4" fill="#4e453d" stroke="#26201c" stroke-width="1.4"/>' +
-            '<rect x="574" y="268" width="42" height="32" rx="4" fill="#5b5148" stroke="#26201c" stroke-width="1.4"/>' +
-            '<rect x="568" y="305" width="48" height="30" rx="4" fill="#4c433b" stroke="#26201c" stroke-width="1.4"/>' +
-            // Hinoki timber mantel shelf
-            '<rect x="294" y="128" width="348" height="24" rx="5" fill="#7c5937" stroke="#22170e" stroke-width="1.8"/>' +
-            '<line x1="302" y1="135" x2="634" y2="135" stroke="rgba(245,215,165,0.28)" stroke-width="1.5"/>' +
-            // Mantel decor: brass candlesticks & framed Shiki 4 chalet art
-            '<rect x="336" y="106" width="8" height="22" rx="2" fill="#f3e7cf" stroke="#2b1e14" stroke-width="1"/>' +
-            '<ellipse cx="340" cy="100" rx="3.4" ry="6" fill="#fbbf24" class="hearth-flame-core"/>' +
-            '<rect x="332" y="124" width="16" height="4" rx="1.5" fill="#cdae72"/>' +
-            '<rect x="588" y="100" width="8" height="28" rx="2" fill="#f3e7cf" stroke="#2b1e14" stroke-width="1"/>' +
-            '<ellipse cx="592" cy="94" rx="3.4" ry="6" fill="#fbbf24" class="hearth-flame-core"/>' +
-            '<rect x="584" y="124" width="16" height="4" rx="1.5" fill="#cdae72"/>' +
-            '<rect x="436" y="64" width="64" height="54" rx="4" fill="#18222f" stroke="#cdae72" stroke-width="2.2"/>' +
-            '<path d="M 451,95 L 468,78 L 485,95" fill="none" stroke="#cdae72" stroke-width="2.4" stroke-linecap="round"/>' +
-            '<circle cx="471" cy="99" r="7" fill="#b89763"/>' +
-            // Hearth stone ledge
-            '<rect x="296" y="336" width="344" height="18" rx="4" fill="#63584f" stroke="#1e1915" stroke-width="1.8"/>' +
-            // Glowing arched firebox
-            '<path d="M 374,336 L 374,230 Q 374,182 468,182 Q 562,182 562,230 L 562,336 Z" fill="url(#hFireboxGlow)" stroke="#231b16" stroke-width="3"/>' +
-            // Stacked burning logs
-            '<path d="M 398,324 L 522,302 L 528,318 L 404,334 Z" fill="#472a18" stroke="#1c1009" stroke-width="1.5"/>' +
-            '<path d="M 412,300 L 538,324 L 532,335 L 406,315 Z" fill="#593520" stroke="#1c1009" stroke-width="1.5"/>' +
-            '<ellipse cx="468" cy="326" rx="56" ry="9" fill="#ea580c" opacity="0.55"/>' +
-            // Multi-layered animated flickering flames
-            '<path class="hearth-flame-outer" d="M 424,316 C 414,280 438,248 456,224 C 464,244 474,234 484,212 C 504,242 522,276 512,316 Q 468,332 424,316 Z" fill="#ea580c" opacity="0.92"/>' +
-            '<path class="hearth-flame-mid" d="M 436,318 C 430,288 450,262 464,238 C 474,256 482,250 488,236 C 502,262 508,288 498,318 Q 468,330 436,318 Z" fill="#f59e0b" opacity="0.95"/>' +
-            '<path class="hearth-flame-core" d="M 450,318 C 448,296 460,278 469,260 C 478,278 488,296 484,318 Q 468,326 450,318 Z" fill="#fef08a"/>' +
-            embers +
-          "</g>" +
-
-          // RIGHT: Braided Chalet Rug & Kuma-chan Sitting by the Fire with Steaming Cocoa
-          '<g>' +
-            // Braided oval cabin rug
-            '<ellipse cx="742" cy="368" rx="138" ry="30" fill="#4f3624" stroke="#24160e" stroke-width="2"/>' +
-            '<ellipse cx="742" cy="368" rx="116" ry="23" fill="none" stroke="#a6523a" stroke-width="6" opacity="0.82"/>' +
-            '<ellipse cx="742" cy="368" rx="92" ry="17" fill="none" stroke="#cdae72" stroke-width="5" opacity="0.72"/>' +
-            '<ellipse cx="742" cy="368" rx="66" ry="11" fill="none" stroke="#6e4c32" stroke-width="4" opacity="0.8"/>' +
-            // Soft shadow under Kuma-chan
-            '<ellipse cx="734" cy="362" rx="62" ry="15" fill="rgba(10,7,5,0.48)"/>' +
-
-            // Cozy sitting bear body
-            '<ellipse cx="734" cy="316" rx="49" ry="46" fill="url(#hKumaBody)" stroke="#1b1410" stroke-width="2"/>' +
-            // Warm cream belly patch
-            '<ellipse cx="730" cy="322" rx="28" ry="29" fill="#edd9b4" opacity="0.78"/>' +
-            // Cute sitting feet tucked out in front
+            // 3. LEFT & RIGHT Wide Timber-Framed Chalet Windows (Snowy Nagano Night!)
             '<g>' +
-              '<ellipse cx="690" cy="354" rx="20" ry="13.5" transform="rotate(-14 690 354)" fill="url(#hKumaBody)" stroke="#1b1410" stroke-width="1.8"/>' +
-              '<ellipse cx="687" cy="355" rx="9" ry="6.2" transform="rotate(-14 687 355)" fill="#ead6b1"/>' +
-              '<circle cx="681" cy="347" r="2.2" fill="#ead6b1"/>' +
-              '<circle cx="687" cy="345.5" r="2.2" fill="#ead6b1"/>' +
-              '<circle cx="693" cy="347" r="2.2" fill="#ead6b1"/>' +
+              '<rect x="22" y="122" width="332" height="162" rx="4" fill="#3b2313"/>' +
+              '<g clip-path="url(#hWinLClip)">' +
+                '<rect x="28" y="128" width="320" height="150" fill="url(#hNightSky)"/>' +
+                '<path d="M 28,242 L 96,204 L 166,226 L 238,194 L 314,224 L 350,210 L 350,280 L 28,280 Z" fill="' + (green ? "#172d25" : "#223650") + '"/>' +
+                '<path d="M 28,256 Q 112,246 196,254 T 350,252 L 350,280 L 28,280 Z" fill="' + (green ? "#1d382d" : "#9db6d2") + '" opacity="0.52"/>' +
+                '<polygon points="62,274 74,224 86,274" fill="#0d1826"/>' +
+                '<polygon points="94,276 110,214 126,276" fill="#101e2e"/>' +
+                '<polygon points="274,274 290,220 306,274" fill="#0d1826"/>' +
+                // Soft warm reflection of the moon lantern in the dark glass pane (just like the real photo!)
+                '<circle cx="242" cy="172" r="24" fill="#fae2b0" opacity="0.16"/>' +
+                '<circle cx="242" cy="172" r="14" fill="#fff3d4" opacity="0.14"/>' +
+                leftWinParticles +
+              "</g>" +
+              '<rect x="20" y="278" width="336" height="8" rx="2" fill="#5a361d"/>' +
             "</g>" +
+
             '<g>' +
-              '<ellipse cx="778" cy="354" rx="20" ry="13.5" transform="rotate(14 778 354)" fill="url(#hKumaBody)" stroke="#1b1410" stroke-width="1.8"/>' +
-              '<ellipse cx="781" cy="355" rx="9" ry="6.2" transform="rotate(14 781 355)" fill="#ead6b1"/>' +
-              '<circle cx="775" cy="347" r="2.2" fill="#ead6b1"/>' +
-              '<circle cx="781" cy="345.5" r="2.2" fill="#ead6b1"/>' +
-              '<circle cx="787" cy="347" r="2.2" fill="#ead6b1"/>' +
+              '<rect x="728" y="122" width="212" height="162" rx="4" fill="#3b2313"/>' +
+              '<g clip-path="url(#hWinRClip)">' +
+                '<rect x="734" y="128" width="200" height="150" fill="url(#hNightSky)"/>' +
+                '<path d="M 734,244 L 804,208 L 876,228 L 936,200 L 936,280 L 734,280 Z" fill="' + (green ? "#172d25" : "#223650") + '"/>' +
+                '<polygon points="764,274 778,222 792,274" fill="#0d1826"/>' +
+                '<polygon points="888,274 902,218 916,274" fill="#0f1d2d"/>' +
+                '<circle cx="822" cy="174" r="22" fill="#fae2b0" opacity="0.15"/>' +
+                rightWinParticles +
+              "</g>" +
+              '<rect x="726" y="278" width="216" height="8" rx="2" fill="#5a361d"/>' +
             "</g>" +
 
-            // Bear ears & head facing warmly toward fire & guest
-            '<circle cx="702" cy="230" r="13.5" fill="url(#hKumaBody)" stroke="#1b1410" stroke-width="1.9"/>' +
-            '<circle cx="702" cy="231" r="6.8" fill="#ead6b1"/>' +
-            '<circle cx="764" cy="230" r="13.5" fill="url(#hKumaBody)" stroke="#1b1410" stroke-width="1.9"/>' +
-            '<circle cx="764" cy="231" r="6.8" fill="#ead6b1"/>' +
-            '<ellipse cx="733" cy="256" rx="37" ry="32" fill="url(#hKumaBody)" stroke="#1b1410" stroke-width="2"/>' +
-            // Cream snout, rosy cheeks, relaxed eyes & gentle smile
-            '<ellipse cx="730" cy="264" rx="15.5" ry="11.5" fill="#f5e9d2"/>' +
-            '<ellipse cx="707" cy="261" rx="6.2" ry="3.6" fill="rgba(232,126,96,0.38)"/>' +
-            '<ellipse cx="755" cy="261" rx="6.2" ry="3.6" fill="rgba(232,126,96,0.38)"/>' +
-            '<g class="kuma-eye"><circle cx="717" cy="251" r="3.8" fill="#18120e"/><circle cx="715.8" cy="249.6" r="1.3" fill="#fff7e6"/></g>' +
-            '<g class="kuma-eye"><circle cx="745" cy="251" r="3.8" fill="#18120e"/><circle cx="743.8" cy="249.6" r="1.3" fill="#fff7e6"/></g>' +
-            '<path d="M 725,258.5 Q 730,257 735,258.5 Q 734.2,263.5 730,264 Q 725.8,263.5 725,258.5 Z" fill="#18120e"/>' +
-            '<path d="M 730,264 L 730,267.5 M 724.5,267.5 Q 730,272 735.5,267.5" fill="none" stroke="#18120e" stroke-width="1.8" stroke-linecap="round"/>' +
-            kumaScarf +
-
-            // Steaming ceramic mug of hot cocoa held gently in both paws
-            '<g transform="translate(708, 304)">' +
-              '<path class="hearth-steam" style="--sdur:3.1s;--sdel:0s;" d="M 10,-6 Q 6,-15 12,-23" fill="none" stroke="rgba(255,248,236,0.68)" stroke-width="2" stroke-linecap="round"/>' +
-              '<path class="hearth-steam" style="--sdur:3.7s;--sdel:-1.4s;" d="M 18,-5 Q 23,-14 17,-24" fill="none" stroke="rgba(255,248,236,0.62)" stroke-width="2" stroke-linecap="round"/>' +
-              '<path class="hearth-steam" style="--sdur:3.4s;--sdel:-2.2s;" d="M 26,-6 Q 22,-15 27,-22" fill="none" stroke="rgba(255,248,236,0.55)" stroke-width="1.8" stroke-linecap="round"/>' +
-              '<rect x="4" y="0" width="28" height="26" rx="5" fill="#f3ead8" stroke="#1d140e" stroke-width="1.6"/>' +
-              '<path d="M 32,6 Q 40,6 40,13 Q 40,20 32,20" fill="none" stroke="#f3ead8" stroke-width="3.2" stroke-linecap="round"/>' +
-              '<ellipse cx="18" cy="2" rx="12" ry="3.2" fill="#5c3520"/>' +
-              '<line x1="8" y1="13" x2="28" y2="13" stroke="#cdae72" stroke-width="2"/>' +
+            // 4. Iconic Vintage Vertical Wooden Japanese Signboard (right of wood stove, cleanly clear of sofa!)
+            '<g transform="translate(646, 122)">' +
+              '<polyline points="26,0 13,15 39,15 26,0" fill="none" stroke="#8a6c4c" stroke-width="1.3"/>' +
+              '<rect x="6" y="14" width="40" height="154" rx="2" fill="#ba894d" opacity="0.96"/>' +
+              '<rect x="6" y="14" width="40" height="154" rx="2" fill="none" stroke="#6c4822" stroke-width="1.5"/>' +
+              '<line x1="15" y1="18" x2="15" y2="164" stroke="rgba(90,56,24,0.16)" stroke-width="1.1"/>' +
+              '<line x1="36" y1="18" x2="36" y2="164" stroke="rgba(90,56,24,0.14)" stroke-width="1.1"/>' +
+              '<g fill="none" stroke="#3c2614" stroke-width="2.5" stroke-linecap="round" opacity="0.82">' +
+                '<path d="M 20,36 L 32,36 M 26,30 L 26,46 M 18,48 Q 26,43 34,48"/>' +
+                '<path d="M 19,65 L 33,65 M 26,58 L 26,80 M 20,75 L 32,75"/>' +
+                '<path d="M 21,95 Q 26,91 32,95 L 30,112 L 21,112 Z M 26,95 L 26,115"/>' +
+                '<path d="M 19,130 L 33,130 M 21,140 L 31,140 M 26,125 L 26,150 M 20,151 L 33,148"/>' +
+              "</g>" +
             "</g>" +
-            // Front paws wrapping around the warm mug
-            '<ellipse cx="705" cy="318" rx="12" ry="8.5" transform="rotate(18 705 318)" fill="url(#hKumaBody)" stroke="#1b1410" stroke-width="1.7"/>' +
-            '<ellipse cx="748" cy="318" rx="12" ry="8.5" transform="rotate(-18 748 318)" fill="url(#hKumaBody)" stroke="#1b1410" stroke-width="1.7"/>' +
+
+            // 5. CENTER CORNER: Dark Forest-Green Glazed Tile Hearth + Cast-Iron Wood Stove!
+            '<g>' +
+              // Green tiled corner walls & tiled hearth floor pad
+              '<rect x="366" y="226" width="248" height="148" fill="url(#hGreenTile)"/>' +
+              '<polygon points="366,374 614,374 590,398 390,398" fill="#13231b"/>' +
+              greenTileLines +
+              // Matte-black vertical stovepipe rising straight up behind the moon lantern
+              '<rect x="478" y="102" width="20" height="180" fill="#1b1c1e"/>' +
+              '<rect x="482" y="102" width="4" height="180" fill="rgba(255,220,175,0.12)"/>' +
+              // Iron fireplace tool stand (left of stove)
+              '<g stroke="#1b1b1c" stroke-width="2" stroke-linecap="round">' +
+                '<line x1="398" y1="308" x2="398" y2="368"/>' +
+                '<line x1="392" y1="316" x2="394" y2="364"/>' +
+                '<line x1="404" y1="316" x2="402" y2="364"/>' +
+                '<ellipse cx="398" cy="368" rx="11" ry="3.2" fill="#1d1e20" stroke="none"/>' +
+              "</g>" +
+              // Vintage wooden firewood crate (right of stove)
+              '<g transform="translate(546, 304)">' +
+                '<rect x="0" y="10" width="54" height="58" rx="2" fill="#9a5c2c"/>' +
+                '<rect x="0" y="10" width="54" height="58" rx="2" fill="none" stroke="#4f2a10" stroke-width="1.5"/>' +
+                '<line x1="4" y1="29" x2="50" y2="29" stroke="#5b3113" stroke-width="1.2"/>' +
+                '<line x1="4" y1="48" x2="50" y2="48" stroke="#5b3113" stroke-width="1.2"/>' +
+                '<circle cx="16" cy="9" r="6" fill="#ba8652"/><circle cx="30" cy="8" r="6.5" fill="#9d6b3b"/><circle cx="42" cy="10" r="5.5" fill="#ba8652"/>' +
+              "</g>" +
+
+              // Warm pulsing firelight cast from wood stove onto tiles & oak floor
+              '<ellipse cx="488" cy="348" rx="220" ry="104" fill="url(#hStoveGlow)"/>' +
+
+              // Classic Cast-Iron Wood Stove body
+              '<rect x="444" y="280" width="88" height="90" rx="5" fill="#232422"/>' +
+              '<rect x="439" y="276" width="98" height="9" rx="3" fill="#323430"/>' +
+              '<line x1="444" y1="278" x2="532" y2="278" stroke="rgba(255,214,158,0.22)" stroke-width="1.4"/>' +
+              '<rect x="441" y="366" width="94" height="8" rx="2" fill="#1b1c1a"/>' +
+              '<rect x="448" y="372" width="7" height="10" rx="2" fill="#181918"/>' +
+              '<rect x="521" y="372" width="7" height="10" rx="2" fill="#181918"/>' +
+
+              // Steaming Cast-Iron Tetsubin Kettle resting on top of the wood stove (warm bronze highlight!)
+              '<g transform="translate(472, 254)">' +
+                '<path class="hearth-steam" style="--sdur:3.5s;--sdel:0s;" d="M 16,2 Q 11,-8 17,-18" fill="none" stroke="rgba(255,244,226,0.52)" stroke-width="1.8" stroke-linecap="round"/>' +
+                '<path class="hearth-steam" style="--sdur:4.1s;--sdel:-1.6s;" d="M 23,3 Q 28,-7 22,-17" fill="none" stroke="rgba(255,244,226,0.42)" stroke-width="1.6" stroke-linecap="round"/>' +
+                '<path d="M 5,18 Q 16,3 27,18" fill="none" stroke="#8b6b4d" stroke-width="2" stroke-linecap="round"/>' +
+                '<path d="M 27,16 L 34,11" stroke="#6c523b" stroke-width="2.6" stroke-linecap="round"/>' +
+                '<ellipse cx="16" cy="18" rx="13" ry="8" fill="#46372c" stroke="#785c44" stroke-width="1"/>' +
+                '<ellipse cx="16" cy="13.5" rx="6.5" ry="2.2" fill="#5c4738"/>' +
+                '<circle cx="16" cy="11.5" r="2" fill="#9c7a58"/>' +
+              "</g>" +
+
+              // Arched Wood-Stove Glass Firebox Door with Animated Crackling Wood Fire!
+              '<path d="M 462,362 L 462,322 Q 462,300 488,300 Q 514,300 514,322 L 514,362 Z" fill="#171716" stroke="#45443e" stroke-width="2"/>' +
+              '<g clip-path="url(#hStoveDoorClip)">' +
+                '<rect x="466" y="304" width="44" height="56" fill="#2c1106"/>' +
+                '<ellipse cx="488" cy="348" rx="22" ry="12" fill="#dc2626" opacity="0.65"/>' +
+                '<path d="M 468,354 L 506,344 L 508,353 L 470,359 Z" fill="#2a160c"/>' +
+                '<path class="hearth-flame-outer" d="M 472,354 C 469,336 478,322 486,312 C 490,322 496,316 500,310 C 507,324 510,338 504,354 Z" fill="#ea580c"/>' +
+                '<path class="hearth-flame-mid" d="M 477,354 C 476,340 483,328 489,319 C 495,328 501,338 498,354 Z" fill="#f59e0b"/>' +
+                '<path class="hearth-flame-core" d="M 482,354 C 482,344 486,336 490,329 C 494,336 496,344 494,354 Z" fill="#fef08a"/>' +
+                embers +
+              "</g>" +
+            "</g>" +
+
+            // 6. OVERHEAD CENTER: Glowing Full-Moon Washi Paper Pendant Lantern!
+            '<g>' +
+              '<line x1="486" y1="74" x2="486" y2="108" stroke="#e4d2b4" stroke-width="1.5" opacity="0.85"/>' +
+              '<circle cx="486" cy="154" r="122" fill="url(#hMoonAura)"/>' +
+              '<circle cx="486" cy="154" r="48" fill="url(#hMoonOrb)"/>' +
+              '<path d="M 454,136 Q 478,124 512,138" fill="none" stroke="rgba(255,250,235,0.34)" stroke-width="2.2" stroke-linecap="round"/>' +
+              '<path d="M 446,158 Q 486,148 526,162" fill="none" stroke="rgba(182,124,58,0.2)" stroke-width="1.8" stroke-linecap="round"/>' +
+              '<path d="M 458,178 Q 486,172 516,182" fill="none" stroke="rgba(182,124,58,0.18)" stroke-width="1.6" stroke-linecap="round"/>' +
+            "</g>" +
+
+            // 7. LOW WOODEN COFFEE TABLE with Sake Tokkuri & Cups (center foreground)
+            '<g transform="translate(396, 378)">' +
+              '<ellipse cx="92" cy="56" rx="88" ry="12" fill="rgba(14,8,4,0.45)"/>' +
+              '<rect x="14" y="22" width="10" height="32" rx="2" fill="#3a1f10"/>' +
+              '<rect x="160" y="22" width="10" height="32" rx="2" fill="#3a1f10"/>' +
+              '<rect x="6" y="14" width="172" height="12" rx="3" fill="#6d3e1e"/>' +
+              '<line x1="12" y1="17" x2="172" y2="17" stroke="rgba(255,214,158,0.28)" stroke-width="1.4"/>' +
+              '<ellipse cx="96" cy="14" rx="44" ry="7" fill="#7c201a"/>' +
+              '<ellipse cx="96" cy="13" rx="38" ry="5" fill="#9a2c24"/>' +
+              '<path d="M 86,12 Q 84,3 88,-2 L 88,-6 L 94,-6 L 94,-2 Q 98,3 96,12 Z" fill="#f5eee2"/>' +
+              '<rect x="104" y="4" width="9" height="8" rx="2" fill="#f5eee2"/>' +
+              '<rect x="116" y="5" width="9" height="7" rx="2" fill="#f5eee2"/>' +
+            "</g>" +
+
+            // 8. LEFT PLUSH LEATHER ARMCHAIR + KUMA-CHAN (head, cozy shoulders & cocoa mug — no legs!)
+            '<g>' +
+              '<ellipse cx="192" cy="438" rx="146" ry="20" fill="rgba(12,7,4,0.52)"/>' +
+              // Backrest with sculpted leather top highlight
+              '<path d="M 52,272 Q 54,234 118,236 L 246,246 Q 282,250 286,288 L 284,386 L 54,378 Z" fill="url(#hLeatherL)"/>' +
+              '<path d="M 66,244 Q 146,238 242,250" fill="none" stroke="rgba(244,196,136,0.2)" stroke-width="2" stroke-linecap="round"/>' +
+              // Crimson kimono-silk accent cushion tucked beside Kuma-chan (just like the photo!)
+              '<path d="M 106,274 Q 134,254 166,276 Q 178,308 158,334 Q 124,344 102,318 Q 92,294 106,274 Z" fill="#a82c22"/>' +
+              '<path d="M 114,284 Q 136,274 156,286 M 112,302 Q 136,294 158,304" fill="none" stroke="rgba(244,204,132,0.44)" stroke-width="1.4"/>' +
+
+              // KUMA-CHAN snuggled warmly into the left leather armchair
+              '<g>' +
+                '<ellipse cx="222" cy="336" rx="46" ry="42" fill="#5e432c"/>' +
+                '<ellipse cx="222" cy="332" rx="42" ry="36" fill="url(#hFurWarmL)"/>' +
+                '<circle cx="194" cy="246" r="12.5" fill="url(#hFurWarmL)"/>' +
+                '<circle cx="195" cy="247" r="6" fill="#e8cfa6"/>' +
+                '<circle cx="248" cy="246" r="12.5" fill="url(#hFurWarmL)"/>' +
+                '<circle cx="247" cy="247" r="6" fill="#e8cfa6"/>' +
+                '<ellipse cx="222" cy="272" rx="34" ry="30" fill="url(#hFurWarmL)"/>' +
+                '<ellipse cx="231" cy="279" rx="14" ry="10.5" fill="#f5e7cf"/>' +
+                '<ellipse cx="206" cy="277" rx="5.5" ry="3.2" fill="rgba(232,126,96,0.34)"/>' +
+                '<ellipse cx="247" cy="277" rx="5" ry="3" fill="rgba(232,126,96,0.32)"/>' +
+                '<g class="kuma-eye"><circle cx="215" cy="267" r="3.4" fill="#23160d"/><circle cx="216.2" cy="265.8" r="1.1" fill="#fff7e6"/></g>' +
+                '<g class="kuma-eye"><circle cx="239" cy="267" r="3.4" fill="#23160d"/><circle cx="240.2" cy="265.8" r="1.1" fill="#fff7e6"/></g>' +
+                '<ellipse cx="232" cy="274" rx="4.6" ry="3.2" fill="#23160d"/>' +
+                '<path d="M 232,277 L 232,280.5 M 226.5,280.5 Q 232,285 237.5,280.5" fill="none" stroke="#23160d" stroke-width="1.6" stroke-linecap="round"/>' +
+                kumaWinterScarf +
+                '<g transform="translate(242, 314)">' +
+                  '<path class="hearth-steam" style="--sdur:3.2s;--sdel:-0.2s;" d="M 10,-4 Q 6,-13 12,-20" fill="none" stroke="rgba(255,248,236,0.55)" stroke-width="1.7" stroke-linecap="round"/>' +
+                  '<path class="hearth-steam" style="--sdur:3.8s;--sdel:-1.5s;" d="M 17,-3 Q 22,-12 16,-20" fill="none" stroke="rgba(255,248,236,0.46)" stroke-width="1.5" stroke-linecap="round"/>' +
+                  '<rect x="3" y="0" width="23" height="22" rx="4" fill="#f3e8d4"/>' +
+                  '<path d="M 26,5 Q 32,5 32,11 Q 32,17 26,17" fill="none" stroke="#f3e8d4" stroke-width="2.6" stroke-linecap="round"/>' +
+                  '<ellipse cx="14.5" cy="2" rx="9.5" ry="2.5" fill="#5e3620"/>' +
+                  '<line x1="6" y1="11" x2="23" y2="11" stroke="#c9a464" stroke-width="1.8"/>' +
+                "</g>" +
+                '<ellipse cx="239" cy="328" rx="11" ry="8" transform="rotate(14 239 328)" fill="url(#hFurWarmL)"/>' +
+                '<ellipse cx="268" cy="326" rx="10" ry="7.5" transform="rotate(-16 268 326)" fill="url(#hFurWarmL)"/>' +
+              "</g>" +
+
+              // Sculpted foreground plush leather armrest, seat cushion & ottoman base
+              '<path d="M 46,322 Q 52,298 106,304 L 222,334 Q 252,344 260,368 L 328,378 Q 344,386 340,418 L 332,442 L 62,438 Q 44,436 44,410 Z" fill="url(#hLeatherL)"/>' +
+              '<path d="M 186,368 Q 254,362 326,378 Q 342,386 338,408 L 194,404 Q 178,386 186,368 Z" fill="url(#hLeatherSeatL)"/>' +
+              '<path d="M 54,314 Q 124,308 214,336 Q 244,348 250,372" fill="none" stroke="rgba(255,204,142,0.28)" stroke-width="2.4" stroke-linecap="round"/>' +
+              '<path d="M 192,374 Q 262,372 328,385" fill="none" stroke="rgba(255,204,142,0.26)" stroke-width="2.2" stroke-linecap="round"/>' +
+              '<path d="M 188,404 L 334,408" stroke="rgba(20,10,5,0.52)" stroke-width="2.2"/>' +
+            "</g>" +
+
+            // 9. RIGHT PLUSH LEATHER ARMCHAIR + MRS. KUMA-CHAN (tucked with cream throw & teacup!)
+            '<g>' +
+              '<ellipse cx="768" cy="438" rx="146" ry="20" fill="rgba(12,7,4,0.52)"/>' +
+              '<path d="M 908,272 Q 906,234 842,236 L 714,246 Q 678,250 674,288 L 676,386 L 906,378 Z" fill="url(#hLeatherR)"/>' +
+              '<path d="M 894,244 Q 814,238 718,250" fill="none" stroke="rgba(244,196,136,0.2)" stroke-width="2" stroke-linecap="round"/>' +
+              // Soft cream knitted throw blanket draped over the back of the right sofa (just like the photo!)
+              '<path d="M 792,238 Q 856,232 908,254 L 916,328 Q 870,320 832,334 Q 814,286 792,238 Z" fill="#efe2cd"/>' +
+              '<path d="M 812,250 Q 860,248 902,266 M 824,274 Q 866,272 906,288" fill="none" stroke="rgba(182,156,122,0.34)" stroke-width="1.5"/>' +
+              '<path d="M 798,278 Q 828,262 856,284 Q 866,312 846,334 Q 814,342 794,320 Z" fill="#f3e9d8"/>' +
+
+              // MRS. KUMA-CHAN nestled cozily into the right leather sofa facing Kuma-chan
+              '<g>' +
+                '<ellipse cx="738" cy="334" rx="42" ry="36" fill="url(#hFurWarmR)"/>' +
+                '<path d="M 698,308 Q 738,322 778,308 Q 786,336 774,358 L 702,358 Q 690,336 698,308 Z" fill="#e8d4bc"/>' +
+                '<path d="M 706,324 Q 738,334 770,324 M 708,338 Q 738,348 768,338" fill="none" stroke="rgba(176,112,98,0.38)" stroke-width="1.6"/>' +
+                '<circle cx="712" cy="248" r="12" fill="url(#hFurWarmR)"/>' +
+                '<circle cx="713" cy="249" r="5.6" fill="#ecd6b0"/>' +
+                '<circle cx="764" cy="248" r="12" fill="url(#hFurWarmR)"/>' +
+                '<circle cx="763" cy="249" r="5.6" fill="#ecd6b0"/>' +
+                '<ellipse cx="738" cy="274" rx="33" ry="29" fill="url(#hFurWarmR)"/>' +
+                '<ellipse cx="729" cy="281" rx="13.5" ry="10" fill="#f7ead4"/>' +
+                '<ellipse cx="713" cy="279" rx="5.2" ry="3" fill="rgba(232,120,104,0.38)"/>' +
+                '<ellipse cx="753" cy="279" rx="5.5" ry="3.2" fill="rgba(232,120,104,0.36)"/>' +
+                '<g class="kuma-eye">' +
+                  '<circle cx="721" cy="269" r="3.3" fill="#23160d"/><circle cx="719.8" cy="267.8" r="1.1" fill="#fff7e6"/>' +
+                  '<path d="M 716,266 L 718.5,267.6" stroke="#23160d" stroke-width="1.3" stroke-linecap="round"/>' +
+                "</g>" +
+                '<g class="kuma-eye">' +
+                  '<circle cx="745" cy="269" r="3.3" fill="#23160d"/><circle cx="743.8" cy="267.8" r="1.1" fill="#fff7e6"/>' +
+                  '<path d="M 749.5,266 L 747,267.6" stroke="#23160d" stroke-width="1.3" stroke-linecap="round"/>' +
+                "</g>" +
+                '<ellipse cx="728" cy="276" rx="4.2" ry="3" fill="#23160d"/>' +
+                '<path d="M 728,279 L 728,282 Q 723,286.5 722.5,282 M 728,282 Q 733,286.5 733.5,282" fill="none" stroke="#23160d" stroke-width="1.5" stroke-linecap="round"/>' +
+                wifeAccent +
+                '<g transform="translate(690, 316)">' +
+                  '<path class="hearth-steam" style="--sdur:3.4s;--sdel:-0.8s;" d="M 10,-4 Q 6,-13 12,-20" fill="none" stroke="rgba(255,248,236,0.52)" stroke-width="1.6" stroke-linecap="round"/>' +
+                  '<path class="hearth-steam" style="--sdur:4.0s;--sdel:-2.0s;" d="M 16,-3 Q 20,-12 15,-19" fill="none" stroke="rgba(255,248,236,0.44)" stroke-width="1.4" stroke-linecap="round"/>' +
+                  '<path d="M 4,2 L 22,2 Q 21,20 13,21 Q 5,20 4,2 Z" fill="#d9cbb6"/>' +
+                  '<ellipse cx="13" cy="2.5" rx="8.5" ry="2.2" fill="#8b9c64"/>' +
+                "</g>" +
+                '<ellipse cx="692" cy="328" rx="10" ry="7.5" transform="rotate(14 692 328)" fill="url(#hFurWarmR)"/>' +
+                '<ellipse cx="719" cy="329" rx="10.5" ry="7.8" transform="rotate(-14 719 329)" fill="url(#hFurWarmR)"/>' +
+              "</g>" +
+
+              // Sculpted foreground plush leather armrest, seat cushion & ottoman base
+              '<path d="M 914,322 Q 908,298 854,304 L 738,334 Q 708,344 700,368 L 632,378 Q 616,386 620,418 L 628,442 L 898,438 Q 916,436 916,410 Z" fill="url(#hLeatherR)"/>' +
+              '<path d="M 774,368 Q 706,362 634,378 Q 618,386 622,408 L 766,404 Q 782,386 774,368 Z" fill="url(#hLeatherSeatR)"/>' +
+              '<path d="M 906,314 Q 836,308 746,336 Q 716,348 710,372" fill="none" stroke="rgba(255,204,142,0.28)" stroke-width="2.4" stroke-linecap="round"/>' +
+              '<path d="M 768,374 Q 698,372 632,385" fill="none" stroke="rgba(255,204,142,0.26)" stroke-width="2.2" stroke-linecap="round"/>' +
+              '<path d="M 772,404 L 626,408" stroke="rgba(20,10,5,0.52)" stroke-width="2.2"/>' +
+            "</g>" +
+
+            // Warm candlelight vignette around the room perimeter so the moon lantern & wood stove glow pops!
+            '<rect x="14" y="14" width="932" height="440" rx="20" fill="url(#hRoomVignette)" pointer-events="none"/>' +
+            '<rect x="14" y="14" width="932" height="440" rx="20" fill="none" stroke="rgba(222,184,122,0.44)" stroke-width="2"/>' +
           "</g>" +
         "</svg>";
     }
