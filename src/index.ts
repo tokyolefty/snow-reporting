@@ -3,6 +3,7 @@ import { fetchNearbyAmedasObservations } from "./amedas.ts";
 import { getBrandLogoPng } from "./brandAssets.ts";
 import { renderDashboardHtml } from "./dashboard.ts";
 import { renderCommercialEmbedHtml } from "./embed.ts";
+import { renderQrSvg } from "./qrCode.ts";
 import { renderTrailMapEmbedHtml } from "./trailMapEmbed.ts";
 import { getCommercialForecast } from "./metNorway.ts";
 import { getCachedResortStatuses } from "./resortStatus.ts";
@@ -85,6 +86,22 @@ export default {
           headers: {
             "Content-Type": "text/html; charset=utf-8",
             "Cache-Control": "public, max-age=300",
+          },
+        });
+      }
+
+      // First-party SVG QR code endpoint for Phone Map & dynamic chalet Wi-Fi QR codes
+      if (pathname === "/api/qr") {
+        const text = (searchParams.get("text") || "").trim();
+        if (!text || text.length > 106) {
+          return jsonResponse({ error: "QR text required (max 106 bytes)" }, 400, 0);
+        }
+        return new Response(renderQrSvg(text), {
+          status: 200,
+          headers: {
+            "Content-Type": "image/svg+xml; charset=utf-8",
+            "Cache-Control": "public, max-age=86400",
+            ...CORS_HEADERS,
           },
         });
       }

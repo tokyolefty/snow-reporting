@@ -1,11 +1,18 @@
+import { serializeChaletGuideBundle } from "./chaletGuide.ts";
 import { serializeGreenSeasonBundle } from "./greenSeason.ts";
 import {
   GREEN_MAP_CRITTERS_SVG,
   serializeWildlifeCards,
   WINTER_MAP_CRITTERS_SVG,
 } from "./mapWildlife.ts";
+import { renderQrSvg } from "./qrCode.ts";
 import { serializeTrailMapBundle } from "./trailMap.ts";
 import { serializeWinterActivitiesBundle } from "./winterActivities.ts";
+
+const PHONE_MAP_URL_WINTER = "https://madarao-snow-forecast.marc-lefty.workers.dev/embed/trail-map";
+const PHONE_MAP_URL_GREEN = "https://madarao-snow-forecast.marc-lefty.workers.dev/embed/trail-map?season=green";
+const PHONE_MAP_QR_WINTER_SVG = renderQrSvg(PHONE_MAP_URL_WINTER);
+const PHONE_MAP_QR_GREEN_SVG = renderQrSvg(PHONE_MAP_URL_GREEN);
 
 export function renderDashboardHtml(): string {
   return `<!DOCTYPE html>
@@ -144,10 +151,10 @@ export function renderDashboardHtml(): string {
     .shell {
       max-width: 1480px;
       margin: 0 auto;
-      padding: 14px 20px 22px;
+      padding: 10px 18px 18px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 10px;
     }
 
     /* Full-bleed Kuma Navy chalet header bar with alpine ridge silhouette & gentle ambient motion */
@@ -215,12 +222,12 @@ export function renderDashboardHtml(): string {
       z-index: 1;
       max-width: 1480px;
       margin: 0 auto;
-      padding: 11px 20px;
+      padding: 8px 18px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px 18px;
+      gap: 10px 16px;
     }
 
     .brand {
@@ -243,7 +250,7 @@ export function renderDashboardHtml(): string {
 
     .brand-logo {
       display: block;
-      height: 58px;
+      height: 50px;
       width: auto;
       border-radius: 8px;
       border: 2px solid rgba(205, 174, 114, 0.82);
@@ -470,15 +477,15 @@ export function renderDashboardHtml(): string {
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px 14px;
-      padding: 10px 15px;
+      gap: 8px 14px;
+      padding: 8px 13px;
       border-radius: var(--radius-md);
       background: linear-gradient(135deg, var(--gold-tint) 0%, var(--surface) 100%);
       border: 1px solid var(--gold-tint-strong);
       color: var(--ink);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 600;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
     }
 
     .alert-bar.quiet {
@@ -561,8 +568,8 @@ export function renderDashboardHtml(): string {
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 8px 11px;
-      border-radius: 10px;
+      padding: 5px 10px;
+      border-radius: 9px;
       background: var(--surface-subtle);
       border: 1px solid var(--border);
     }
@@ -748,19 +755,19 @@ export function renderDashboardHtml(): string {
     .home-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
+      gap: 12px;
     }
 
     .mountain-panel {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 15px 17px;
+      padding: 11px 14px;
       cursor: pointer;
       transition: border-color 180ms ease-out, background-color 180ms ease-out, transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease-out;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 7px;
       box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
     }
 
@@ -825,10 +832,10 @@ export function renderDashboardHtml(): string {
       background: var(--surface);
       color: var(--ink);
       font-family: inherit;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 600;
-      min-height: 48px;
-      padding: 10px 14px;
+      min-height: 44px;
+      padding: 8px 12px;
       border-radius: var(--radius-md);
       cursor: pointer;
       display: inline-flex;
@@ -1027,10 +1034,10 @@ export function renderDashboardHtml(): string {
       background: var(--surface-subtle);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 9px 11px;
+      padding: 7px 10px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 3px;
     }
 
     .ops-kpi.is-open {
@@ -1124,13 +1131,13 @@ export function renderDashboardHtml(): string {
     }
 
     .total-cell {
-      padding: 8px 11px;
+      padding: 7px 10px;
       border-radius: var(--radius-sm);
       background: var(--surface-subtle);
       border: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 1px;
     }
 
     .total-cell.has-snow {
@@ -2627,6 +2634,310 @@ export function renderDashboardHtml(): string {
         width: 100%;
       }
     }
+
+    /* Gold Concierge & Phone Map QR pills in Topbar */
+    .topbar .btn-gold {
+      background: linear-gradient(135deg, #d8bc83 0%, #b89763 100%);
+      border-color: #e8d29e;
+      color: #141d28;
+      font-weight: 700;
+      box-shadow: 0 2px 10px rgba(184, 151, 99, 0.28);
+    }
+
+    .topbar .btn-gold:hover {
+      background: linear-gradient(135deg, #e6cc96 0%, #cdae72 100%);
+      color: #141d28;
+      border-color: #fef08a;
+    }
+
+    /* Phone Map QR Modal & Chalet Guide Slide-Over Drawer */
+    .overlay-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1050;
+      background: rgba(10, 16, 24, 0.68);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .overlay-backdrop.open {
+      display: flex;
+    }
+
+    .qr-modal {
+      width: min(410px, 94vw);
+      background: var(--surface);
+      border: 1.5px solid var(--gold);
+      border-radius: 18px;
+      padding: 22px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+      position: relative;
+    }
+
+    .qr-modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      appearance: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--ink);
+      font-size: 1.2rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .qr-box {
+      width: 210px;
+      height: 210px;
+      padding: 10px;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 2px solid var(--gold);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-box svg,
+    .qr-box img {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .qr-modal h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .qr-modal p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+    }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1040;
+      background: rgba(10, 16, 24, 0.64);
+      backdrop-filter: blur(5px);
+      display: none;
+      justify-content: flex-end;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    .chalet-drawer {
+      width: min(560px, 94vw);
+      height: 100%;
+      background: var(--surface);
+      border-left: 2px solid var(--gold);
+      box-shadow: -16px 0 48px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      background: linear-gradient(135deg, #162130 0%, #1e2e42 100%);
+      border-bottom: 1.5px solid rgba(205, 174, 114, 0.45);
+      color: #f9f8f6;
+      flex-shrink: 0;
+    }
+
+    .drawer-head h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.48rem;
+      font-weight: 600;
+      color: #f9f8f6;
+    }
+
+    .drawer-head-sub {
+      font-size: 0.74rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #e4ca93;
+      font-weight: 600;
+    }
+
+    .drawer-close {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 0 15px;
+      border-radius: 999px;
+      border: 1.5px solid #e4ca93;
+      background: linear-gradient(135deg, #e8d29e, #cdae72);
+      color: #141d28;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .drawer-body {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 16px 20px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .drawer-section-title {
+      font-family: var(--font-display);
+      font-size: 1.18rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 0 0 8px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .drawer-qr-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .drawer-qr-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .drawer-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .drawer-card.gold-edge {
+      border-color: var(--gold);
+      background: linear-gradient(160deg, var(--gold-tint) 0%, var(--surface-subtle) 100%);
+    }
+
+    .drawer-qr-mini {
+      width: 124px;
+      height: 124px;
+      padding: 6px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1.5px solid var(--gold);
+      align-self: center;
+      margin: 4px 0;
+    }
+
+    .drawer-qr-mini svg,
+    .drawer-qr-mini img {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .wifi-cred-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      padding: 5px 8px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .wifi-cred-val {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .road-advisory-card {
+      border-radius: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .road-advisory-card.icy {
+      border-color: rgba(56, 189, 248, 0.55);
+      background: rgba(14, 165, 233, 0.1);
+    }
+
+    .dining-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dining-item {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .dining-item-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .dining-item-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .dining-item-note {
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+    }
   </style>
 </head>
 <body>
@@ -2672,6 +2983,9 @@ export function renderDashboardHtml(): string {
 
       <div class="controls">
         <div class="clock-pill num" id="jst-clock">--:-- JST</div>
+
+        <button type="button" class="btn btn-icon" id="phone-map-qr-btn">Phone Map</button>
+        <button type="button" class="btn btn-icon btn-gold" id="chalet-guide-btn">Chalet Guide</button>
 
         <div class="segmented" id="lang-toggle" role="group" aria-label="Language">
           <button type="button" data-lang="en" aria-pressed="true">EN</button>
@@ -2735,6 +3049,7 @@ export function renderDashboardHtml(): string {
             <button type="button" data-map-mode="trails" aria-pressed="true">Trail Map</button>
             <button type="button" data-map-mode="weather" aria-pressed="false">Snow &amp; Radar</button>
           </div>
+          <button type="button" class="btn btn-icon" id="map-qr-shortcut-btn">Phone QR</button>
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <div class="segmented" id="map-layers" role="group" aria-label="Weather map layer" style="display:none;">
@@ -2890,10 +3205,36 @@ export function renderDashboardHtml(): string {
     </footer>
   </div>
 
+  <div class="overlay-backdrop" id="qr-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
+    <div class="qr-modal">
+      <button type="button" class="qr-modal-close" id="qr-modal-close" aria-label="Close QR dialog">&times;</button>
+      <span class="mp-proximity" id="qr-modal-eyebrow">Take It On The Lift</span>
+      <h3 id="qr-modal-title">Live Interactive Trail Map</h3>
+      <div class="qr-box" id="qr-modal-box"></div>
+      <p id="qr-modal-desc">Scan with your phone camera to carry the live Mt. Madarao &amp; Tangram trail map, lift status, and Nojiriko Terrace outlook in your pocket.</p>
+    </div>
+  </div>
+
+  <div class="drawer-backdrop" id="chalet-drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="chalet-drawer-title">
+    <aside class="chalet-drawer">
+      <div class="drawer-head">
+        <div>
+          <div class="drawer-head-sub" id="chalet-drawer-sub">Shiki 4 · Maison de Kuma</div>
+          <h2 id="chalet-drawer-title">Chalet Guide &amp; Local Concierge</h2>
+        </div>
+        <button type="button" class="drawer-close" id="chalet-drawer-close">&times; <span id="chalet-drawer-close-label">Close</span></button>
+      </div>
+      <div class="drawer-body" id="chalet-drawer-body"></div>
+    </aside>
+  </div>
+
   <script>
     const TRAIL_MAP_DATA = ${serializeTrailMapBundle()};
     const GREEN_SEASON_DATA = ${serializeGreenSeasonBundle()};
     const WINTER_ACTIVITIES = ${serializeWinterActivitiesBundle()};
+    const CHALET_GUIDE_DATA = ${serializeChaletGuideBundle()};
+    const PHONE_MAP_QR_WINTER = ${JSON.stringify(PHONE_MAP_QR_WINTER_SVG).replace(/</g, "\\u003c")};
+    const PHONE_MAP_QR_GREEN = ${JSON.stringify(PHONE_MAP_QR_GREEN_SVG).replace(/</g, "\\u003c")};
     const WILDLIFE_CARDS = ${serializeWildlifeCards()};
     const WINTER_CRITTERS_SVG = ${JSON.stringify(WINTER_MAP_CRITTERS_SVG).replace(/</g, "\\u003c")};
     const GREEN_CRITTERS_SVG = ${JSON.stringify(GREEN_MAP_CRITTERS_SVG).replace(/</g, "\\u003c")};
@@ -3479,6 +3820,10 @@ export function renderDashboardHtml(): string {
           return "<svg " + s + '><rect x="3" y="5" width="18" height="16" rx="2" fill="currentColor" fill-opacity="0.1"/><line x1="16" y1="3" x2="16" y2="7"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
         case "onsen":
           return "<svg " + s + '><path d="M4 15.5c0 3 3.6 5 8 5s8-2 8-5c0-1.6-1.2-3-3-3.8" fill="currentColor" fill-opacity="0.14"/><path d="M7 11.7c-1.8.8-3 2.2-3 3.8"/><path d="M8.5 11.5c0-2 1.2-2.8 1.2-4.5s-1.2-2.2-1.2-3.5"/><path d="M12 11.5c0-2 1.2-2.8 1.2-4.5S12 4.8 12 3.5"/><path d="M15.5 11.5c0-2 1.2-2.8 1.2-4.5s-1.2-2.2-1.2-3.5"/></svg>';
+        case "qr":
+          return "<svg " + s + '><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="3" height="3"/><line x1="21" y1="14" x2="21" y2="21"/><line x1="14" y1="21" x2="18" y2="21"/></svg>';
+        case "home":
+          return "<svg " + s + '><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10v9.5a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V10" fill="currentColor" fill-opacity="0.12"/><path d="M10 20.5v-6h4v6"/></svg>';
         default:
           return "";
       }
@@ -3605,6 +3950,21 @@ export function renderDashboardHtml(): string {
       if (!refreshBtn.disabled) {
         refreshBtn.innerHTML =
           uiIcon("refresh", 14) + "<span>" + escapeHtml(t.refresh) + "</span>";
+      }
+      const phoneQrBtn = document.getElementById("phone-map-qr-btn");
+      if (phoneQrBtn) {
+        phoneQrBtn.innerHTML =
+          uiIcon("qr", 14) + "<span>" + escapeHtml(isJa ? "スマホ地図" : "Phone Map") + "</span>";
+      }
+      const chaletGuideBtn = document.getElementById("chalet-guide-btn");
+      if (chaletGuideBtn) {
+        chaletGuideBtn.innerHTML =
+          uiIcon("home", 14) + "<span>" + escapeHtml(isJa ? "ご滞在案内" : "Chalet Guide") + "</span>";
+      }
+      const mapQrShortcut = document.getElementById("map-qr-shortcut-btn");
+      if (mapQrShortcut) {
+        mapQrShortcut.innerHTML =
+          uiIcon("qr", 14) + "<span>" + escapeHtml(isJa ? "スマホで開く" : "Phone QR") + "</span>";
       }
 
       document.getElementById("tab-btn-forecast").innerHTML =
@@ -4087,7 +4447,199 @@ export function renderDashboardHtml(): string {
       closeMapFullscreen();
     });
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && state.mapFullscreen) closeMapFullscreen();
+      if (e.key === "Escape") {
+        if (state.mapFullscreen) closeMapFullscreen();
+        closeQrModal();
+        closeChaletDrawer();
+      }
+    });
+
+    // Phone Map QR Modal + Chalet Guide (Wi-Fi, Dining, Live Roads, House Essentials)
+    const qrModalBackdrop = document.getElementById("qr-modal-backdrop");
+    const chaletDrawerBackdrop = document.getElementById("chalet-drawer-backdrop");
+    const chaletWifiSsid = (params.get("wifi") || "").trim();
+    const chaletWifiPass = (params.get("pass") || "").trim();
+
+    function openQrModal() {
+      const isJa = state.lang === "ja";
+      const green = isGreenSeason();
+      document.getElementById("qr-modal-eyebrow").textContent = green
+        ? (isJa ? "お出かけに持ち出そう" : "Take It On The Trail")
+        : (isJa ? "リフトの上でもチェック" : "Take It On The Lift");
+      document.getElementById("qr-modal-title").textContent = green
+        ? (isJa ? "スマホ版エリア・アウトドア地図" : "Phone Interactive Area Map")
+        : (isJa ? "スマホ版コース・リフト地図" : "Phone Interactive Trail Map");
+      document.getElementById("qr-modal-desc").textContent = green
+        ? (isJa
+            ? "スマホのカメラで読み取ると、斑尾山ハイキング・サイクリング・野尻湖マップをそのままお持ち出しいただけます。"
+            : "Scan with your phone camera to carry the live Mt. Madarao & Lake Nojiri hiking, cycling & fishing map with you.")
+        : (isJa
+            ? "スマホのカメラで読み取ると、斑尾高原＆タングラムのリアルタイム運行マップをゲレンデに持ち出せます。"
+            : "Scan with your phone camera to carry the live Mt. Madarao & Tangram trail map, lift status, and Nojiriko Terrace outlook onto the mountain.");
+      document.getElementById("qr-modal-box").innerHTML = green
+        ? PHONE_MAP_QR_GREEN
+        : PHONE_MAP_QR_WINTER;
+      qrModalBackdrop.classList.add("open");
+    }
+
+    function closeQrModal() {
+      qrModalBackdrop.classList.remove("open");
+    }
+
+    function renderChaletDrawer() {
+      const isJa = state.lang === "ja";
+      const green = isGreenSeason();
+      document.getElementById("chalet-drawer-sub").textContent = isJa
+        ? "四季 Shiki 4 · メゾン・ド・クマ（Snowball Family）"
+        : "Shiki 4 · Maison de Kuma · Snowball Family";
+      document.getElementById("chalet-drawer-title").textContent = isJa
+        ? "ご滞在案内＆ローカルコンシェルジュ"
+        : "Chalet Guide & Local Concierge";
+      document.getElementById("chalet-drawer-close-label").textContent = isJa ? "閉じる" : "Close";
+
+      // Build live road & 4WD advisory from AMeDAS valley stations
+      const obs = state.data?.observations || [];
+      const iiyama = obs.find((o) => /iiyama|飯山/i.test(o.name + " " + (o.japaneseName || "")));
+      const shinano = obs.find((o) => /shinano|信濃/i.test(o.name + " " + (o.japaneseName || "")));
+      const valleyTemps = [iiyama?.tempC, shinano?.tempC].filter((v) => typeof v === "number");
+      const minValleyC = valleyTemps.length ? Math.min(...valleyTemps) : null;
+      const isIcyRoad = !green && (minValleyC === null || minValleyC <= 2);
+
+      const roadTitle = green
+        ? (isJa ? "県道504号・高原ドライブ案内" : "Route 504 Highland Roads")
+        : isIcyRoad
+        ? (isJa ? "路面凍結・圧雪注意（4WD＋スタッドレス必須）" : "Winter Road Alert · 4WD & Snow Tires Required")
+        : (isJa ? "冬季路面注意（スタッドレス推奨）" : "Winter Mountain Roads · Snow Tires Advised");
+      const roadDetail = green
+        ? (isJa
+            ? "Shiki 4 から野尻湖まで約10分・JR飯山駅まで約22分。見通しの良い高原道路ですが、夕方以降は野生動物にご注意ください。"
+            : "Smooth scenic drive: 10 min to Lake Nojiri, 22 min to JR Iiyama Station. Watch for wildlife along shaded forest bends at dusk.")
+        : (isJa
+            ? "斑尾・タングラム周辺（県道504号）は急勾配と凍結箇所があります。スタッドレスタイヤ＋4WD（2WDはチェーン携行）でお出かけください。"
+            : "Route 504 climbing to Shiki Enclave has steep snow-packed grades. Studless winter tires + 4WD are essential (carry chains for 2WD).");
+      const obsChips = obs
+        .slice(0, 2)
+        .map((o) => {
+          const lbl = isJa ? (o.japaneseName || o.name) : o.name;
+          const tempStr = typeof o.tempC === "number" ? fmtTemp(o.tempC) : "—";
+          return '<span class="green-tag num">' + escapeHtml(lbl + ": " + tempStr) + "</span>";
+        })
+        .join(" ");
+
+      // Wi-Fi Card (supports dynamic ?wifi=SSID&pass=PASS kiosk params with live scannable QR!)
+      const escapeWifi = (s) => s.replace(/([\\\\;,:"])/g, "\\\\$1");
+      const wifiPayload = chaletWifiSsid
+        ? "WIFI:T:" + (chaletWifiPass ? "WPA" : "nopass") + ";S:" + escapeWifi(chaletWifiSsid) + ";P:" + escapeWifi(chaletWifiPass) + ";;"
+        : "";
+      const wifiCardHtml = chaletWifiSsid
+        ? '<div class="drawer-card gold-edge">' +
+            '<div style="font-weight:700;font-size:0.9rem;color:var(--ink);">' + escapeHtml(isJa ? "館内 Wi-Fi" : "Chalet Wi-Fi") + "</div>" +
+            '<div class="drawer-qr-mini"><img src="/api/qr?text=' + encodeURIComponent(wifiPayload) + '" alt="Wi-Fi QR Code"/></div>' +
+            '<div class="wifi-cred-row"><span style="color:var(--ink-muted);">SSID</span><span class="wifi-cred-val">' + escapeHtml(chaletWifiSsid) + "</span></div>" +
+            (chaletWifiPass
+              ? '<div class="wifi-cred-row"><span style="color:var(--ink-muted);">' + escapeHtml(isJa ? "パスワード" : "Pass") + '</span><span class="wifi-cred-val">' + escapeHtml(chaletWifiPass) + "</span></div>"
+              : "") +
+          "</div>"
+        : '<div class="drawer-card gold-edge">' +
+            '<div style="font-weight:700;font-size:0.9rem;color:var(--ink);">' + escapeHtml(isJa ? "館内 Wi-Fi" : "Chalet Wi-Fi") + "</div>" +
+            '<div class="dining-item-note" style="margin-top:4px;">' +
+              escapeHtml(
+                isJa
+                  ? "高速Wi-Fiのネットワーク名とパスワードは、玄関のウェルカムカードおよび Snowball Family ご案内メールに記載しています。"
+                  : "High-speed chalet Wi-Fi credentials are on the brass welcome card in the entryway and in your Snowball Family arrival email."
+              ) +
+            "</div>" +
+            '<div class="dining-item-note" style="font-size:0.72rem;color:var(--ink-muted);margin-top:auto;">' +
+              escapeHtml(
+                isJa
+                  ? "※キオスクURLに ?wifi=名前&pass=パスワード を追加すると自動QR表示できます"
+                  : "Host tip: append ?wifi=SSID&pass=PASS to the tablet URL to enable instant tap-to-scan Wi-Fi QR."
+              ) +
+            "</div>" +
+          "</div>";
+
+      const phoneMapCardHtml =
+        '<div class="drawer-card">' +
+          '<div style="font-weight:700;font-size:0.9rem;color:var(--ink);">' + escapeHtml(isJa ? "スマホでコース地図" : "Phone Trail Map") + "</div>" +
+          '<div class="drawer-qr-mini">' + (green ? PHONE_MAP_QR_GREEN : PHONE_MAP_QR_WINTER) + "</div>" +
+          '<div class="dining-item-note" style="text-align:center;">' +
+            escapeHtml(isJa ? "カメラでスキャンしてリアルタイム地図をスマホへ" : "Scan to take the live trail map & lifts onto the mountain") +
+          "</div>" +
+        "</div>";
+
+      const catLabels = {
+        dining: isJa ? "ダイニング" : "Dining",
+        apres: isJa ? "アプレ・居酒屋" : "Après & Pubs",
+        cafe: isJa ? "カフェ・そば" : "Café & Soba",
+        grocery: isJa ? "スーパー・買出" : "Groceries",
+      };
+
+      const diningHtml = CHALET_GUIDE_DATA.dining
+        .map(
+          (d) =>
+            '<div class="dining-item">' +
+              '<div class="dining-item-head">' +
+                '<div class="dining-item-title">' + escapeHtml(isJa ? d.nameJa : d.nameEn) + "</div>" +
+                '<span class="green-tag">' + escapeHtml(isJa ? d.travelJa : d.travelEn) + "</span>" +
+              "</div>" +
+              '<div class="dining-item-note">' + escapeHtml(isJa ? d.noteJa : d.noteEn) + "</div>" +
+              '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:2px;">' +
+                '<span class="green-tag family">' + escapeHtml(catLabels[d.category] || d.category) + "</span>" +
+                '<span class="green-tag num">' + escapeHtml(isJa ? d.hoursJa : d.hoursEn) + "</span>" +
+              "</div>" +
+            "</div>"
+        )
+        .join("");
+
+      const essentialsHtml = CHALET_GUIDE_DATA.essentials
+        .map(
+          (e) =>
+            '<div class="dining-item">' +
+              '<div class="dining-item-title">' + escapeHtml(isJa ? e.titleJa : e.titleEn) + "</div>" +
+              '<div class="dining-item-note">' + escapeHtml(isJa ? e.bodyJa : e.bodyEn) + "</div>" +
+            "</div>"
+        )
+        .join("");
+
+      document.getElementById("chalet-drawer-body").innerHTML =
+        '<div class="drawer-qr-grid">' + wifiCardHtml + phoneMapCardHtml + "</div>" +
+        '<div class="road-advisory-card ' + (isIcyRoad ? "icy" : "") + '">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+            '<strong style="font-size:0.88rem;color:var(--ink);">' + uiIcon("car", 15) + " " + escapeHtml(roadTitle) + "</strong>" +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap;">' + obsChips + "</div>" +
+          "</div>" +
+          '<div class="dining-item-note">' + escapeHtml(roadDetail) + "</div>" +
+        "</div>" +
+        "<div>" +
+          '<h3 class="drawer-section-title">' + escapeHtml(isJa ? "周辺レストラン・カフェ＆買い出し" : "Dining, Après-Ski & Groceries") + "</h3>" +
+          '<div class="dining-list">' + diningHtml + "</div>" +
+        "</div>" +
+        "<div>" +
+          '<h3 class="drawer-section-title">' + escapeHtml(isJa ? "ご滞在の基本情報＆緊急連絡先" : "House Essentials & Emergency") + "</h3>" +
+          '<div class="dining-list">' + essentialsHtml + "</div>" +
+        "</div>";
+    }
+
+    function openChaletDrawer() {
+      renderChaletDrawer();
+      chaletDrawerBackdrop.classList.add("open");
+    }
+
+    function closeChaletDrawer() {
+      chaletDrawerBackdrop.classList.remove("open");
+    }
+
+    document.getElementById("phone-map-qr-btn").addEventListener("click", openQrModal);
+    document.getElementById("map-qr-shortcut-btn").addEventListener("click", openQrModal);
+    document.getElementById("qr-modal-close").addEventListener("click", closeQrModal);
+    qrModalBackdrop.addEventListener("click", (e) => {
+      if (e.target === qrModalBackdrop) closeQrModal();
+    });
+
+    document.getElementById("chalet-guide-btn").addEventListener("click", openChaletDrawer);
+    document.getElementById("chalet-drawer-close").addEventListener("click", closeChaletDrawer);
+    chaletDrawerBackdrop.addEventListener("click", (e) => {
+      if (e.target === chaletDrawerBackdrop) closeChaletDrawer();
     });
 
     function setMapViewPreset(presetId) {
@@ -8308,6 +8860,8 @@ export function renderDashboardHtml(): string {
       idleTimer = setTimeout(() => {
         const needsReset =
           state.mapFullscreen ||
+          qrModalBackdrop.classList.contains("open") ||
+          chaletDrawerBackdrop.classList.contains("open") ||
           state.selectedGreenTripId !== null ||
           state.activeTab !== "forecast" ||
           state.selectedResortId !== DEFAULT_RESORT_ID ||
@@ -8315,6 +8869,8 @@ export function renderDashboardHtml(): string {
           state.expandedDays.size > 0;
         if (needsReset) {
           if (state.mapFullscreen) closeMapFullscreen();
+          closeQrModal();
+          closeChaletDrawer();
           state.selectedGreenTripId = null;
           state.expandedDays.clear();
           state.selectedBand = "mid";

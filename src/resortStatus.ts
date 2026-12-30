@@ -8,9 +8,10 @@ import type {
 
 const MADARAO_CONDITIONS_URL = "https://www.madarao.jp/ski/conditions";
 const TANGRAM_LIFT_URL = "https://www.tangram.jp/ski/ski/lift.php";
+const TANGRAM_TOP_URL = "https://www.tangram.jp/ski/";
 
-const STATUS_CACHE_KEY = "snow:resort-status:v4";
-const TRANSLATION_CACHE_PREFIX = "snow:tr:ja2en:v2:";
+const STATUS_CACHE_KEY = "snow:resort-status:v5";
+const TRANSLATION_CACHE_PREFIX = "snow:tr:ja2en:v3:";
 const STATUS_FRESH_TTL_MS = 20 * 60 * 1000; // 20 minutes
 const STATUS_KV_TTL_SECONDS = 2 * 60 * 60; // 2 hours fallback
 const TRANSLATION_KV_TTL_SECONDS = 7 * 24 * 60 * 60; // 7 days
@@ -112,7 +113,15 @@ function stripTags(html: string): string {
     .replace(/<[^>]+>/g, " ")
     .replace(/&nbsp;/g, " ")
     .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&ndash;|&#8211;/g, "–")
+    .replace(/&mdash;|&#8212;/g, "—")
     .replace(/&#8451;/g, "°C")
+    .replace(/&#(\d+);/g, (_m, code) => {
+      const n = Number(code);
+      return Number.isFinite(n) ? String.fromCharCode(n) : "";
+    })
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -192,6 +201,7 @@ function classifyJapaneseStatus(
 function translateSnowQuality(jp: string | undefined): string | undefined {
   if (!jp) return undefined;
   if (/パウダー|粉雪/.test(jp)) return "Powder";
+  if (/新雪/.test(jp)) return "Fresh Snow";
   if (/圧雪/.test(jp)) return "Packed / Groomed";
   if (/湿雪|シャーベット/.test(jp)) return "Wet Snow";
   if (/アイス|固/.test(jp)) return "Firm / Icy";
@@ -217,9 +227,16 @@ export function translateShortSkiNote(jp: string | undefined): string | undefine
     .replace(/（下部含む）/g, " (incl. lower)")
     .replace(/(\d{4}-\d{2})シーズン準備中/g, "Preparing for $1 season")
     .replace(/シーズン準備中/g, "Preparing for season")
-    .replace(/野尻湖テラス観光リフトのみ運行/g, "Nojiri Terrace sightseeing lift only")
+    .replace(
+      /斑尾高原スキー場連絡リフト[（(]第15リフト[）)]運行開始に伴い、?タングラム第1リフト山頂より\s*両スキー場の行き来が可能/g,
+      "· Madarao summit link open via Lift #15"
+    )
+    .replace(/野尻湖観光テラスも営業中|野尻湖テラスも営業中/g, "· Nojiriko Terrace open")
+    .replace(/野尻湖テラス観光リフトのみ運行/g, "Nojiriko Terrace sightseeing lift only")
+    .replace(/ナイター営業中?/g, "Night skiing")
+    .replace(/通常営業/g, "Normal operation")
     .replace(/オープン/g, " open")
-    .replace(/～/g, "-")
+    .replace(/～|〜/g, "–")
     .replace(/\s+/g, " ")
     .trim();
   return out || undefined;
@@ -306,10 +323,21 @@ export async function translateJapaneseNotice(
         source_lang: "ja",
         target_lang: "en",
       });
-      const translated =
+      const rawTranslated =
         res && "translated_text" in res && typeof res.translated_text === "string"
           ? res.translated_text.trim()
           : undefined;
+      const translated = rawTranslated
+        ? rawTranslated
+            .replace(/\bcontact\s+Lift\b/gi, "Link Lift")
+            .replace(/\bLifte\b/gi, "Lift")
+            .replace(/\btangram connectable\b/gi, "Connected to Tangram")
+            .replace(/\bcourse OPEN\b/gi, "courses open")
+            .replace(/\b1st lift\b/gi, "Lift 1")
+            .replace(/\b2nd Quad lift\b/gi, "Quad Lift 2")
+            .replace(/\s+/g, " ")
+            .trim()
+        : undefined;
       if (translated) {
         if (kv) {
           await kv.put(cacheKey, translated, {
@@ -602,6 +630,29 @@ export function parseTangramLiftHtml(
   };
 }
 
+export function parseTangramTopSnowHtml(html: string): {
+  reportedSnowDepthCm: number | null;
+  reportedTempC: number | null;
+  snowQuality?: string;
+  snowQualityJa?: string;
+} {
+  const getTd = (label: string): string | undefined => {
+    const m = html.match(
+      new RegExp(`<th[^>]*>\\s*${label}\\s*<\\/th>\\s*<td[^>]*>([\\s\\S]*?)<\\/td>`, "i")
+    );
+    return m ? stripTags(m[1]) : undefined;
+  };
+  const depthText = getTd("積雪");
+  const tempText = getTd("気温");
+  const snowQualityJa = getTd("雪質") || undefined;
+  return {
+    reportedSnowDepthCm: parseNumberFromText(depthText),
+    reportedTempC: parseNumberFromText(tempText),
+    snowQuality: translateSnowQuality(snowQualityJa),
+    snowQualityJa,
+  };
+}
+
 export async function fetchLiveHomeResortStatuses(
   options?: {
     ai?: Ai;
@@ -615,7 +666,7 @@ export async function fetchLiveHomeResortStatuses(
     Accept: "text/html,application/xhtml+xml",
   };
 
-  const [madaraoRes, tangramRes] = await Promise.allSettled([
+  const [madaraoRes, tangramRes, tangramTopRes] = await Promise.allSettled([
     fetch(MADARAO_CONDITIONS_URL, { headers }).then(async (r) => {
       if (!r.ok) throw new Error(`Madarao HTTP ${r.status}`);
       return parseMadaraoConditionsHtml(await r.text(), fetchedAt);
@@ -623,6 +674,10 @@ export async function fetchLiveHomeResortStatuses(
     fetch(TANGRAM_LIFT_URL, { headers }).then(async (r) => {
       if (!r.ok) throw new Error(`Tangram HTTP ${r.status}`);
       return parseTangramLiftHtml(await r.text(), fetchedAt);
+    }),
+    fetch(TANGRAM_TOP_URL, { headers }).then(async (r) => {
+      if (!r.ok) throw new Error(`Tangram top HTTP ${r.status}`);
+      return parseTangramTopSnowHtml(await r.text());
     }),
   ]);
 
@@ -643,7 +698,21 @@ export async function fetchLiveHomeResortStatuses(
   }
 
   if (tangramRes.status === "fulfilled") {
-    statuses.tangram = tangramRes.value;
+    const tangram = tangramRes.value;
+    if (tangramTopRes.status === "fulfilled") {
+      const topSnow = tangramTopRes.value;
+      if (topSnow.reportedSnowDepthCm !== null) {
+        tangram.reportedSnowDepthCm = topSnow.reportedSnowDepthCm;
+      }
+      if (topSnow.reportedTempC !== null) {
+        tangram.reportedTempC = topSnow.reportedTempC;
+      }
+      if (topSnow.snowQualityJa) {
+        tangram.snowQualityJa = topSnow.snowQualityJa;
+        tangram.snowQuality = topSnow.snowQuality;
+      }
+    }
+    statuses.tangram = tangram;
   } else {
     console.error(
       JSON.stringify({

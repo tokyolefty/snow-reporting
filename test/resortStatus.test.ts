@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   parseMadaraoConditionsHtml,
   parseTangramLiftHtml,
+  parseTangramTopSnowHtml,
   translateShortSkiNote,
 } from "../src/resortStatus.ts";
 
@@ -130,5 +131,25 @@ describe("live resort lift & trail HTML parsers", () => {
     expect(tRes.lifts.openCount).toBe(1);
     expect(tRes.trails.openCount).toBe(1);
     expect(tRes.trails.items[0]).toMatchObject({ name: "Heartland Line", status: "open" });
+
+    const topSnow = parseTangramTopSnowHtml(`
+      <tr><th>気温</th><td><strong>-2</strong>℃</td></tr>
+      <tr><th>雪質</th><td>新雪</td></tr>
+      <tr><th>積雪</th><td><strong>64</strong>cm</td></tr>
+    `);
+    expect(topSnow).toMatchObject({
+      reportedSnowDepthCm: 64,
+      reportedTempC: -2,
+      snowQuality: "Fresh Snow",
+      snowQualityJa: "新雪",
+    });
+    expect(
+      translateShortSkiNote(
+        "885m 9:00-16:00 斑尾高原スキー場連絡リフト(第15リフト)運行開始に伴い、タングラム第1リフト山頂より 両スキー場の行き来が可能"
+      )
+    ).toBe("885m 9:00-16:00 · Madarao summit link open via Lift #15");
+    expect(translateShortSkiNote("974m 8:30-16:30 野尻湖観光テラスも営業中")).toBe(
+      "974m 8:30-16:30 · Nojiriko Terrace open"
+    );
   });
 });
