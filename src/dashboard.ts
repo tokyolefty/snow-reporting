@@ -5493,7 +5493,7 @@ export function renderDashboardHtml(): string {
           '<div class="map-inspector-head">' +
           "<div>" +
           '<div class="map-inspector-title">' +
-          escapeHtml(isJa ? "メゾン・ド・クマのくま" : "Kuma of Maison de Kuma") +
+          escapeHtml(isJa ? "メゾン・ド・クマのくまちゃん" : "Kuma-chan of Maison de Kuma") +
           "</div>" +
           '<div class="map-inspector-sub">' +
           escapeHtml(isJa ? "四季 Shiki 4 を見守る森のシンボル" : "Friendly mountain bear watching over Shiki 4") +
@@ -7103,19 +7103,19 @@ export function renderDashboardHtml(): string {
 
       const liveWhisper = green
         ? (rain24 >= 8
-            ? (isJa ? "クマのメモ：雨の日はタングラム温泉や小布施の栗スイーツ＆酒蔵めぐりが最高です。" : "Kuma's Note: Cozy rainy day—perfect for Tangram Onsen or Obuse sake & chestnut cafés.")
+            ? (isJa ? "くまちゃんメモ：雨の日はタングラム温泉や小布施の栗スイーツ＆酒蔵めぐりが最高です。" : "Kuma-chan's Note: Cozy rainy day—perfect for Tangram Onsen or Obuse sake & chestnut cafés.")
             : hr < 11
-            ? (isJa ? "クマのメモ：朝の野尻湖は鏡のように穏やか。SUPやバス釣りのゴールデンタイム！" : "Kuma's Note: Lake Nojiri is glass-calm this morning—prime window for SUP or bass fishing!")
+            ? (isJa ? "くまちゃんメモ：朝の野尻湖は鏡のように穏やか。SUPやバス釣りのゴールデンタイム！" : "Kuma-chan's Note: Lake Nojiri is glass-calm this morning—prime window for SUP or bass fishing!")
             : hr < 16
-            ? (isJa ? "クマのメモ：野尻湖テラスの観光リフトで1,100mの絶景コーヒーはいかが？" : "Kuma's Note: Ride the scenic lift up to Nojiriko Terrace (1,100 m) for coffee above the lake.")
-            : (isJa ? "クマのメモ：高原の夕暮れ時。地図に隠れた12種類の動物を全部見つけられるかな？" : "Kuma's Note: Golden evening on the deck—see if you can spot all 12 hidden creatures on the map!"))
+            ? (isJa ? "くまちゃんメモ：野尻湖テラスの観光リフトで1,100mの絶景コーヒーはいかが？" : "Kuma-chan's Note: Ride the scenic lift up to Nojiriko Terrace (1,100 m) for coffee above the lake.")
+            : (isJa ? "くまちゃんメモ：高原の夕暮れ時。地図に隠れた12種類の動物を全部見つけられるかな？" : "Kuma-chan's Note: Golden evening on the deck—see if you can spot all 12 hidden creatures on the map!"))
         : (s24 >= 20
-            ? (isJa ? "クマのメモ：極上マダパウ到来！朝イチはタングラム第5クワッド、午後はツリーランへ。" : "Kuma's Note: Deep Madapow alert! Catch first chair on Tangram Quad #5, then dive into the beech trees.")
+            ? (isJa ? "くまちゃんメモ：極上マダパウ到来！朝イチはタングラム第5クワッド、午後はツリーランへ。" : "Kuma-chan's Note: Deep Madapow alert! Catch first chair on Tangram Quad #5, then dive into the beech trees.")
             : hr < 10
-            ? (isJa ? "クマのメモ：おはようございます！タングラムのリフト乗り場まで徒歩6分、良い1日を！" : "Kuma's Note: Good morning from Shiki 4! Tangram's lifts are a 6-minute stroll away—have an epic day.")
+            ? (isJa ? "くまちゃんメモ：おはようございます！タングラムのリフト乗り場まで徒歩6分、良い1日を！" : "Kuma-chan's Note: Good morning from Shiki 4! Tangram's lifts are a 6-minute stroll away—have an epic day.")
             : hr < 15
-            ? (isJa ? "クマのメモ：ひと休みなら標高1,100mの野尻湖テラスへ。妙高連山の大パノラマが絶景です。" : "Kuma's Note: Need a midday break? Ride Quad #5 to Nojiriko Terrace for panoramic Mt. Myoko views.")
-            : (isJa ? "クマのメモ：滑り終わったら徒歩6分のタングラム露天風呂か、メゾン・ド・クマの檜風呂でほっと一息。" : "Kuma's Note: Après-ski time—unwind at Tangram's snow rotenburo or back in Maison de Kuma's hinoki bath."));
+            ? (isJa ? "くまちゃんメモ：ひと休みなら標高1,100mの野尻湖テラスへ。妙高連山の大パノラマが絶景です。" : "Kuma-chan's Note: Need a midday break? Ride Quad #5 to Nojiriko Terrace for panoramic Mt. Myoko views.")
+            : (isJa ? "くまちゃんメモ：滑り終わったら徒歩6分のタングラム露天風呂か、メゾン・ド・クマの檜風呂でほっと一息。" : "Kuma-chan's Note: Après-ski time—unwind at Tangram's snow rotenburo or back in Maison de Kuma's hinoki bath."));
 
       const bonusTips = green
         ? [
@@ -7183,7 +7183,7 @@ export function renderDashboardHtml(): string {
           '<div style="display:flex;align-items:center;gap:12px;flex:1 1 360px;min-width:0;">' +
           '<button type="button" class="kuma-concierge-btn" id="kuma-tip-btn" title="' + escapeHtml(isJa ? "タップでクマの豆知識を切り替え" : "Tap Kuma for another chalet tip") + '">' +
             '<span class="kuma-avatar">' + kumaAvatarSvg() + "</span>" +
-            '<span class="kuma-tip-cycle">' + escapeHtml(isJa ? "クマメモ ↻" : "Kuma Tip ↻") + "</span>" +
+            '<span class="kuma-tip-cycle">' + escapeHtml(isJa ? "くまちゃんメモ ↻" : "Kuma-chan Tip ↻") + "</span>" +
           "</button>" +
           '<div class="kuma-note-copy">' +
             '<div class="kuma-note-lead" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
@@ -7290,7 +7290,7 @@ export function renderDashboardHtml(): string {
         '<div style="display:flex;align-items:center;gap:12px;flex:1 1 360px;min-width:0;">' +
         '<button type="button" class="kuma-concierge-btn" id="kuma-tip-btn" title="' + escapeHtml(isJa ? "タップでクマの豆知識を切り替え" : "Tap Kuma for another chalet tip") + '">' +
           '<span class="kuma-avatar">' + kumaAvatarSvg() + "</span>" +
-          '<span class="kuma-tip-cycle">' + escapeHtml(isJa ? "クマメモ ↻" : "Kuma Tip ↻") + "</span>" +
+          '<span class="kuma-tip-cycle">' + escapeHtml(isJa ? "くまちゃんメモ ↻" : "Kuma-chan Tip ↻") + "</span>" +
         "</button>" +
         '<div class="kuma-note-copy">' +
           '<div class="kuma-note-lead" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +

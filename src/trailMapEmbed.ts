@@ -1109,7 +1109,7 @@ export function renderTrailMapEmbedHtml(): string {
       }
       if (feat.kind === "kuma") {
         return showSimpleCard(
-          isJa ? "メゾン・ド・クマのくま" : "Kuma of Maison de Kuma",
+          isJa ? "メゾン・ド・クマのくまちゃん" : "Kuma-chan of Maison de Kuma",
           isJa ? "Shiki Enclave を見守る森のシンボル" : "Friendly mountain bear watching over Shiki Enclave",
           isJa
             ? "冬のあいだクマは冬眠中ですが、メゾン・ド・クマでは暖かい暖炉と檜風呂でお待ちしています。"
