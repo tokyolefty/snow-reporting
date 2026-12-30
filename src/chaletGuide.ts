@@ -94,9 +94,9 @@ export const CHALET_ESSENTIALS: ChaletEssentialItem[] = [
     titleEn: "Shiki 4 · Maison de Kuma Care",
     titleJa: "ご滞在・館内設備のご案内",
     bodyEn:
-      "Please store skis & boards in the dry room/entryway and remove outdoor boots inside. Enjoy the hinoki bath and hearth responsibly; reach out to Emily anytime for local reservations or support.",
+      "Please store skis & boards in the dry room/entryway and remove outdoor boots inside. Enjoy the hinoki bath and wood stove responsibly; reach out to Emily anytime for local reservations or support.",
     bodyJa:
-      "スキー・スノーボードは玄関のドライスペースをご利用ください。檜風呂や暖炉をごゆっくりお楽しみいただき、ご不明点やレストラン予約は Emily（エミリー）までお気軽にご連絡ください。",
+      "スキー・スノーボードは玄関のドライスペースをご利用ください。檜風呂や薪ストーブをごゆっくりお楽しみいただき、ご不明点やレストラン予約は Emily（エミリー）までお気軽にご連絡ください。",
   },
   {
     id: "e-emergency",

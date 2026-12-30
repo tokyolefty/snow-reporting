@@ -3531,7 +3531,7 @@ export function renderDashboardHtml(): string {
           <button type="button" data-temp-unit="F" aria-pressed="false">&deg;F</button>
         </div>
 
-        <button type="button" class="btn btn-icon" id="hearth-btn">Hearth</button>
+        <button type="button" class="btn btn-icon" id="hearth-btn">Wood Stove</button>
         <button type="button" class="btn btn-icon" id="theme-toggle">Light</button>
         <button type="button" class="btn btn-icon" id="refresh-btn">Refresh</button>
       </div>
@@ -4517,7 +4517,7 @@ export function renderDashboardHtml(): string {
       const hearthBtn = document.getElementById("hearth-btn");
       if (hearthBtn) {
         hearthBtn.innerHTML =
-          uiIcon("flame", 14) + "<span>" + escapeHtml(isJa ? "暖炉モード" : "Hearth") + "</span>";
+          uiIcon("flame", 14) + "<span>" + escapeHtml(isJa ? "薪ストーブ" : "Wood Stove") + "</span>";
       }
       const mapQrShortcut = document.getElementById("map-qr-shortcut-btn");
       if (mapQrShortcut) {
@@ -5186,15 +5186,15 @@ export function renderDashboardHtml(): string {
       const welcomeNoteHtml =
         '<div class="welcome-note-card">' +
           '<div class="welcome-note-eyebrow">' + escapeHtml(isJa ? "ホストからのご挨拶" : "A Note From Home") + "</div>" +
-          '<h3 class="welcome-note-title">' + escapeHtml(isJa ? "私たちの山の家へようこそ" : "Welcome to Our Mountain Home") + "</h3>" +
+          '<h3 class="welcome-note-title">' + escapeHtml(isJa ? "メゾン・ド・クマへようこそ" : "Welcome to Maison de Kuma") + "</h3>" +
           '<p class="welcome-note-body">' +
             escapeHtml(
               isJa
-                ? "ブーツを脱いで、お湯を沸かして、Shiki 4 でご自宅のようにくつろいでお過ごしください。滑走や散策のあとは檜風呂と暖炉のぬくもりで、斑尾での毎日を思い思いのペースでお楽しみください。"
-                : "Kick off your boots, put the kettle on, and make yourself completely at home at Shiki 4. After the lifts close, draw a hot hinoki bath, warm up by the hearth, and enjoy Madarao at your own unhurried pace."
+                ? "私たちの山の家、メゾン・ド・クマ（Shiki 4）へようこそ。お越しいただき本当に嬉しく思います。どうぞ快適なご滞在をお楽しみください。お困りごとやご要望がありましたら、Emily（エミリー）までメッセージやお電話でいつでもお気軽にご連絡ください。素晴らしい休暇になりますように。"
+                : "Welcome to our mountain home, Maison de Kuma – Shiki 4. We're so happy you're here and we hope your stay is enjoyable. If there's anything you need, Emily is just a message or call away. Have a wonderful vacation."
             ) +
           "</p>" +
-          '<div class="welcome-note-sign">' + escapeHtml(isJa ? "— メゾン・ド・クマ · Shiki 4（Snowball Family）" : "— Maison de Kuma · Shiki 4, Snowball Family") + "</div>" +
+          '<div class="welcome-note-sign">' + escapeHtml(isJa ? "— Matya ＆ くまちゃん（Shiki ＆ Snowball Family 一同）" : "— Matya and Kuma-chan, on behalf of the whole Shiki and Snowball Family") + "</div>" +
         "</div>";
 
       const diningHtml = seasonalDining
@@ -6172,8 +6172,8 @@ export function renderDashboardHtml(): string {
           '<div class="map-inspector-note">' +
           escapeHtml(
             isJa
-              ? "冬のあいだクマは冬眠中ですが、メゾン・ド・クマでは暖かい暖炉と檜風呂でお待ちしています。"
-              : "Real Nagano bears are fast asleep in winter—meanwhile, Maison de Kuma's fireplace and hinoki bath are waiting just down the slope."
+              ? "冬のあいだクマは冬眠中ですが、メゾン・ド・クマでは暖かい薪ストーブと檜風呂でお待ちしています。"
+              : "Real Nagano bears are fast asleep in winter—meanwhile, Maison de Kuma's wood stove and hinoki bath are waiting just down the slope."
           ) +
           "</div>";
         mapInspectorEl.classList.add("visible");
@@ -8019,7 +8019,7 @@ export function renderDashboardHtml(): string {
         : (evening
             ? (s24 >= 10
                 ? (isJa ? "くまちゃんメモ：本日のリフト営業終了。今夜から " + fmtCm(s24) + "cm の降雪予報！檜風呂で温まって明朝のファーストチェアに備えよう。" : "Kuma-chan's Note: Lifts are wrapped & " + fmtCm(s24) + " cm is moving in overnight — soak in the hinoki bath tonight, tomorrow morning looks magic!")
-                : (isJa ? "くまちゃんメモ：お疲れさまでした！檜風呂や暖炉でゆっくり温まったら、ルドルフやどんぐり亭、タングラム THE GLADE で素敵な夜を。" : "Kuma-chan's Note: Lifts are wrapped for the day — draw the hinoki ofuro, light the fire, and check tonight's dinner picks (Rudolf, Donguri-tei & THE GLADE)."))
+                : (isJa ? "くまちゃんメモ：お疲れさまでした！薪ストーブでゆっくり温まったら、ルドルフやどんぐり亭、タングラム THE GLADE で素敵な夜を。" : "Kuma-chan's Note: Lifts are wrapped for the day — warm up by the wood stove and check tonight's dinner picks (Rudolf, Donguri-tei & THE GLADE)."))
             : s24 >= 20
             ? (isJa ? "くまちゃんメモ：極上マダパウ到来！朝イチはタングラム第5クワッド、午後はツリーランへ。" : "Kuma-chan's Note: Deep Madapow alert! Catch first chair on Tangram Quad #5, then dive into the beech trees.")
             : hr < 10
@@ -8099,7 +8099,7 @@ export function renderDashboardHtml(): string {
             '<div class="kuma-note-lead" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
               '<span class="alert-tag">' + escapeHtml(subTag) + "</span>" +
               (evening
-                ? '<button type="button" class="evening-pill" data-open-hearth="1">' + uiIcon("flame", 12) + escapeHtml(isJa ? "Shiki 4 の夜 · 暖炉モード" : "Evening at Shiki 4") + "</button>"
+                ? '<button type="button" class="evening-pill" data-open-hearth="1">' + uiIcon("flame", 12) + escapeHtml(isJa ? "Shiki 4 の夜 · 薪ストーブ" : "Evening at Shiki 4") + "</button>"
                 : "") +
               "<span>" + escapeHtml(headline) + "</span>" +
             "</div>" +
@@ -8215,7 +8215,7 @@ export function renderDashboardHtml(): string {
           '<div class="kuma-note-lead" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
             '<span class="alert-tag">' + escapeHtml(tag) + "</span>" +
             (evening
-              ? '<button type="button" class="evening-pill" data-open-hearth="1">' + uiIcon("flame", 12) + escapeHtml(isJa ? "Shiki 4 の夜 · 暖炉モード" : "Evening at Shiki 4") + "</button>"
+              ? '<button type="button" class="evening-pill" data-open-hearth="1">' + uiIcon("flame", 12) + escapeHtml(isJa ? "Shiki 4 の夜 · 薪ストーブ" : "Evening at Shiki 4") + "</button>"
               : "") +
             "<span>" + escapeHtml(headline) + "</span>" +
           "</div>" +
