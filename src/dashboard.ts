@@ -8175,6 +8175,17 @@ export function renderDashboardHtml(): string {
       }, 6500);
     }
 
+    function hideKumaBubble() {
+      const bubble = document.getElementById("kuma-bubble");
+      const btn = document.getElementById("kuma-peek-btn");
+      if (bubble) bubble.classList.remove("show");
+      if (btn) btn.classList.remove("is-greeting");
+      if (kumaBubbleTimer) {
+        clearTimeout(kumaBubbleTimer);
+        kumaBubbleTimer = null;
+      }
+    }
+
     const kumaPeekBtn = document.getElementById("kuma-peek-btn");
     if (kumaPeekBtn) {
       kumaPeekBtn.addEventListener("click", (e) => {
@@ -8183,19 +8194,20 @@ export function renderDashboardHtml(): string {
       });
     }
 
-    // Clicking anywhere outside Kuma-chan immediately dismisses his speech bubble
-    document.addEventListener("click", (e) => {
-      const slot = document.getElementById("kuma-peek-slot");
+    // Tapping or clicking anywhere outside Kuma-chan & his bubble immediately dismisses it (capture phase catches all buttons & touch taps)
+    function dismissKumaOnOutsideTap(e) {
       const bubble = document.getElementById("kuma-bubble");
       const btn = document.getElementById("kuma-peek-btn");
       if (!bubble || !bubble.classList.contains("show")) return;
-      if (slot && slot.contains(e.target)) return;
-      bubble.classList.remove("show");
-      if (btn) btn.classList.remove("is-greeting");
-      if (kumaBubbleTimer) {
-        clearTimeout(kumaBubbleTimer);
-        kumaBubbleTimer = null;
-      }
+      const target = e.target;
+      if (btn && btn.contains(target)) return;
+      if (bubble.contains(target)) return;
+      hideKumaBubble();
+    }
+    document.addEventListener("pointerdown", dismissKumaOnOutsideTap, true);
+    document.addEventListener("click", dismissKumaOnOutsideTap, true);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") hideKumaBubble();
     });
 
     const MINI_SNOWFLAKE_SVG =
