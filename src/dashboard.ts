@@ -3562,7 +3562,7 @@ export function renderDashboardHtml(): string {
         <span class="tab-label">Activities, Onsen &amp; Dining</span>
       </button>
       <button type="button" class="stage-tab" role="tab" data-tab="trips" aria-selected="false" id="tab-btn-trips">
-        <span class="tab-label">Nearby Resorts &amp; Roads</span>
+        <span class="tab-label">Nearby Resorts</span>
       </button>
     </nav>
 
@@ -3885,7 +3885,7 @@ export function renderDashboardHtml(): string {
         tabForecast: "6-Day Forecast",
         tabMap: "Trail & Radar Map",
         tabOps: "Lifts & Trails",
-        tabTrips: "Nearby Resorts & Roads",
+        tabTrips: "Nearby Resorts",
         backToTangram: "Tangram",
         opsSelectPrompt: "Live lift & trail status is tracked for Tangram and Madarao.",
         minDrive: "min drive",
@@ -4076,7 +4076,7 @@ export function renderDashboardHtml(): string {
         tabForecast: "6日間予報",
         tabMap: "コース・レーダー地図",
         tabOps: "リフト・コース",
-        tabTrips: "周辺スキー場・道路",
+        tabTrips: "周辺スキー場",
         backToTangram: "タングラム",
         opsSelectPrompt: "リフト・コース実況はタングラムと斑尾高原に対応しています。",
         minDrive: "分（車）",
