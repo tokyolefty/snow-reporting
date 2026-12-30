@@ -43,9 +43,9 @@ export const WILDLIFE_CARDS: Record<string, WildlifeCardInfo> = {
     subEn: "Guided off-slope winter walks · 10 min away",
     subJa: "スキー以外の冬アクティビティ・ガイドツアー有",
     noteEn:
-      "Step off the groomed runs into silent snow-draped beech forests and frozen Kibō Lake—check the Off-Slope & Onsen tab for local snowshoe tours.",
+      "Step off the groomed runs into silent snow-draped beech forests and frozen Kibō Lake—check the Activities, Onsen & Dining tab for local snowshoe tours.",
     noteJa:
-      "静かな雪のブナ林や希望湖を歩くスノーシュー体験が人気。「温泉・雪遊び」タブで詳細をチェックできます。",
+      "静かな雪のブナ林や希望湖を歩くスノーシュー体験が人気。「雪遊び・温泉・グルメ」タブで詳細をチェックできます。",
   },
   tanuki: {
     titleEn: "Japanese Tanuki (Raccoon Dog)",

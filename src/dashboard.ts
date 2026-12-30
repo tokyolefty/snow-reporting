@@ -3030,7 +3030,7 @@ export function renderDashboardHtml(): string {
         <span class="tab-pill num" id="tab-ops-badge" style="display:none;"></span>
       </button>
       <button type="button" class="stage-tab" role="tab" data-tab="activities" aria-selected="false" id="tab-btn-activities">
-        <span class="tab-label">Off-Slope &amp; Onsen</span>
+        <span class="tab-label">Activities, Onsen &amp; Dining</span>
       </button>
       <button type="button" class="stage-tab" role="tab" data-tab="trips" aria-selected="false" id="tab-btn-trips">
         <span class="tab-label">Day Trips &amp; Roads</span>
@@ -3999,7 +3999,7 @@ export function renderDashboardHtml(): string {
         activitiesTabBtn.innerHTML =
           uiIcon("onsen", 16) +
           '<span class="tab-label">' +
-          escapeHtml(isJa ? "温泉・雪遊び" : "Off-Slope & Onsen") +
+          escapeHtml(isJa ? "雪遊び・温泉・グルメ" : "Activities, Onsen & Dining") +
           '</span><span class="tab-chevron" aria-hidden="true">&#8250;</span>';
       }
       const tabsNav = document.getElementById("stage-tabs");
@@ -7133,7 +7133,7 @@ export function renderDashboardHtml(): string {
         : [
             { en: "Fun challenge: Open the full-screen Trail Map and try finding all 11 hidden mountain creatures!", ja: "お楽しみ：コースマップ全画面で11種類の山の仲間（フクロウやタヌキ等）を全部見つけてみて！" },
             { en: "Insider tip: On snowy days, Tangram's north-facing slopes hold dry powder well into the afternoon.", ja: "豆知識：タングラムの北向き斜面は午後まで軽いパウダースノーが残りやすい穴場です。" },
-            { en: "Non-ski day? Check 'Off-Slope & Onsen' for heated-boat smelt fishing, snowshoeing & snow monkeys!", ja: "スキー以外も充実：「温泉・雪遊び」タブでドーム船わかさぎ釣りやスノーシューをチェック！" },
+            { en: "Non-ski day? Check 'Activities, Onsen & Dining' for onsen, local dining, snowshoeing & snow monkeys!", ja: "スキー以外も充実：「雪遊び・温泉・グルメ」タブで温泉・ダイニング・スノーシューをチェック！" },
             { en: "Summit link tip: Always check Lift #15's last chair time before skiing back from Madarao to Tangram.", ja: "連絡リフト注意：斑尾側からタングラムへ戻る第15リフトの最終運行時間を事前に確認しましょう。" },
           ];
 
@@ -8158,7 +8158,7 @@ export function renderDashboardHtml(): string {
       panel.innerHTML =
         '<div class="section-head">' +
         '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
-        "<h3>" + escapeHtml(isJa ? "冬の温泉・スノーシュー＆周辺アクティビティ" : "Winter Off-Slope Activities & Onsen") + "</h3>" +
+        "<h3>" + escapeHtml(isJa ? "冬のアクティビティ・温泉＆ダイニング" : "Off-Slope Activities, Onsen & Dining") + "</h3>" +
         '<span class="region-pill">' + escapeHtml(isJa ? "スキー以外の楽しみ方" : "Beyond the Slopes") + "</span>" +
         '<button type="button" class="surprise-btn" id="winter-surprise-btn">&#10022; ' + escapeHtml(isJa ? "おすすめをランダム提案" : "Pick an Adventure") + "</button>" +
         "</div>" +
