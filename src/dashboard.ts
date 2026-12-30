@@ -204,24 +204,30 @@ export function renderDashboardHtml(): string {
       transform: translateY(-1px);
     }
 
-    /* Stacked compact unit switcher (cm/in right above °C/°F) */
-    .unit-stack {
-      display: inline-flex;
-      flex-direction: column;
-      gap: 3px;
+    /* Warm ivory stationery Welcome pill perched next to the chalet brand title */
+    .topbar .btn-welcome {
+      background: linear-gradient(180deg, #fdfaf2 0%, #f3ebd9 100%);
+      border: 1.5px solid #d5b87a;
+      color: #18222f;
+      font-weight: 700;
+      padding: 6px 13px;
+      border-radius: 999px;
+      box-shadow: 0 3px 14px rgba(213, 184, 122, 0.32);
+      flex-shrink: 0;
+      margin-left: 2px;
+      transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
     }
 
-    .unit-stack .segmented {
-      padding: 1px;
-      gap: 1px;
+    .topbar .btn-welcome:hover {
+      background: linear-gradient(180deg, #ffffff 0%, #f8f1e1 100%);
+      border-color: #f3d796;
+      color: #141d28;
+      transform: translateY(-1px);
+      box-shadow: 0 5px 18px rgba(235, 204, 136, 0.45);
     }
 
-    .unit-stack .segmented button {
-      padding: 2px 8px;
-      font-size: 0.72rem;
-      line-height: 1.25;
-      min-width: 34px;
-      text-align: center;
+    .topbar .btn-welcome .icon-svg {
+      color: #9a763f;
     }
 
     /* Centered Seasonal Welcome Postcard Modal */
@@ -3698,6 +3704,7 @@ export function renderDashboardHtml(): string {
             <span id="status-line"><span class="dot-live"></span>Loading live mountain forecast...</span>
           </div>
         </div>
+        <button type="button" class="btn btn-icon btn-welcome" id="welcome-btn">Welcome</button>
       </div>
 
       <div class="kuma-peek-slot" id="kuma-peek-slot">
@@ -3708,7 +3715,6 @@ export function renderDashboardHtml(): string {
       <div class="controls">
         <div class="clock-pill num" id="jst-clock">--:-- JST</div>
 
-        <button type="button" class="btn btn-icon" id="welcome-btn">Welcome</button>
         <button type="button" class="btn btn-icon" id="phone-map-qr-btn">Phone Map</button>
         <button type="button" class="btn btn-icon btn-gold" id="chalet-guide-btn">Chalet Guide</button>
 
@@ -3717,15 +3723,9 @@ export function renderDashboardHtml(): string {
           <button type="button" data-lang="ja" aria-pressed="false">日本語</button>
         </div>
 
-        <div class="unit-stack" aria-label="Display units">
-          <div class="segmented" id="measure-unit-toggle" role="group" aria-label="Measurement unit">
-            <button type="button" data-measure-unit="cm" aria-pressed="true">cm</button>
-            <button type="button" data-measure-unit="in" aria-pressed="false">in</button>
-          </div>
-          <div class="segmented" id="temp-unit-toggle" role="group" aria-label="Temperature unit">
-            <button type="button" data-temp-unit="C" aria-pressed="true">&deg;C</button>
-            <button type="button" data-temp-unit="F" aria-pressed="false">&deg;F</button>
-          </div>
+        <div class="segmented" id="temp-unit-toggle" role="group" aria-label="Display units">
+          <button type="button" data-temp-unit="C" aria-pressed="true">&deg;C &middot; cm</button>
+          <button type="button" data-temp-unit="F" aria-pressed="false">&deg;F &middot; in</button>
         </div>
 
         <button type="button" class="btn btn-icon" id="hearth-btn">Fireplace</button>
@@ -4398,7 +4398,7 @@ export function renderDashboardHtml(): string {
     const initialMeasureUnit =
       measureParam === "in" || measureParam === "cm"
         ? measureParam
-        : localStorage.getItem("mdk-snow-measure-unit") === "in"
+        : initialTempUnit === "F"
         ? "in"
         : "cm";
     const seasonParam = (params.get("season") || "").toLowerCase();
@@ -4913,8 +4913,11 @@ export function renderDashboardHtml(): string {
     }
 
     function setTempUnit(unit) {
-      state.tempUnit = unit === "F" ? "F" : "C";
+      const isF = unit === "F";
+      state.tempUnit = isF ? "F" : "C";
+      state.measureUnit = isF ? "in" : "cm";
       localStorage.setItem("mdk-snow-temp-unit", state.tempUnit);
+      localStorage.setItem("mdk-snow-measure-unit", state.measureUnit);
       applyStaticTranslations();
       renderAll();
     }
