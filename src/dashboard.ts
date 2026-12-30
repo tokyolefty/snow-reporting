@@ -6984,7 +6984,7 @@ export function renderDashboardHtml(): string {
               rf.resort.id +
               '">' +
               '<div class="ops-kpi-top"><span>' +
-              escapeHtml(rf.resort.id === "madarao" ? t.treeParks : t.trails) +
+              escapeHtml(t.trails) +
               "</span>" +
               uiIcon("trails", 15) +
               "</div>" +
@@ -7751,6 +7751,8 @@ export function renderDashboardHtml(): string {
           : [
               ["all", t.filterAll],
               ["open", t.filterOpen],
+              ["groomed", t.filterGroomed],
+              ["ungroomed", t.filterUngroomed],
               ["tree-run", t.filterTree],
               ["park", t.filterParks],
             ]

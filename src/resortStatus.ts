@@ -9,7 +9,7 @@ import type {
 const MADARAO_CONDITIONS_URL = "https://www.madarao.jp/ski/conditions";
 const TANGRAM_LIFT_URL = "https://www.tangram.jp/ski/ski/lift.php";
 
-const STATUS_CACHE_KEY = "snow:resort-status:v3";
+const STATUS_CACHE_KEY = "snow:resort-status:v4";
 const TRANSLATION_CACHE_PREFIX = "snow:tr:ja2en:v2:";
 const STATUS_FRESH_TTL_MS = 20 * 60 * 1000; // 20 minutes
 const STATUS_KV_TTL_SECONDS = 2 * 60 * 60; // 2 hours fallback
@@ -31,6 +31,33 @@ const MADARAO_LIFT_EN: Record<string, string> = {
   "第13リフト": "Lift 13",
   "第15リフト": "Lift 15 (Tangram Link)",
 };
+
+const MADARAO_REGULAR_COURSES: ReadonlyArray<{
+  jp: string;
+  en: string;
+  matchKey: string;
+  grooming: TrailGrooming;
+}> = [
+  { jp: "パラダイス", en: "Paradise", matchKey: "パラダイス", grooming: "groomed" },
+  { jp: "初心者A", en: "Beginner A", matchKey: "初心者A", grooming: "groomed" },
+  { jp: "初心者B", en: "Beginner B", matchKey: "初心者B", grooming: "groomed" },
+  { jp: "ユートピア", en: "Utopia", matchKey: "ユートピア", grooming: "groomed" },
+  { jp: "白樺コース", en: "Shirakaba Course", matchKey: "白樺", grooming: "groomed" },
+  { jp: "チャンピオン", en: "Champion", matchKey: "チャンピオン", grooming: "groomed" },
+  { jp: "ワールドカップ", en: "World Cup", matchKey: "ワールドカップ", grooming: "ungroomed" },
+  { jp: "カービング", en: "Carving", matchKey: "カービング", grooming: "groomed" },
+  { jp: "ジャイアント", en: "Giant", matchKey: "ジャイアント", grooming: "groomed" },
+  { jp: "ポールA", en: "Pole A", matchKey: "ポールA", grooming: "groomed" },
+  { jp: "ポールB", en: "Pole B", matchKey: "ポールB", grooming: "groomed" },
+  { jp: "トラバース", en: "Traverse", matchKey: "トラバース", grooming: "groomed" },
+  { jp: "クリスタル", en: "Crystal", matchKey: "クリスタル", grooming: "groomed" },
+  { jp: "スカイラブ", en: "Sky Love", matchKey: "スカイラブ", grooming: "groomed" },
+  { jp: "スカイビュー", en: "Sky View", matchKey: "スカイビュー", grooming: "groomed" },
+  { jp: "オーシャンビュー", en: "Ocean View", matchKey: "オーシャンビュー", grooming: "groomed" },
+  { jp: "アドベンチャーアイル", en: "Adventure Aisle", matchKey: "アドベンチャー", grooming: "ungroomed" },
+  { jp: "ハイジ方面連絡路", en: "Heidi / Tangram Link", matchKey: "ハイジ", grooming: "groomed" },
+  { jp: "ボード初心者専用エリア", en: "Board Beginner Area", matchKey: "ボード初心者", grooming: "groomed" },
+];
 
 const MADARAO_TRAIL_EN: Record<string, { name: string; grooming: TrailGrooming }> = {
   "スノーパーク": { name: "Snow Park", grooming: "park" },
@@ -98,14 +125,26 @@ function classifyJapaneseStatus(
   status: OperationalStatus;
   label: string;
   labelJa: string;
+  hoursNote?: string;
 } {
   const combined = `${text} ${rawCell}`.toLowerCase();
 
+  // Operating hours (e.g. Madarao's "8:30〜16:30" or "9:00-15:45") mean the lift/course is OPEN
+  const hoursMatch = text.match(/(\d{1,2}:\d{2})\s*[〜～\-–]\s*(\d{1,2}:\d{2})/);
+  if (hoursMatch && !/運休|見合|待機|準備中|終了|閉鎖|close|suspend/.test(combined)) {
+    return {
+      status: "open",
+      label: "Open",
+      labelJa: kind === "lift" ? "運行中" : "滑走可",
+      hoursNote: `${hoursMatch[1]}–${hoursMatch[2]}`,
+    };
+  }
+
   if (
-    /condition_open|alt="open"|alt="○"|運行中|滑走可|オープン|全面滑走|operating/.test(
+    /condition_open|alt="open"|alt="○"|\bopen\b|運行中|営業中|滑走可|オープン|全面滑走|operating/.test(
       combined
     ) &&
-    !/一部|close|終了|運休|見合|待機|準備中/.test(combined)
+    !/一部|close|終了|運休|見合|待機|準備中|閉鎖/.test(combined)
   ) {
     return {
       status: "open",
@@ -355,6 +394,13 @@ export function parseMadaraoConditionsHtml(
           status: parsedStatus.status,
           statusLabel: parsedStatus.label,
           statusLabelJa: parsedStatus.labelJa,
+          ...(parsedStatus.hoursNote
+            ? {
+                note: parsedStatus.hoursNote,
+                noteEn: parsedStatus.hoursNote,
+                noteJa: parsedStatus.hoursNote,
+              }
+            : {}),
         });
       } else {
         const meta = MADARAO_TRAIL_EN[jpName];
@@ -368,6 +414,54 @@ export function parseMadaraoConditionsHtml(
         });
       }
     }
+  }
+
+  // Merge Madarao's 19 regular ski courses from the official "滑走可能コース" field
+  // (combined with the 13 tree runs/parks from the table above = all 32 official courses).
+  if (kvMap.has("滑走可能コース")) {
+    const openListRaw = kvMap.get("滑走可能コース") || "";
+    const openTokens =
+      !/^(なし|クローズ|閉鎖|準備中|-|—)$/.test(openListRaw.trim()) && openListRaw.trim().length > 0
+        ? openListRaw
+            .split(/[・、,]/)
+            .map((s) => s.trim())
+            .filter(Boolean)
+        : [];
+
+    const regularItems: TrailStatusItem[] = MADARAO_REGULAR_COURSES.map((course) => {
+      const matchedToken = openTokens.find((tok) => tok.includes(course.matchKey));
+      if (!matchedToken) {
+        return {
+          name: course.en,
+          japaneseName: course.jp,
+          status: "closed",
+          statusLabel: "Closed",
+          statusLabelJa: "閉鎖",
+          grooming: course.grooming,
+        };
+      }
+      const parenMatch = matchedToken.match(/[（(]([^）)]+)[）)]/);
+      const isPartial = /除く|一部/.test(matchedToken);
+      const noteJa = parenMatch ? parenMatch[1] : undefined;
+      const noteEn = noteJa
+        ? noteJa
+            .replace(/上部除く/, "Excl. upper")
+            .replace(/下部除く/, "Excl. lower")
+            .replace(/一部/, "Partial")
+        : undefined;
+      return {
+        name: course.en,
+        japaneseName: course.jp,
+        status: isPartial ? "partial" : "open",
+        statusLabel: isPartial ? "Partial" : "Open",
+        statusLabelJa: isPartial ? "一部滑走可" : "滑走可",
+        grooming: course.grooming,
+        ...(noteJa ? { note: noteEn ?? noteJa, noteEn, noteJa } : {}),
+      };
+    });
+
+    // Put regular ski courses first, followed by the 13 tree runs & parks
+    trails.unshift(...regularItems);
   }
 
   const snowQualityJa = kvMap.get("雪質") || undefined;

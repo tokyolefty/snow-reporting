@@ -87,4 +87,48 @@ describe("live resort lift & trail HTML parsers", () => {
       "Preparing for 2026-27 season"
     );
   });
+
+  it("parses real in-season Madarao operating hours, 滑走可能コース, and Tangram 営業中 courses", () => {
+    const madaraoLiveHtml = `
+      <div class="flex-table-head">積雪</div><div class="flex-table-cell">77 cm</div>
+      <div class="flex-table-head">滑走可能コース</div>
+      <div class="flex-table-cell">パラダイス・初心者A・ジャイアント（上部除く）・クリスタル（上部除く）・Madarao Snow Base</div>
+      <table>
+        <tr><th class="table-head" colspan="2">リフト運行予定</th></tr>
+        <tr><th>第1リフト</th><td class="is-center"><span style="color:#00A5E3;">8:30〜16:30</span></td></tr>
+        <tr><th>第3リフト</th><td class="is-center">運休</td></tr>
+        <tr><th>第15リフト</th><td class="is-center"><span style="color:#00A5E3;">9:00〜16:00</span></td></tr>
+        <tr><th class="table-head" colspan="2">ツリーラン・パーク情報</th></tr>
+        <tr><th>SNOW BASE</th><td><img src="condition_open.svg" alt="Open"></td></tr>
+        <tr><th>NINJA</th><td><img src="condition_close.svg" alt="Close"></td></tr>
+      </table>
+    `;
+    const mRes = parseMadaraoConditionsHtml(madaraoLiveHtml, "2026-12-30T00:00:00.000Z");
+    expect(mRes.lifts.openCount).toBe(2);
+    expect(mRes.lifts.items[0]).toMatchObject({ status: "open", noteEn: "8:30–16:30" });
+    expect(mRes.lifts.items[1]).toMatchObject({ status: "closed" });
+    expect(mRes.lifts.items[2]).toMatchObject({ status: "open", noteEn: "9:00–16:00" });
+    expect(mRes.trails.openCount).toBe(5); // 4 regular + SNOW BASE
+    expect(mRes.trails.totalCount).toBe(21); // 19 regular + 2 table items
+    const giant = mRes.trails.items.find((t) => t.name === "Giant");
+    expect(giant).toMatchObject({ status: "partial", noteEn: "Excl. upper" });
+
+    const tangramLiveHtml = `
+      <div class="lift list">
+        <div class="line OPERATING"><div>第1ペア</div><div class="cond">運行中</div><div>9:00～15:45</div></div>
+      </div>
+      </div>
+      <div>
+      <div class="course list">
+        <span class="spScroll">
+          <div class="line OPEN"><div>ハートランドライン</div><div class="cond">営業中</div><div>600ｍ</div></div>
+          <div class="line CLOSED"><div>ビレッジライン(無圧雪）</div><div class="cond">閉鎖中</div><div>700ｍ</div></div>
+        </span>
+      </div>
+    `;
+    const tRes = parseTangramLiftHtml(tangramLiveHtml, "2026-12-30T00:00:00.000Z");
+    expect(tRes.lifts.openCount).toBe(1);
+    expect(tRes.trails.openCount).toBe(1);
+    expect(tRes.trails.items[0]).toMatchObject({ name: "Heartland Line", status: "open" });
+  });
 });
