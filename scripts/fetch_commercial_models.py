@@ -41,8 +41,9 @@ RESORTS = [
     {"id": "togakushi", "lat": 36.7667, "lon": 138.0750, "default_elev": 1320},
 ]
 
-# 7-day forecast steps (3-hourly through day 5, 6-hourly days 6-7)
+# 7-day forecast steps (3-hourly through day 5 for GFS, 3-hourly through day 3 + 6-hourly days 4-7 for ECMWF)
 FORECAST_STEPS = list(range(3, 123, 3)) + list(range(126, 174, 6))
+ECMWF_STEPS = list(range(3, 75, 3)) + list(range(78, 174, 6))
 
 
 def utc_to_jst_iso(dt_utc: datetime) -> str:
@@ -430,12 +431,14 @@ def find_latest_ecmwf_cycle(now_utc: datetime) -> tuple[datetime, str]:
         ymd = cand.strftime("%Y%m%d")
         hh = cand.strftime("%H")
         for host in [
-            "https://data.ecmwf.int/forecasts",
+            "https://storage.googleapis.com/ecmwf-open-data",
             "https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com",
+            "https://data.ecmwf.int/forecasts",
         ]:
             test_url = f"{host}/{ymd}/{hh}z/ifs/0p25/oper/{ymd}{hh}0000-168h-oper-fc.index"
             r = request_with_retry("HEAD", test_url, timeout=15)
             if r.status_code == 200:
+                print(f"[ECMWF] Selected host {host}", file=sys.stderr)
                 return cand, f"{host}/{ymd}/{hh}z/ifs/0p25/oper/{ymd}{hh}0000"
         cand -= timedelta(hours=12)
 
@@ -498,8 +501,8 @@ def build_ecmwf_models(now_utc: datetime) -> tuple[str, dict[str, dict[str, Any]
     print(f"[ECMWF] Using cycle {cycle_id}", file=sys.stderr)
 
     raw_by_step: dict[int, dict[str, dict[str, Any]]] = {}
-    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
-        futs = [pool.submit(fetch_ecmwf_step, prefix, s) for s in FORECAST_STEPS]
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+        futs = [pool.submit(fetch_ecmwf_step, prefix, s) for s in ECMWF_STEPS]
         for fut in concurrent.futures.as_completed(futs):
             step_h, data = fut.result()
             raw_by_step[step_h] = data
