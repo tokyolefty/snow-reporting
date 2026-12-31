@@ -34,15 +34,29 @@ export interface ChaletEssentialItem {
   bodyJa: string;
 }
 
-// Order closest slopeside options first, then all 8 Madarao village restaurants, then regional & Tsuruya
+// Order closest Tangram backyard spots first, then Snowball & Madarao village restaurants, then regional & Tsuruya
 const GUIDE_PRIORITY_IDS = [
   "dining-tangram",
+  "dining-pinchis-place",
+  "dining-white-tree-lodge",
+  "dining-marganta",
+  "dining-kaizoku-cafe",
   "dining-nojiriko-terrace",
+  "dining-snowball-dining-room",
   "dining-rudolf",
-  "dining-akis-pub",
   "dining-mister-daruma",
   "dining-donguri-tei",
+  "dining-jps-kitchen",
+  "dining-akis-pub",
   "dining-sakura",
+  "dining-annex-aburaya",
+  "dining-chill-cafe",
+  "dining-red-tricycle",
+  "dining-greenhouse-cafe",
+  "dining-pension-pure",
+  "dining-village",
+  "dining-drop-off-bar",
+  "dining-domo",
   "dining-lodge-cafe",
   "dining-unjaune",
   "dining-jazzys",
