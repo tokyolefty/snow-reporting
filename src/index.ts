@@ -58,6 +58,17 @@ export default {
     }
 
     try {
+      // Crawler guidance for SEO
+      if (pathname === "/robots.txt") {
+        return new Response("User-agent: *\nAllow: /\n", {
+          status: 200,
+          headers: {
+            "Content-Type": "text/plain; charset=utf-8",
+            "Cache-Control": "public, max-age=86400",
+          },
+        });
+      }
+
       // Wall display UI
       if (pathname === "/" || pathname === "/index.html") {
         return new Response(renderDashboardHtml(), {

@@ -5,7 +5,8 @@ export function renderCommercialEmbedHtml(): string {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <title>Madarao &amp; Tangram Snow Forecast</title>
+  <title>Madarao &amp; Tangram Snow Forecast — Maison de Kuma</title>
+  <meta name="description" content="Live Madarao Kogen and Tangram Ski Circus snow forecast, freezing level, and trail map provided by Maison de Kuma." />
   <style>
     :root {
       color-scheme: light;
@@ -438,7 +439,9 @@ export function renderCommercialEmbedHtml(): string {
       ></iframe>
     </div>
 
-    <div class="foot" id="footer"></div>
+    <div class="foot" id="footer">
+      <span>Curated by <a href="https://maisondekuma.com" target="_blank" rel="noopener">Maison de Kuma</a> &middot; Weather forecast by <a href="https://www.met.no/en" target="_blank" rel="noreferrer">MET Norway</a> (CC BY 4.0) &middot; Observations by Japan Meteorological Agency.</span>
+    </div>
   </div>
 
   <script>
@@ -479,7 +482,7 @@ export function renderCommercialEmbedHtml(): string {
         mapHead: "Mt. Madarao & Tangram Trail Map",
         openMap: "Open Full Map",
         credit:
-          'Weather forecast by <a href="https://www.met.no/en" target="_blank" rel="noreferrer">MET Norway</a> (CC BY 4.0) &middot; Observations by Japan Meteorological Agency &middot; Trail map by <a href="https://openskimap.org" target="_blank" rel="noreferrer">OpenSkiMap</a> / OpenStreetMap.',
+          'Curated by <a href="https://maisondekuma.com" target="_blank" rel="noopener">Maison de Kuma</a> &middot; Weather forecast by <a href="https://www.met.no/en" target="_blank" rel="noreferrer">MET Norway</a> (CC BY 4.0) &middot; Observations by Japan Meteorological Agency &middot; Trail map by <a href="https://openskimap.org" target="_blank" rel="noreferrer">OpenSkiMap</a> / OpenStreetMap.',
       },
       ja: {
         title: "斑尾高原・タングラム 雪予報",
@@ -509,7 +512,7 @@ export function renderCommercialEmbedHtml(): string {
         mapHead: "斑尾高原・タングラム コースマップ",
         openMap: "全画面で開く",
         credit:
-          '天気予報：<a href="https://www.met.no/en" target="_blank" rel="noreferrer">MET Norway</a>（CC BY 4.0）・実況：気象庁アメダス・コースマップ：<a href="https://openskimap.org" target="_blank" rel="noreferrer">OpenSkiMap</a> / OpenStreetMap',
+          '提供：<a href="https://maisondekuma.com" target="_blank" rel="noopener">メゾン・ド・クマ（Maison de Kuma）</a>・天気予報：<a href="https://www.met.no/en" target="_blank" rel="noreferrer">MET Norway</a>（CC BY 4.0）・実況：気象庁アメダス・コースマップ：<a href="https://openskimap.org" target="_blank" rel="noreferrer">OpenSkiMap</a> / OpenStreetMap',
       },
     };
 

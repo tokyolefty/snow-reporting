@@ -32,6 +32,28 @@ export function renderDashboardHtml(): string {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Dancing+Script:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Shippori+Mincho:wght@500;600&display=swap" />
   <title>Shiki 4 · Maison de Kuma — Snowball Family</title>
+  <meta name="description" content="Live Madarao Kogen, Tangram Ski Circus, and Japan snow forecast, interactive trail map, and valley conditions from Maison de Kuma (Shiki 4) in Madarao, Nagano." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Madarao & Japan Snow Forecast — Maison de Kuma",
+    "url": "https://madarao-snow-forecast.marc-lefty.workers.dev/",
+    "applicationCategory": "WeatherApplication",
+    "operatingSystem": "Web",
+    "publisher": {
+      "@type": "LodgingBusiness",
+      "name": "Maison de Kuma",
+      "url": "https://maisondekuma.com",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Madarao Kogen",
+        "addressRegion": "Nagano",
+        "addressCountry": "JP"
+      }
+    }
+  }
+  </script>
   <style>
     :root {
       color-scheme: light;
@@ -4013,10 +4035,10 @@ export function renderDashboardHtml(): string {
 
     <footer class="footer">
       <div id="footer-credit">
-        Maison de Kuma · Snowball Japan · Weather data by Open-Meteo (JMA MSM, ECMWF, GFS) and JMA AMeDAS.
+        <a href="https://maisondekuma.com" target="_blank" rel="noopener">Maison de Kuma — Madarao Kogen Chalet</a> · Snowball Japan · Weather data by Open-Meteo (JMA MSM, ECMWF, GFS) and JMA AMeDAS.
       </div>
       <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-        <span>Shiki 4 · Maison de Kuma · Madarao, Nagano</span>
+        <span>Shiki 4 · <a href="https://maisondekuma.com" target="_blank" rel="noopener">Maison de Kuma</a> · Madarao, Nagano</span>
         <button type="button" class="footer-help-btn" id="footer-help-btn">Need Help?</button>
       </div>
     </footer>
@@ -4256,7 +4278,7 @@ export function renderDashboardHtml(): string {
         hideMap: "Hide",
         showMap: "Show Map",
         footerCredit:
-          "Maison de Kuma · Snowball Japan · Weather data by Open-Meteo (JMA MSM, ECMWF, GFS) and JMA AMeDAS.",
+          '<a href="https://maisondekuma.com" target="_blank" rel="noopener">Maison de Kuma — Madarao Kogen Chalet</a> · Snowball Japan · Weather data by Open-Meteo (JMA MSM, ECMWF, GFS) and JMA AMeDAS.',
         pref: {
           Nagano: "Nagano",
           Niigata: "Niigata",
@@ -4447,7 +4469,7 @@ export function renderDashboardHtml(): string {
         hideMap: "隠す",
         showMap: "マップを表示",
         footerCredit:
-          "メゾン・ド・クマ · Snowball Japan・気象データ：Open-Meteo（気象庁MSM・ECMWF・GFS）および気象庁アメダス・各スキー場公式情報",
+          '<a href="https://maisondekuma.com" target="_blank" rel="noopener">メゾン・ド・クマ（斑尾高原）</a> · Snowball Japan・気象データ：Open-Meteo（気象庁MSM・ECMWF・GFS）および気象庁アメダス・各スキー場公式情報',
         pref: {
           Nagano: "長野",
           Niigata: "新潟",

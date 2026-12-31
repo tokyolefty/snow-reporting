@@ -26,7 +26,8 @@ export function renderTrailMapEmbedHtml(): string {
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Shippori+Mincho:wght@500;600&display=swap" />
-  <title>Mt. Madarao &amp; Tangram Interactive Trail Map — Shiki Enclave</title>
+  <title>Mt. Madarao &amp; Tangram Interactive Trail Map — Maison de Kuma</title>
+  <meta name="description" content="Interactive Mt. Madarao and Tangram Ski Circus trail map with live lift and course status, curated by Maison de Kuma in Shiki Enclave." />
   <style>
     :root {
       color-scheme: light;
@@ -1849,6 +1850,7 @@ export function renderTrailMapEmbedHtml(): string {
         '<span class="legend-item"><span class="legend-swatch" style="border-top:2px dashed #64748b;height:0;"></span>' + escapeHtml(t.legendClosedLift) + "</span>" +
         '<span class="legend-item"><span class="legend-swatch border"></span>' + escapeHtml(t.legendBorder) + "</span>" +
         '<span class="legend-item"><span class="legend-swatch shiki"></span>' + escapeHtml(t.legendShiki) + "</span>" +
+        (isFullMode ? "" : '<span class="legend-item" style="margin-left:auto;"><a href="https://maisondekuma.com" target="_blank" rel="noopener" style="color:var(--gold-deep);text-decoration:none;border-bottom:1px solid var(--border-strong);font-weight:600;">Maison de Kuma</a></span>') +
         "</div>";
 
       renderInspector();
