@@ -1,0 +1,1384 @@
+{
+  "season": "2026-27",
+  "generatedAt": "2026-12-31T08:50:40.158Z",
+  "snapshotCount": 1,
+  "verifiedDayCount": 0,
+  "scorecards": {
+    "lead24h": {
+      "againstMadarao24h": {
+        "commercialBlendCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "commercial5050Cm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "commercialEcmwfCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "commercialGfsCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "commercialEcmwfMadapowCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "commercialGfsMadapowCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "commercial8to1Cm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "commercialBaseCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "personalBlendCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "personalJmaCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "personalEcmwfCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "personalGfsCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "personal8to1Cm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "personalBaseCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        }
+      },
+      "againstShinanoAmedas24h": {
+        "commercialBlendCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "commercial5050Cm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "commercialEcmwfCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "commercialGfsCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "commercialEcmwfMadapowCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "commercialGfsMadapowCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "commercial8to1Cm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "commercialBaseCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "personalBlendCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "personalJmaCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "personalEcmwfCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "personalGfsCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "personal8to1Cm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "personalBaseCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        }
+      },
+      "byWindRegimeMadarao24h": {
+        "nwLakeEffect": {
+          "commercialBlendCm": {
+            "daysMatched": 0,
+            "stormDaysMatched": 0,
+            "actualSumCm": 0,
+            "forecastSumCm": 0,
+            "maeCm": null,
+            "meanBiasCm": null,
+            "ratioSum": null,
+            "stormMaeCm": null,
+            "stormRatioSum": null
+          },
+          "commercialEcmwfCm": {
+            "daysMatched": 0,
+            "stormDaysMatched": 0,
+            "actualSumCm": 0,
+            "forecastSumCm": 0,
+            "maeCm": null,
+            "meanBiasCm": null,
+            "ratioSum": null,
+            "stormMaeCm": null,
+            "stormRatioSum": null
+          },
+          "commercialGfsCm": {
+            "daysMatched": 0,
+            "stormDaysMatched": 0,
+            "actualSumCm": 0,
+            "forecastSumCm": 0,
+            "maeCm": null,
+            "meanBiasCm": null,
+            "ratioSum": null,
+            "stormMaeCm": null,
+            "stormRatioSum": null
+          },
+          "personalBlendCm": {
+            "daysMatched": 0,
+            "stormDaysMatched": 0,
+            "actualSumCm": 0,
+            "forecastSumCm": 0,
+            "maeCm": null,
+            "meanBiasCm": null,
+            "ratioSum": null,
+            "stormMaeCm": null,
+            "stormRatioSum": null
+          }
+        },
+        "otherWinds": {
+          "commercialBlendCm": {
+            "daysMatched": 0,
+            "stormDaysMatched": 0,
+            "actualSumCm": 0,
+            "forecastSumCm": 0,
+            "maeCm": null,
+            "meanBiasCm": null,
+            "ratioSum": null,
+            "stormMaeCm": null,
+            "stormRatioSum": null
+          },
+          "commercialEcmwfCm": {
+            "daysMatched": 0,
+            "stormDaysMatched": 0,
+            "actualSumCm": 0,
+            "forecastSumCm": 0,
+            "maeCm": null,
+            "meanBiasCm": null,
+            "ratioSum": null,
+            "stormMaeCm": null,
+            "stormRatioSum": null
+          },
+          "commercialGfsCm": {
+            "daysMatched": 0,
+            "stormDaysMatched": 0,
+            "actualSumCm": 0,
+            "forecastSumCm": 0,
+            "maeCm": null,
+            "meanBiasCm": null,
+            "ratioSum": null,
+            "stormMaeCm": null,
+            "stormRatioSum": null
+          },
+          "personalBlendCm": {
+            "daysMatched": 0,
+            "stormDaysMatched": 0,
+            "actualSumCm": 0,
+            "forecastSumCm": 0,
+            "maeCm": null,
+            "meanBiasCm": null,
+            "ratioSum": null,
+            "stormMaeCm": null,
+            "stormRatioSum": null
+          }
+        }
+      }
+    },
+    "lead48h": {
+      "againstMadarao24h": {
+        "commercialBlendCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "commercial5050Cm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "commercialEcmwfCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "commercialGfsCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "commercialEcmwfMadapowCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "commercialGfsMadapowCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "commercial8to1Cm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "commercialBaseCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "personalBlendCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "personalJmaCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "personalEcmwfCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "personalGfsCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "personal8to1Cm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "personalBaseCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        }
+      },
+      "againstShinanoAmedas24h": {
+        "commercialBlendCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "commercial5050Cm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "commercialEcmwfCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "commercialGfsCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "commercialEcmwfMadapowCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "commercialGfsMadapowCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "commercial8to1Cm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "commercialBaseCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "personalBlendCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "personalJmaCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "personalEcmwfCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "personalGfsCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "personal8to1Cm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "personalBaseCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        }
+      },
+      "byWindRegimeMadarao24h": {
+        "nwLakeEffect": {
+          "commercialBlendCm": {
+            "daysMatched": 0,
+            "stormDaysMatched": 0,
+            "actualSumCm": 0,
+            "forecastSumCm": 0,
+            "maeCm": null,
+            "meanBiasCm": null,
+            "ratioSum": null,
+            "stormMaeCm": null,
+            "stormRatioSum": null
+          },
+          "commercialEcmwfCm": {
+            "daysMatched": 0,
+            "stormDaysMatched": 0,
+            "actualSumCm": 0,
+            "forecastSumCm": 0,
+            "maeCm": null,
+            "meanBiasCm": null,
+            "ratioSum": null,
+            "stormMaeCm": null,
+            "stormRatioSum": null
+          },
+          "commercialGfsCm": {
+            "daysMatched": 0,
+            "stormDaysMatched": 0,
+            "actualSumCm": 0,
+            "forecastSumCm": 0,
+            "maeCm": null,
+            "meanBiasCm": null,
+            "ratioSum": null,
+            "stormMaeCm": null,
+            "stormRatioSum": null
+          },
+          "personalBlendCm": {
+            "daysMatched": 0,
+            "stormDaysMatched": 0,
+            "actualSumCm": 0,
+            "forecastSumCm": 0,
+            "maeCm": null,
+            "meanBiasCm": null,
+            "ratioSum": null,
+            "stormMaeCm": null,
+            "stormRatioSum": null
+          }
+        },
+        "otherWinds": {
+          "commercialBlendCm": {
+            "daysMatched": 0,
+            "stormDaysMatched": 0,
+            "actualSumCm": 0,
+            "forecastSumCm": 0,
+            "maeCm": null,
+            "meanBiasCm": null,
+            "ratioSum": null,
+            "stormMaeCm": null,
+            "stormRatioSum": null
+          },
+          "commercialEcmwfCm": {
+            "daysMatched": 0,
+            "stormDaysMatched": 0,
+            "actualSumCm": 0,
+            "forecastSumCm": 0,
+            "maeCm": null,
+            "meanBiasCm": null,
+            "ratioSum": null,
+            "stormMaeCm": null,
+            "stormRatioSum": null
+          },
+          "commercialGfsCm": {
+            "daysMatched": 0,
+            "stormDaysMatched": 0,
+            "actualSumCm": 0,
+            "forecastSumCm": 0,
+            "maeCm": null,
+            "meanBiasCm": null,
+            "ratioSum": null,
+            "stormMaeCm": null,
+            "stormRatioSum": null
+          },
+          "personalBlendCm": {
+            "daysMatched": 0,
+            "stormDaysMatched": 0,
+            "actualSumCm": 0,
+            "forecastSumCm": 0,
+            "maeCm": null,
+            "meanBiasCm": null,
+            "ratioSum": null,
+            "stormMaeCm": null,
+            "stormRatioSum": null
+          }
+        }
+      }
+    },
+    "lead72h": {
+      "againstMadarao24h": {
+        "commercialBlendCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "commercial5050Cm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "commercialEcmwfCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "commercialGfsCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "commercialEcmwfMadapowCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "commercialGfsMadapowCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "commercial8to1Cm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "commercialBaseCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "personalBlendCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "personalJmaCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "personalEcmwfCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "personalGfsCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "personal8to1Cm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "personalBaseCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        }
+      },
+      "againstShinanoAmedas24h": {
+        "commercialBlendCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "commercial5050Cm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "commercialEcmwfCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "commercialGfsCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "commercialEcmwfMadapowCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "commercialGfsMadapowCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "commercial8to1Cm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "commercialBaseCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "personalBlendCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "personalJmaCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "personalEcmwfCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "personalGfsCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "personal8to1Cm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        },
+        "personalBaseCm": {
+          "daysMatched": 0,
+          "stormDaysMatched": 0,
+          "actualSumCm": 0,
+          "forecastSumCm": 0,
+          "maeCm": null,
+          "meanBiasCm": null,
+          "ratioSum": null,
+          "stormMaeCm": null,
+          "stormRatioSum": null
+        }
+      },
+      "byWindRegimeMadarao24h": {
+        "nwLakeEffect": {
+          "commercialBlendCm": {
+            "daysMatched": 0,
+            "stormDaysMatched": 0,
+            "actualSumCm": 0,
+            "forecastSumCm": 0,
+            "maeCm": null,
+            "meanBiasCm": null,
+            "ratioSum": null,
+            "stormMaeCm": null,
+            "stormRatioSum": null
+          },
+          "commercialEcmwfCm": {
+            "daysMatched": 0,
+            "stormDaysMatched": 0,
+            "actualSumCm": 0,
+            "forecastSumCm": 0,
+            "maeCm": null,
+            "meanBiasCm": null,
+            "ratioSum": null,
+            "stormMaeCm": null,
+            "stormRatioSum": null
+          },
+          "commercialGfsCm": {
+            "daysMatched": 0,
+            "stormDaysMatched": 0,
+            "actualSumCm": 0,
+            "forecastSumCm": 0,
+            "maeCm": null,
+            "meanBiasCm": null,
+            "ratioSum": null,
+            "stormMaeCm": null,
+            "stormRatioSum": null
+          },
+          "personalBlendCm": {
+            "daysMatched": 0,
+            "stormDaysMatched": 0,
+            "actualSumCm": 0,
+            "forecastSumCm": 0,
+            "maeCm": null,
+            "meanBiasCm": null,
+            "ratioSum": null,
+            "stormMaeCm": null,
+            "stormRatioSum": null
+          }
+        },
+        "otherWinds": {
+          "commercialBlendCm": {
+            "daysMatched": 0,
+            "stormDaysMatched": 0,
+            "actualSumCm": 0,
+            "forecastSumCm": 0,
+            "maeCm": null,
+            "meanBiasCm": null,
+            "ratioSum": null,
+            "stormMaeCm": null,
+            "stormRatioSum": null
+          },
+          "commercialEcmwfCm": {
+            "daysMatched": 0,
+            "stormDaysMatched": 0,
+            "actualSumCm": 0,
+            "forecastSumCm": 0,
+            "maeCm": null,
+            "meanBiasCm": null,
+            "ratioSum": null,
+            "stormMaeCm": null,
+            "stormRatioSum": null
+          },
+          "commercialGfsCm": {
+            "daysMatched": 0,
+            "stormDaysMatched": 0,
+            "actualSumCm": 0,
+            "forecastSumCm": 0,
+            "maeCm": null,
+            "meanBiasCm": null,
+            "ratioSum": null,
+            "stormMaeCm": null,
+            "stormRatioSum": null
+          },
+          "personalBlendCm": {
+            "daysMatched": 0,
+            "stormDaysMatched": 0,
+            "actualSumCm": 0,
+            "forecastSumCm": 0,
+            "maeCm": null,
+            "meanBiasCm": null,
+            "ratioSum": null,
+            "stormMaeCm": null,
+            "stormRatioSum": null
+          }
+        }
+      }
+    }
+  },
+  "verifiedDays": [
+    {
+      "date": "2026-12-31",
+      "actuals": {
+        "capturedAt": "2026-12-31T08:50:40.158Z",
+        "madaraoNewSnow24hCm": 5,
+        "madaraoSnowDepthCm": 67,
+        "madaraoTempC": -3.4,
+        "madaraoSnowQuality": "Powder",
+        "tangramSnowDepthCm": 52,
+        "tangramTempC": -1,
+        "amedasShinanoSnow24hCm": 0,
+        "amedasShinanoDepthCm": 28,
+        "amedasNozawaSnow24hCm": 1,
+        "amedasNozawaDepthCm": 31,
+        "amedasIiyamaSnow24hCm": 0,
+        "amedasIiyamaDepthCm": 20,
+        "amedasSekiyamaDepthCm": 22
+      },
+      "lead24h": null,
+      "lead48h": null,
+      "lead72h": null
+    }
+  ],
+  "rawSnapshots": [
+    {
+      "date": "2026-12-31",
+      "season": "2026-27",
+      "createdAt": "2026-12-31T08:40:01.483Z",
+      "updatedAt": "2026-12-31T08:50:40.158Z",
+      "actuals": {
+        "capturedAt": "2026-12-31T08:50:40.158Z",
+        "madaraoNewSnow24hCm": 5,
+        "madaraoSnowDepthCm": 67,
+        "madaraoTempC": -3.4,
+        "madaraoSnowQuality": "Powder",
+        "tangramSnowDepthCm": 52,
+        "tangramTempC": -1,
+        "amedasShinanoSnow24hCm": 0,
+        "amedasShinanoDepthCm": 28,
+        "amedasNozawaSnow24hCm": 1,
+        "amedasNozawaDepthCm": 31,
+        "amedasIiyamaSnow24hCm": 0,
+        "amedasIiyamaDepthCm": 20,
+        "amedasSekiyamaDepthCm": 22
+      },
+      "forecastsIssued": [
+        {
+          "leadDays": 1,
+          "targetDate": "2027-01-01",
+          "windowStartJst": "2026-12-31T08:00",
+          "windowEndJst": "2027-01-01T08:00",
+          "commercialDataSource": "ecmwf_ifs_gfs_ensemble",
+          "commercialCycles": {
+            "ecmwf": "2026-12-31T00:00Z",
+            "gfs": "2026-12-31T00:00Z"
+          },
+          "commercialCoveredHours": 22,
+          "personalCoveredHours": 24,
+          "commercialBlendCm": 1.4,
+          "commercialEcmwfCm": 1.3,
+          "commercialGfsCm": 1.2,
+          "commercialEcmwfMadapowCm": 1.3,
+          "commercialGfsMadapowCm": 1.5,
+          "commercial5050Cm": 1.3,
+          "commercial8to1Cm": 0.5,
+          "commercialPrecipMm": 2.7,
+          "commercialBaseCm": 0.7,
+          "personalBlendCm": 1.3,
+          "personalJmaCm": 0.6,
+          "personalEcmwfCm": 3.1,
+          "personalGfsCm": 1.3,
+          "personal8to1Cm": 1.3,
+          "personalPrecipMm": 1.6,
+          "personalBaseCm": 1.3,
+          "avgTempC": 1.2,
+          "avgWindKmh": 2.3,
+          "windCardinal": "WSW",
+          "avgSlrSettled": 5.8,
+          "avgSlrMadapow": 7.8
+        },
+        {
+          "leadDays": 2,
+          "targetDate": "2027-01-02",
+          "windowStartJst": "2027-01-01T08:00",
+          "windowEndJst": "2027-01-02T08:00",
+          "commercialDataSource": "ecmwf_ifs_gfs_ensemble",
+          "commercialCycles": {
+            "ecmwf": "2026-12-31T00:00Z",
+            "gfs": "2026-12-31T00:00Z"
+          },
+          "commercialCoveredHours": 24,
+          "personalCoveredHours": 24,
+          "commercialBlendCm": 23.8,
+          "commercialEcmwfCm": 21.6,
+          "commercialGfsCm": 28.6,
+          "commercialEcmwfMadapowCm": 26,
+          "commercialGfsMadapowCm": 36.5,
+          "commercial5050Cm": 25.1,
+          "commercial8to1Cm": 20,
+          "commercialPrecipMm": 28.2,
+          "commercialBaseCm": 21,
+          "personalBlendCm": 33.5,
+          "personalJmaCm": 41,
+          "personalEcmwfCm": 19.1,
+          "personalGfsCm": 35.9,
+          "personal8to1Cm": 22.1,
+          "personalPrecipMm": 28,
+          "personalBaseCm": 30.4,
+          "avgTempC": -5.4,
+          "avgWindKmh": 8.8,
+          "windCardinal": "WNW",
+          "avgSlrSettled": 9.2,
+          "avgSlrMadapow": 12.4
+        },
+        {
+          "leadDays": 3,
+          "targetDate": "2027-01-03",
+          "windowStartJst": "2027-01-02T08:00",
+          "windowEndJst": "2027-01-03T08:00",
+          "commercialDataSource": "ecmwf_ifs_gfs_ensemble",
+          "commercialCycles": {
+            "ecmwf": "2026-12-31T00:00Z",
+            "gfs": "2026-12-31T00:00Z"
+          },
+          "commercialCoveredHours": 24,
+          "personalCoveredHours": 24,
+          "commercialBlendCm": 28.5,
+          "commercialEcmwfCm": 20.5,
+          "commercialGfsCm": 43.9,
+          "commercialEcmwfMadapowCm": 25.6,
+          "commercialGfsMadapowCm": 55.7,
+          "commercial5050Cm": 32.2,
+          "commercial8to1Cm": 24,
+          "commercialPrecipMm": 29.1,
+          "commercialBaseCm": 26.8,
+          "personalBlendCm": 35.9,
+          "personalJmaCm": 44.8,
+          "personalEcmwfCm": 11.3,
+          "personalGfsCm": 51.8,
+          "personal8to1Cm": 22.9,
+          "personalPrecipMm": 28.7,
+          "personalBaseCm": 33.3,
+          "avgTempC": -5.7,
+          "avgWindKmh": 5.5,
+          "windCardinal": "WNW",
+          "avgSlrSettled": 9.6,
+          "avgSlrMadapow": 12.6
+        }
+      ]
+    }
+  ]
+}
