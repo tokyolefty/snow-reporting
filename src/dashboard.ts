@@ -5617,6 +5617,7 @@ export function renderDashboardHtml(): string {
 
       document.getElementById("chalet-drawer-body").innerHTML =
         '<div class="drawer-qr-grid">' + wifiCardHtml + phoneMapCardHtml + "</div>" +
+        supportDrawerCard +
         '<div class="road-advisory-card ' + (isIcyRoad ? "icy" : "") + '">' +
           '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
             '<strong style="font-size:0.88rem;color:var(--ink);">' + uiIcon("car", 15) + " " + escapeHtml(roadTitle) + "</strong>" +
@@ -5629,8 +5630,8 @@ export function renderDashboardHtml(): string {
           '<div class="dining-list">' + groceryHtml + diningShortcutCard + "</div>" +
         "</div>" +
         "<div>" +
-          '<h3 class="drawer-section-title">' + escapeHtml(isJa ? "ご滞在の基本情報・緊急連絡先＆サポート" : "House Essentials, Emergency & Support") + "</h3>" +
-          '<div class="dining-list">' + essentialsHtml + supportDrawerCard + "</div>" +
+          '<h3 class="drawer-section-title">' + escapeHtml(isJa ? "ご滞在の基本情報＆緊急連絡先" : "House Essentials & Emergency") + "</h3>" +
+          '<div class="dining-list">' + essentialsHtml + "</div>" +
         "</div>";
 
       const drawerDiningShortcut = document.getElementById("drawer-dining-shortcut");
