@@ -206,16 +206,16 @@ export const DINING_CATALOG: UnifiedDiningSpot[] = [
     zoneJa: "車で7〜8分（斑尾高原）",
     seasonEn: "Winter",
     seasonJa: "冬季",
-    noteEn: "Sister Snowball Family dining room · Book with Emily",
-    noteJa: "Snowball Family 姉妹ダイニング・Emilyへ予約相談可",
+    noteEn: "Sister Snowball Family dining room · Reserve ahead",
+    noteJa: "Snowball Family 姉妹ダイニング・事前予約推奨",
     descriptionEn:
       "Intimate boutique dining room inside our sister property Snowball Chalet, serving refined Euro-Japanese sharing plates made with local Nagano produce alongside cocktails, wine, and Japanese whisky.",
     descriptionJa:
       "姉妹施設スノーボールシャレー内の洗練されたダイニング。信州食材を活かした欧風＆和フュージョン料理、ワイン、ジャパニーズウイスキーをゆったり堪能できます。",
     houseNoteEn:
-      "Right in our Snowball Family — ask Emily to book you a table for a cozy cheese board, wine, and dinner evening.",
+      "Right in our Snowball Family — a cozy spot for a cheese board, wine, and dinner evening in Madarao Village.",
     houseNoteJa:
-      "同じ Snowball Family のダイニング。チーズ＆ワインやディナーのお席は Emily までお気軽にご相談ください。",
+      "同じ Snowball Family の姉妹ダイニング。チーズボードとワイン、ディナーをゆったり楽しめるお気に入りの一軒です。",
     mapsQuery: "Snowball Chalet, Madarao Kogen, Iiyama, Nagano",
     mapsUrl: "https://maps.google.com/?q=Snowball+Chalet+Madarao",
     websiteUrl: "https://www.snowballjapan.com/",
@@ -247,9 +247,9 @@ export const DINING_CATALOG: UnifiedDiningSpot[] = [
     descriptionJa:
       "地元ファミリーが営む斑尾屈指の人気店。香ばしい本格薪窯ピザ、パスタ、グラタンと心温まるおもてなしが魅力。",
     houseNoteEn:
-      "Our #1 chalet dinner tradition — the wood-fired pizza sells out early, so ask Emily to book a few days ahead.",
+      "Our #1 chalet dinner tradition — the wood-fired pizza sells out early, so reserve directly a few days ahead.",
     houseNoteJa:
-      "わが家いちばんの定番ディナー。薪窯ピザはすぐ売り切れるので、数日前に Emily へ予約をお願いするのがおすすめ。",
+      "わが家いちばんの定番ディナー。薪窯ピザはすぐ売り切れるので、数日前に直接ご予約いただくのがおすすめです。",
     mapsQuery: "Restaurant Rudolf, Madarao Kogen, Nagano",
     mapsUrl: "https://maps.google.com/?q=Restaurant+Rudolf+Madarao",
     featuredWinter: true,
@@ -962,11 +962,10 @@ export function getDiningApiPayload() {
     updatedAt: "2026-12-30",
     property: "Shiki 4 · Maison de Kuma (Snowball Family)",
     concierge: {
-      name: "Emily",
       noteEn:
-        "Most Madarao village spots are small and fill quickly during peak winter weeks—message Emily ahead of time to reserve tables or arrange local shuttles.",
+        "Most Madarao village spots are small and fill quickly during peak winter weeks—reserve tables directly a few days ahead, and check if the restaurant offers a winter evening shuttle.",
       noteJa:
-        "斑尾ビレッジの人気店は席数が限られ、冬季ピークはすぐ満席になります。ご予約や送迎の手配はコンシェルジュの Emily（エミリー）までお気軽にご相談ください。",
+        "斑尾ビレッジの人気店は席数が限られ、冬季ピークはすぐ満席になります。数日前の直接予約や、冬季送迎サービスの有無の確認をおすすめします。",
     },
     tangramRestaurants: DINING_CATALOG.filter((d) => d.group === "tangram"),
     madaraoRestaurants: DINING_CATALOG.filter((d) => d.group === "madarao_village"),

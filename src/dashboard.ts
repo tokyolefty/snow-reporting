@@ -13,6 +13,7 @@ const PHONE_MAP_URL_WINTER = "https://madarao-snow-forecast.marc-lefty.workers.d
 const PHONE_MAP_URL_GREEN = "https://madarao-snow-forecast.marc-lefty.workers.dev/embed/map?full=1&theme=dark&season=green";
 const PHONE_MAP_QR_WINTER_SVG = renderQrSvg(PHONE_MAP_URL_WINTER);
 const PHONE_MAP_QR_GREEN_SVG = renderQrSvg(PHONE_MAP_URL_GREEN);
+const EMILY_WHATSAPP_QR_SVG = renderQrSvg("https://wa.me/817026382855");
 
 export function renderDashboardHtml(): string {
   return `<!DOCTYPE html>
@@ -1399,6 +1400,64 @@ export function renderDashboardHtml(): string {
       align-items: center;
       gap: 4px;
       white-space: nowrap;
+    }
+
+    .footer-help-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+    }
+
+    .footer-help-btn:hover {
+      border-color: var(--gold);
+      color: var(--ink);
+      background: var(--surface-hover);
+    }
+
+    .help-contact-box {
+      margin-top: 12px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+      font-size: 0.82rem;
+    }
+
+    .help-contact-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .help-contact-label {
+      color: var(--ink-muted);
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .help-contact-val {
+      color: var(--ink);
+      font-weight: 700;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
     }
 
     .concierge-banner {
@@ -3956,8 +4015,9 @@ export function renderDashboardHtml(): string {
       <div id="footer-credit">
         Maison de Kuma · Snowball Japan · Weather data by Open-Meteo (JMA MSM, ECMWF, GFS) and JMA AMeDAS.
       </div>
-      <div>
-        Shiki 4 · Maison de Kuma · Madarao, Nagano
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <span>Shiki 4 · Maison de Kuma · Madarao, Nagano</span>
+        <button type="button" class="footer-help-btn" id="footer-help-btn">Need Help?</button>
       </div>
     </footer>
   </div>
@@ -4014,6 +4074,7 @@ export function renderDashboardHtml(): string {
     const CHALET_GUIDE_DATA = ${serializeChaletGuideBundle()};
     const PHONE_MAP_QR_WINTER = ${JSON.stringify(PHONE_MAP_QR_WINTER_SVG).replace(/</g, "\\u003c")};
     const PHONE_MAP_QR_GREEN = ${JSON.stringify(PHONE_MAP_QR_GREEN_SVG).replace(/</g, "\\u003c")};
+    const EMILY_WHATSAPP_QR = ${JSON.stringify(EMILY_WHATSAPP_QR_SVG).replace(/</g, "\\u003c")};
     const WILDLIFE_CARDS = ${serializeWildlifeCards()};
     const WINTER_CRITTERS_SVG = ${JSON.stringify(WINTER_MAP_CRITTERS_SVG).replace(/</g, "\\u003c")};
     const GREEN_CRITTERS_SVG = ${JSON.stringify(GREEN_MAP_CRITTERS_SVG).replace(/</g, "\\u003c")};
@@ -4904,6 +4965,10 @@ export function renderDashboardHtml(): string {
         ? isJa ? "気温分布" : "Temp"
         : t.mapTemp850;
       document.getElementById("footer-credit").innerHTML = t.footerCredit;
+      const footerHelpBtn = document.getElementById("footer-help-btn");
+      if (footerHelpBtn) {
+        footerHelpBtn.textContent = isJa ? "お困りの際は（サポート）" : "Need Help?";
+      }
 
       document.querySelectorAll("#lang-toggle [data-lang]").forEach((btn) => {
         btn.setAttribute("aria-pressed", String(btn.getAttribute("data-lang") === state.lang));
@@ -5321,28 +5386,63 @@ export function renderDashboardHtml(): string {
       if (cNote) {
         cNote.style.display = "block";
         cNote.innerHTML = isJa
-          ? "<strong>ご予約・手配をご希望ですか？</strong> Snowball Family コンシェルジュの <strong>Emily（エミリー）</strong> までお気軽にご連絡ください。お席や体験の手配をお手伝いいたします。"
-          : "<strong>Want to book or reserve?</strong> Message <strong>Emily</strong>, your Snowball Family concierge — we're happy to arrange reservations and local bookings for you.";
+          ? "<strong>営業時間・直接ご予約について：</strong> Googleマップから最新の営業時間・電話番号・公式サイトをご確認のうえ、お店へ直接ご予約いただけます（冬季ピーク時は数日前のご予約がおすすめです）。"
+          : "<strong>Hours &amp; Direct Booking:</strong> Scan for live hours, phone number, website, and directions in Google Maps — most Madarao spots recommend reserving directly a few days ahead in peak winter.";
       }
       qrModalBackdrop.classList.add("open");
     }
 
-    function renderEmilyBannerHtml(green) {
+    function openHelpModal() {
+      const isJa = state.lang === "ja";
+      document.getElementById("qr-modal-eyebrow").textContent = isJa
+        ? "Shiki 4 · Snowball Family サポート"
+        : "Shiki 4 · Snowball Family Support";
+      document.getElementById("qr-modal-title").textContent = isJa
+        ? "ご滞在中のサポート・お問い合わせ"
+        : "Need Help During Your Stay?";
+      document.getElementById("qr-modal-desc").textContent = isJa
+        ? "館内設備やご滞在でお困りの際は、スマホで下のQRコードをスキャンして Emily（エミリー）の WhatsApp へご連絡ください。"
+        : "If you need assistance with the chalet or anything urgent during your stay, scan below to message Emily on WhatsApp.";
+      document.getElementById("qr-modal-box").innerHTML = EMILY_WHATSAPP_QR;
+      const cNote = document.getElementById("qr-modal-concierge");
+      if (cNote) {
+        cNote.style.display = "block";
+        cNote.innerHTML =
+          '<div class="help-contact-box" style="margin-top:0;">' +
+            '<div class="help-contact-row">' +
+              '<span class="help-contact-label">' + escapeHtml(isJa ? "担当" : "Host Support") + "</span>" +
+              '<span class="help-contact-val">Emily · Snowball Family</span>' +
+            "</div>" +
+            '<div class="help-contact-row">' +
+              '<span class="help-contact-label">WhatsApp</span>' +
+              '<span class="help-contact-val">+81 70-2638-2855</span>' +
+            "</div>" +
+            '<div class="help-contact-row">' +
+              '<span class="help-contact-label">Email</span>' +
+              '<span class="help-contact-val">emily@snowballjapan.com</span>' +
+            "</div>" +
+          "</div>" +
+          '<div style="margin-top:8px;font-size:0.74rem;color:var(--ink-muted);">' +
+            escapeHtml(
+              isJa
+                ? "※レストランのご予約は、各ダイニングカードのGoogleマップQRからお店へ直接お問い合わせください。"
+                : "Tip: For restaurant reservations, scan any dining card's Google Maps QR to check hours & book directly."
+            ) +
+          "</div>";
+      }
+      qrModalBackdrop.classList.add("open");
+    }
+
+    function renderMapsTipBarHtml() {
       const isJa = state.lang === "ja";
       return (
         '<div class="concierge-banner">' +
           '<div class="concierge-banner-text">' +
             (isJa
-              ? "<strong>ご予約・アレンジ承ります：</strong> " +
-                (green
-                  ? "バス釣りボート・ガイドハイク・Eバイク・レストランのご予約は、Snowball Family コンシェルジュの <strong>Emily（エミリー）</strong> までお気軽にご連絡ください。"
-                  : "スノーモービル・スノーシュー・かまくら・ディナーのご予約は、Snowball Family コンシェルジュの <strong>Emily（エミリー）</strong> までお気軽にご連絡ください。")
-              : "<strong>Want to book or reserve?</strong> " +
-                (green
-                  ? "Message <strong>Emily</strong> (your Snowball Family concierge) for bass boat rentals, guided hikes, e-bikes, or dinner reservations — we'll take care of it."
-                  : "Message <strong>Emily</strong> (your Snowball Family concierge) to book snowmobiles, guided snowshoeing, snow huts, or dinner reservations — we'll take care of it.")) +
+              ? "<strong>地図・直接ご予約：</strong> 各カードをタップすると Google マップの QR コードが開き、営業時間・電話番号・ルートをスマホで確認できます。"
+              : "<strong>Directions &amp; Direct Booking:</strong> Tap any card to pop open a Google Maps QR code for live hours, phone numbers, websites, and turn-by-turn directions.") +
           "</div>" +
-          '<span class="fav-badge">' + escapeHtml(isJa ? "各カードをタップで地図QR表示" : "Tap any card for Google Maps QR") + "</span>" +
+          '<span class="fav-badge">' + escapeHtml(isJa ? "タップで地図QR" : "Tap any card for Maps QR") + "</span>" +
         "</div>"
       );
     }
@@ -5522,18 +5622,23 @@ export function renderDashboardHtml(): string {
         )
         .join("");
 
-      const emilyDrawerNote =
-        '<div class="concierge-banner" style="margin:0;">' +
-          '<div class="concierge-banner-text">' +
-            (isJa
-              ? "<strong>Snowball Family コンシェルジュ：</strong> レストラン予約やアクティビティ手配は <strong>Emily（エミリー）</strong> までお気軽にご連絡ください。"
-              : "<strong>Snowball Family Concierge:</strong> Need a dinner reservation, shuttle, or activity booking? Message <strong>Emily</strong> anytime — we're happy to arrange it.") +
+      const supportDrawerCard =
+        '<div class="dining-item clickable" id="drawer-help-trigger">' +
+          '<div class="dining-item-head">' +
+            '<div class="dining-item-title">' + escapeHtml(isJa ? "ご滞在中のサポート（お困りの際）" : "Need Help During Your Stay?") + "</div>" +
+            '<span class="card-qr-cue">' + uiIcon("qr", 12) + escapeHtml(isJa ? "WhatsApp QR ›" : "WhatsApp QR ›") + "</span>" +
+          "</div>" +
+          '<div class="dining-item-note">' +
+            escapeHtml(
+              isJa
+                ? "館内設備やご滞在でサポートが必要な場合は、こちらをタップして Emily の WhatsApp QR・メールアドレスを表示できます。"
+                : "Tap here to view Emily's WhatsApp QR code and email if you need help with the chalet or anything urgent during your stay."
+            ) +
           "</div>" +
         "</div>";
 
       document.getElementById("chalet-drawer-body").innerHTML =
         '<div class="drawer-qr-grid">' + wifiCardHtml + phoneMapCardHtml + "</div>" +
-        emilyDrawerNote +
         '<div class="road-advisory-card ' + (isIcyRoad ? "icy" : "") + '">' +
           '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
             '<strong style="font-size:0.88rem;color:var(--ink);">' + uiIcon("car", 15) + " " + escapeHtml(roadTitle) + "</strong>" +
@@ -5547,8 +5652,16 @@ export function renderDashboardHtml(): string {
         "</div>" +
         "<div>" +
           '<h3 class="drawer-section-title">' + escapeHtml(isJa ? "ご滞在の基本情報＆緊急連絡先" : "House Essentials & Emergency") + "</h3>" +
-          '<div class="dining-list">' + essentialsHtml + "</div>" +
+          '<div class="dining-list">' + essentialsHtml + supportDrawerCard + "</div>" +
         "</div>";
+
+      const drawerHelpTrigger = document.getElementById("drawer-help-trigger");
+      if (drawerHelpTrigger) {
+        drawerHelpTrigger.addEventListener("click", () => {
+          closeChaletDrawer();
+          openHelpModal();
+        });
+      }
 
       document.querySelectorAll("[data-guide-dining]").forEach((el) => {
         el.addEventListener("click", () => {
@@ -5576,6 +5689,8 @@ export function renderDashboardHtml(): string {
 
     document.getElementById("phone-map-qr-btn").addEventListener("click", openQrModal);
     document.getElementById("map-qr-shortcut-btn").addEventListener("click", openQrModal);
+    const footerHelpBtnEl = document.getElementById("footer-help-btn");
+    if (footerHelpBtnEl) footerHelpBtnEl.addEventListener("click", openHelpModal);
     document.getElementById("qr-modal-close").addEventListener("click", closeQrModal);
     qrModalBackdrop.addEventListener("click", (e) => {
       if (e.target === qrModalBackdrop) closeQrModal();
@@ -8186,13 +8301,13 @@ export function renderDashboardHtml(): string {
                 timeWelcome,
                 "ひみつ：エリアマップの森の中に僕と仲間たちが隠れてるよ！探してみてね。",
                 "野尻湖テラスまでは徒歩6分のタングラム第5リフトですぐだよ。",
-                "夕食やアクティビティの予約は Emily（エミリー）にいつでも相談してね！",
+                "ご滞在案内では Wi-Fi や周辺レストランのGoogleマップQRをチェックできるよ！",
               ]
             : [
                 timeWelcome,
                 "Psst — can you spot me and my forest friends hiding on the Area Map?",
                 "Nojiriko Terrace is a 6-min walk + scenic chairlift ride up to 1,100 m!",
-                "Need dinner plans or boat rentals? Message Emily anytime.",
+                "Tap any dining or activity card to grab instant Google Maps directions on your phone!",
               ])
         : (isJa
             ? [
@@ -8201,7 +8316,7 @@ export function renderDashboardHtml(): string {
                   : timeWelcome,
                 "ひみつ：コースマップに僕やカモシカ・フクロウたちが隠れてるよ！見つけられる？",
                 "タングラム第3・第5リフト＆温泉まではお散歩6分。近いでしょ？",
-                "斑尾のレストラン（ルドルフやどんぐり亭）は人気だから、早めに Emily に相談してね！",
+                "今夜のディナー探しは「雪遊び・温泉・グルメ」へ！28軒の地図QRがすぐ見られるよ。",
               ]
             : [
                 s24 >= 10
@@ -8209,7 +8324,7 @@ export function renderDashboardHtml(): string {
                   : timeWelcome,
                 "Psst — can you find me, the owls & kamoshika hiding on the Trail Map?",
                 "Tangram lifts & hot springs are just a 6-minute stroll up the lane.",
-                "Hungry tonight? Rudolf & Donguri-tei fill fast — message Emily to book!",
+                "Hungry tonight? Tap Activities, Onsen & Dining for 28 Tangram & Madarao spots with Maps QR!",
               ]);
 
       const msg = lines[kumaGreetIdx % lines.length];
@@ -9520,7 +9635,7 @@ export function renderDashboardHtml(): string {
         '<div class="green-activity-grid">' +
         winterCardsHtml +
         "</div>" +
-        renderEmilyBannerHtml(false);
+        renderMapsTipBarHtml();
 
       panel.querySelectorAll("[data-act-card]").forEach((card) => {
         card.addEventListener("click", () => {
@@ -9652,7 +9767,7 @@ export function renderDashboardHtml(): string {
           '<div class="green-activity-grid">' +
           greenCardsHtml +
           "</div>" +
-          renderEmilyBannerHtml(true);
+          renderMapsTipBarHtml();
 
         panel.querySelectorAll("[data-act-card]").forEach((card) => {
           card.addEventListener("click", () => {
