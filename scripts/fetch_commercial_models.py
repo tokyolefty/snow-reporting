@@ -19,7 +19,7 @@ import math
 import os
 import re
 import sys
-import tempfile
+import time
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -123,9 +123,34 @@ def bilinear_sample_grib(msg_bytes: bytes, points: list[dict[str, Any]]) -> dict
         eccodes.codes_release(gid)
 
 
+def request_with_retry(
+    method: str,
+    url: str,
+    headers: dict[str, str] | None = None,
+    timeout: int = 25,
+    retries: int = 4,
+) -> requests.Response:
+    last_exc: Exception | None = None
+    for attempt in range(retries):
+        try:
+            resp = SESSION.request(method, url, headers=headers, timeout=timeout)
+            if resp.status_code in (429, 500, 502, 503, 504):
+                wait_s = 0.6 * (2 ** attempt)
+                time.sleep(wait_s)
+                last_exc = requests.HTTPError(f"HTTP {resp.status_code} for {url}")
+                continue
+            return resp
+        except requests.RequestException as exc:
+            last_exc = exc
+            time.sleep(0.6 * (2 ** attempt))
+    if last_exc:
+        raise last_exc
+    raise RuntimeError(f"Request failed after retries: {url}")
+
+
 def fetch_range(url: str, start: int, end: int | None) -> bytes:
     hdr = {"Range": f"bytes={start}-{end}" if end is not None else f"bytes={start}-"}
-    resp = SESSION.get(url, headers=hdr, timeout=25)
+    resp = request_with_retry("GET", url, headers=hdr, timeout=25)
     resp.raise_for_status()
     return resp.content
 
@@ -405,11 +430,11 @@ def find_latest_ecmwf_cycle(now_utc: datetime) -> tuple[datetime, str]:
         ymd = cand.strftime("%Y%m%d")
         hh = cand.strftime("%H")
         for host in [
-            "https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com",
             "https://data.ecmwf.int/forecasts",
+            "https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com",
         ]:
             test_url = f"{host}/{ymd}/{hh}z/ifs/0p25/oper/{ymd}{hh}0000-168h-oper-fc.index"
-            r = SESSION.head(test_url, timeout=15)
+            r = request_with_retry("HEAD", test_url, timeout=15)
             if r.status_code == 200:
                 return cand, f"{host}/{ymd}/{hh}z/ifs/0p25/oper/{ymd}{hh}0000"
         cand -= timedelta(hours=12)
@@ -421,7 +446,9 @@ def fetch_ecmwf_step(base_prefix: str, step_h: int) -> tuple[int, dict[str, dict
     idx_url = f"{base_prefix}-{step_h}h-oper-fc.index"
     grib_url = f"{base_prefix}-{step_h}h-oper-fc.grib2"
 
-    idx_text = SESSION.get(idx_url, timeout=20).text
+    idx_resp = request_with_retry("GET", idx_url, timeout=20)
+    idx_resp.raise_for_status()
+    idx_text = idx_resp.text
     selected: list[tuple[str, int, int]] = []
 
     for line in idx_text.splitlines():
@@ -471,7 +498,7 @@ def build_ecmwf_models(now_utc: datetime) -> tuple[str, dict[str, dict[str, Any]
     print(f"[ECMWF] Using cycle {cycle_id}", file=sys.stderr)
 
     raw_by_step: dict[int, dict[str, dict[str, Any]]] = {}
-    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
         futs = [pool.submit(fetch_ecmwf_step, prefix, s) for s in FORECAST_STEPS]
         for fut in concurrent.futures.as_completed(futs):
             step_h, data = fut.result()
