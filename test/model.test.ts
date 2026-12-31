@@ -4,6 +4,7 @@ import {
   buildResortForecast,
   computeLapseRateCPerKm,
   computeMadapowSlr,
+  computeSettledSlr,
   computeWetBulbC,
   downscaleModelToElevation,
 } from "../src/model.ts";
@@ -87,6 +88,11 @@ describe("snow forecast physics model", () => {
     expect(coldSlr).toBeGreaterThan(warmSlr);
     expect(coldSlr).toBeGreaterThanOrEqual(13);
     expect(windyColdSlr).toBeLessThan(coldSlr);
+
+    // Settled commercial SLR stays realistic (capped at 11.5:1)
+    const settledCold = computeSettledSlr(-12.0, 10);
+    expect(settledCold).toBeLessThanOrEqual(11.5);
+    expect(settledCold).toBeLessThan(coldSlr);
   });
 
   it("produces cooler temperatures and more snow at Madarao Top vs Base", () => {

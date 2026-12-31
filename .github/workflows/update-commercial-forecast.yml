@@ -1,0 +1,36 @@
+name: Update Commercial Snow Ensemble (ECMWF + NOAA GFS)
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Run every 6 hours after NOAA GFS & ECMWF cycles finish publishing (UTC)
+    - cron: "45 0,6,12,18 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  fetch-and-ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ecCodes and Python dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libeccodes-dev
+          pip install --quiet eccodes requests
+
+      - name: Fetch ECMWF Open Data + NOAA GFS and push to Cloudflare Worker KV
+        env:
+          INGEST_SECRET: ${{ secrets.INGEST_SECRET }}
+        run: |
+          python scripts/fetch_commercial_models.py \
+            --ingest-url "https://madarao-snow-forecast.marc-lefty.workers.dev/api/internal/ingest-commercial"

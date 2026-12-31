@@ -440,7 +440,7 @@ export function renderCommercialEmbedHtml(): string {
     </div>
 
     <div class="foot" id="footer">
-      <span>Curated by <a href="https://maisondekuma.com" target="_blank" rel="noopener">Maison de Kuma</a> &middot; Weather forecast by <a href="https://www.met.no/en" target="_blank" rel="noreferrer">MET Norway</a> (CC BY 4.0) &middot; Observations by Japan Meteorological Agency.</span>
+      <span>Curated by <a href="https://maisondekuma.com" target="_blank" rel="noopener">Maison de Kuma</a> &middot; Weather forecast from <a href="https://www.ecmwf.int/en/forecasts/datasets/open-data" target="_blank" rel="noreferrer">ECMWF Open Data</a> (CC BY 4.0) &amp; NOAA GFS &middot; Observations by Japan Meteorological Agency.</span>
     </div>
   </div>
 
@@ -482,7 +482,7 @@ export function renderCommercialEmbedHtml(): string {
         mapHead: "Mt. Madarao & Tangram Trail Map",
         openMap: "Open Full Map",
         credit:
-          'Curated by <a href="https://maisondekuma.com" target="_blank" rel="noopener">Maison de Kuma</a> &middot; Weather forecast by <a href="https://www.met.no/en" target="_blank" rel="noreferrer">MET Norway</a> (CC BY 4.0) &middot; Observations by Japan Meteorological Agency &middot; Trail map by <a href="https://openskimap.org" target="_blank" rel="noreferrer">OpenSkiMap</a> / OpenStreetMap.',
+          'Curated by <a href="https://maisondekuma.com" target="_blank" rel="noopener">Maison de Kuma</a> &middot; Weather forecast from <a href="https://www.ecmwf.int/en/forecasts/datasets/open-data" target="_blank" rel="noreferrer">ECMWF Open Data</a> (CC BY 4.0) &amp; NOAA GFS &middot; Observations by Japan Meteorological Agency &middot; Trail map by <a href="https://openskimap.org" target="_blank" rel="noreferrer">OpenSkiMap</a> / OpenStreetMap.',
       },
       ja: {
         title: "斑尾高原・タングラム 雪予報",
@@ -512,7 +512,7 @@ export function renderCommercialEmbedHtml(): string {
         mapHead: "斑尾高原・タングラム コースマップ",
         openMap: "全画面で開く",
         credit:
-          '提供：<a href="https://maisondekuma.com" target="_blank" rel="noopener">メゾン・ド・クマ（Maison de Kuma）</a>・天気予報：<a href="https://www.met.no/en" target="_blank" rel="noreferrer">MET Norway</a>（CC BY 4.0）・実況：気象庁アメダス・コースマップ：<a href="https://openskimap.org" target="_blank" rel="noreferrer">OpenSkiMap</a> / OpenStreetMap',
+          '提供：<a href="https://maisondekuma.com" target="_blank" rel="noopener">メゾン・ド・クマ（Maison de Kuma）</a>・天気予報：<a href="https://www.ecmwf.int/en/forecasts/datasets/open-data" target="_blank" rel="noreferrer">ECMWF Open Data</a>（CC BY 4.0）および NOAA GFS・実況：気象庁アメダス・コースマップ：<a href="https://openskimap.org" target="_blank" rel="noreferrer">OpenSkiMap</a> / OpenStreetMap',
       },
     };
 

@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "node:crypto";
 import type { Env } from "../cloudflare.config.ts";
 import { fetchNearbyAmedasObservations } from "./amedas.ts";
 import { getBrandLogoPng } from "./brandAssets.ts";
@@ -6,7 +7,11 @@ import { renderCommercialEmbedHtml } from "./embed.ts";
 import { getDiningApiPayload } from "./diningCatalog.ts";
 import { renderQrSvg } from "./qrCode.ts";
 import { renderTrailMapEmbedHtml } from "./trailMapEmbed.ts";
-import { getCommercialForecast } from "./metNorway.ts";
+import {
+  getCommercialForecast,
+  storeCommercialEnsemble,
+  type CommercialEnsembleEnvelope,
+} from "./metNorway.ts";
 import { getCachedResortStatuses } from "./resortStatus.ts";
 import { AMEDAS_STATIONS, RESORTS } from "./resorts.ts";
 import {
@@ -40,6 +45,14 @@ function jsonResponse(
   });
 }
 
+function timingSafeEqualStrings(a: string, b: string): boolean {
+  const enc = new TextEncoder();
+  const ab = enc.encode(a);
+  const bb = enc.encode(b);
+  if (ab.byteLength !== bb.byteLength) return false;
+  return timingSafeEqual(ab, bb);
+}
+
 export default {
   async fetch(
     request: Request,
@@ -51,6 +64,43 @@ export default {
 
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
+    }
+
+    // Authenticated ingest endpoint for GitHub Actions ECMWF + NOAA GFS commercial ensemble
+    if (pathname === "/api/internal/ingest-commercial") {
+      if (request.method !== "POST") {
+        return jsonResponse({ error: "Method not allowed" }, 405, 0);
+      }
+      const secret = env.INGEST_SECRET;
+      if (!secret) {
+        return jsonResponse({ error: "INGEST_SECRET not configured" }, 503, 0);
+      }
+      const auth = request.headers.get("Authorization") ?? "";
+      const token = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
+      if (!token || !timingSafeEqualStrings(token, secret)) {
+        return jsonResponse({ error: "Unauthorized" }, 401, 0);
+      }
+      try {
+        const body = (await request.json()) as CommercialEnsembleEnvelope;
+        if (
+          !body ||
+          typeof body.generatedAt !== "string" ||
+          typeof body.modelsByResort !== "object" ||
+          !body.modelsByResort
+        ) {
+          return jsonResponse({ error: "Invalid ensemble payload" }, 400, 0);
+        }
+        const stored = await storeCommercialEnsemble(env.SNOW_CACHE, body);
+        return jsonResponse({ ok: true, ...stored }, 200, 0);
+      } catch (err) {
+        console.error(
+          JSON.stringify({
+            message: "commercial ensemble ingest failed",
+            error: err instanceof Error ? err.message : String(err),
+          })
+        );
+        return jsonResponse({ error: "Invalid JSON payload" }, 400, 0);
+      }
     }
 
     if (request.method !== "GET" && request.method !== "HEAD") {

@@ -151,6 +151,39 @@ export function computeSnowFraction(wetBulbC: number): number {
   return clamp((1.5 - wetBulbC) / 1.5, 0, 1);
 }
 
+export type SlrProfile = "madapow" | "settled";
+
+/**
+ * Calibrated settled snow-stake SLR for commercial resort forecasts:
+ * accounts for overnight gravitational settling and avoids inflating 3-7 day totals.
+ * - Near 0 C: 5.5:1 (heavy wet snow)
+ * - -4 C: 9.0:1 (classic Nagano powder)
+ * - <= -12 C: 11.5:1 cap (dry settled powder)
+ */
+export function computeSettledSlr(tempC: number, windKmh: number): number {
+  let slr: number;
+  if (tempC >= 0.5) {
+    slr = 5.5;
+  } else if (tempC >= -1.5) {
+    slr = 5.5 + ((0.5 - tempC) / 2.0) * 2.0;
+  } else if (tempC >= -4.0) {
+    slr = 7.5 + ((-1.5 - tempC) / 2.5) * 1.5;
+  } else if (tempC >= -8.0) {
+    slr = 9.0 + ((-4.0 - tempC) / 4.0) * 1.5;
+  } else if (tempC >= -12.0) {
+    slr = 10.5 + ((-8.0 - tempC) / 4.0) * 1.0;
+  } else {
+    slr = 11.5;
+  }
+
+  if (windKmh > 35) {
+    const penalty = clamp((windKmh - 35) / 140, 0, 0.25);
+    slr *= 1 - penalty;
+  }
+
+  return round1(slr);
+}
+
 /**
  * Downscale a single model's hourly data to a specific target elevation (m)
  * using Snow-Forecast's lapse-rate downscaling + wet-bulb rain/snow line + dual SLR.
@@ -158,7 +191,8 @@ export function computeSnowFraction(wetBulbC: number): number {
 export function downscaleModelToElevation(
   modelResp: OpenMeteoModelResponse,
   targetElevationM: number,
-  windExposureMultiplier = 1.0
+  windExposureMultiplier = 1.0,
+  slrProfile: SlrProfile = "madapow"
 ): ModeledHour[] {
   const h = modelResp.hourly;
   const modelElev = Number.isFinite(modelResp.elevation) ? modelResp.elevation : targetElevationM;
@@ -202,7 +236,10 @@ export function downscaleModelToElevation(
     const snowLineM = Math.max(0, freezingLevelM - snowLineOffset);
 
     const snowFrac = computeSnowFraction(wetBulbC);
-    const slr = computeMadapowSlr(tempC, windKmh);
+    const slr =
+      slrProfile === "settled"
+        ? computeSettledSlr(tempC, windKmh)
+        : computeMadapowSlr(tempC, windKmh);
 
     // 1 mm SWE * SLR / 10 = cm of snow
     const snowCm = (precipMm * snowFrac * slr) / 10;
@@ -820,10 +857,12 @@ export function buildResortForecast(
     customElevationM?: number;
     now?: Date;
     includeHourly?: boolean;
+    slrProfile?: SlrProfile;
   }
 ): ResortForecast {
   const now = options?.now ?? new Date();
   const includeHourly = options?.includeHourly ?? false;
+  const slrProfile = options?.slrProfile ?? "madapow";
 
   const buildBand = (
     band: ElevationBandKey,
@@ -839,7 +878,8 @@ export function buildResortForecast(
       byModel[resp.model] = downscaleModelToElevation(
         resp,
         elevationM,
-        windExposure
+        windExposure,
+        slrProfile
       );
     }
     const blended = blendModeledSeries(byModel);

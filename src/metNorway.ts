@@ -13,9 +13,12 @@ const MET_NO_ENDPOINT =
 const MET_NO_USER_AGENT =
   "MaisonDeKumaSnow/1.0 (https://github.com/tokyolefty/snow-reporting)";
 
+const COMMERCIAL_ENSEMBLE_KEY = "snow:commercial:ensemble:v1";
 const COMMERCIAL_CACHE_PREFIX = "snow:commercial:metno:v1:";
 const COMMERCIAL_AMEDAS_KEY = "snow:commercial:amedas:v1";
 const FRESH_TTL_MS = 45 * 60 * 1000; // 45 minutes (respects MET Norway Expires header)
+const ENSEMBLE_MAX_AGE_MS = 24 * 60 * 60 * 1000; // 24 hours before falling back to MET Norway
+const ENSEMBLE_KV_TTL_SECONDS = 36 * 60 * 60; // 36 hours
 const KV_TTL_SECONDS = 6 * 60 * 60; // 6 hours stale fallback
 
 interface MetNoInstantDetails {
@@ -68,13 +71,21 @@ interface CachedAmedas {
   observations: AmedasObservation[];
 }
 
+export interface CommercialEnsembleEnvelope {
+  generatedAt: string;
+  cycles: Record<string, string>;
+  modelsByResort: Record<string, OpenMeteoModelResponse[]>;
+}
+
 export interface CommercialForecastPayload {
   generatedAt: string;
   stale: boolean;
   timezone: "Asia/Tokyo";
   commercialUseAllowed: true;
+  dataSource: "ecmwf_ifs_gfs_ensemble" | "met_norway_fallback";
+  cycles?: Record<string, string>;
   license: {
-    weather: "CC BY 4.0 (MET Norway)";
+    weather: string;
     observations: "Japan Meteorological Agency Open Data";
     attributionText: string;
   };
@@ -98,11 +109,11 @@ function lerpAngle(a: number, b: number, t: number): number {
 
 /**
  * Converts a MET Norway Locationforecast 2.0 response into our standard hourly
- * OpenMeteoModelResponse structure so it flows through the exact same Snow-Forecast
- * lapse-rate, wet-bulb, and dual-SLR engine.
+ * OpenMeteoModelResponse structure (used as a zero-downtime fallback if the
+ * GitHub Actions ECMWF+GFS ensemble has not yet been ingested or is >24h old).
  *
- * Hourly steps (~first 60h) are mapped directly; 6-hour steps (days 3-9) are smoothly
- * expanded into 1-hour steps by interpolating instant values and splitting 6h precip evenly.
+ * Applies conservative damping (0.72x) on coarse 6-hour precip buckets past 48h
+ * to prevent single-model extended-range over-prediction.
  */
 export function convertMetNoToModelResponse(
   raw: MetNoApiResponse,
@@ -122,6 +133,7 @@ export function convertMetNoToModelResponse(
   const wind_gusts_10m: Array<number | null> = [];
 
   const seenTimes = new Set<string>();
+  const startMs = series[0] ? Date.parse(series[0].time) : Date.now();
 
   for (let i = 0; i < series.length; i++) {
     const curr = series[i];
@@ -160,7 +172,6 @@ export function convertMetNoToModelResponse(
       wind_direction_10m.push(windDir);
       wind_gusts_10m.push(windKmh * 1.35);
     } else {
-      // Expand multi-hour step (typically 6h) into 1-hour entries
       const nextD = next?.data?.instant?.details;
       const nextTemp = nextD?.air_temperature ?? temp;
       const nextRh = nextD?.relative_humidity ?? rh;
@@ -169,8 +180,10 @@ export function convertMetNoToModelResponse(
         nextD?.wind_speed !== undefined ? nextD.wind_speed * 3.6 : windKmh;
       const nextWindDir = nextD?.wind_from_direction ?? windDir;
 
+      const leadHours = (currMs - startMs) / (3600 * 1000);
+      const damping = leadHours >= 48 ? 0.72 : 1.0;
       const totalPrecip =
-        curr.data.next_6_hours?.details?.precipitation_amount ?? 0;
+        (curr.data.next_6_hours?.details?.precipitation_amount ?? 0) * damping;
       const perHourPrecip = Math.max(0, totalPrecip / gapHours);
 
       for (let h = 0; h < gapHours; h++) {
@@ -213,6 +226,28 @@ export function convertMetNoToModelResponse(
       wind_gusts_10m,
     },
   };
+}
+
+/**
+ * Stores the ECMWF Open Data + NOAA GFS ensemble payload pushed from GitHub Actions into Workers KV.
+ */
+export async function storeCommercialEnsemble(
+  kv: KVNamespace,
+  payload: CommercialEnsembleEnvelope
+): Promise<{ resortCount: number; cycles: Record<string, string> }> {
+  await kv.put(COMMERCIAL_ENSEMBLE_KEY, JSON.stringify(payload), {
+    expirationTtl: ENSEMBLE_KV_TTL_SECONDS,
+  });
+  const resortCount = Object.keys(payload.modelsByResort).length;
+  console.log(
+    JSON.stringify({
+      message: "stored commercial ECMWF+GFS ensemble",
+      resortCount,
+      cycles: payload.cycles,
+      generatedAt: payload.generatedAt,
+    })
+  );
+  return { resortCount, cycles: payload.cycles };
 }
 
 async function fetchMetNoForResort(
@@ -339,8 +374,12 @@ async function getCachedCommercialAmedas(
 }
 
 /**
- * Generates a 100% free, commercial-use-safe snow forecast using MET Norway (CC BY 4.0)
- * and JMA AMeDAS open government data — zero Open-Meteo dependency.
+ * Generates a 100% free, commercial-use-safe snow forecast using our calibrated
+ * settled-snowpack SLR and:
+ *   1. Primary: ECMWF Open Data IFS 0.25 (CC BY 4.0) + NOAA GFS 0.25 (Public Domain)
+ *      with real 925/850 hPa upper-air lapse rates & freezing level (pushed via GitHub Actions).
+ *   2. Automatic fallback: MET Norway (CC BY 4.0) if ensemble KV is missing or >24h old.
+ *   + Live JMA AMeDAS open government snow depth observations.
  */
 export async function getCommercialForecast(
   resortIds: string[],
@@ -353,7 +392,7 @@ export async function getCommercialForecast(
 ): Promise<CommercialForecastPayload> {
   const uniqueIds = Array.from(
     new Set(resortIds.map((s) => s.trim().toLowerCase()).filter(Boolean))
-  ).slice(0, 6);
+  ).slice(0, 8);
 
   const resortDefs = uniqueIds
     .map((id) => getResortById(id))
@@ -363,19 +402,60 @@ export async function getCommercialForecast(
     throw new Error("No valid resorts requested.");
   }
 
-  const [modelResults, observations] = await Promise.all([
-    Promise.all(
-      resortDefs.map((r) =>
-        getCachedMetNoModel(r, kv, ctx, options?.forceRefresh ?? false)
-      )
-    ),
+  const [ensemble, observations] = await Promise.all([
+    kv
+      ? kv.get<CommercialEnsembleEnvelope>(COMMERCIAL_ENSEMBLE_KEY, "json")
+      : Promise.resolve(null),
     getCachedCommercialAmedas(kv, ctx, options?.forceRefresh ?? false),
   ]);
 
   const now = new Date();
+  const ensembleAgeMs = ensemble?.generatedAt
+    ? now.getTime() - Date.parse(ensemble.generatedAt)
+    : Number.POSITIVE_INFINITY;
+  const ensembleUsable =
+    Boolean(ensemble?.modelsByResort) &&
+    Number.isFinite(ensembleAgeMs) &&
+    ensembleAgeMs < ENSEMBLE_MAX_AGE_MS &&
+    resortDefs.every((r) => (ensemble!.modelsByResort[r.id]?.length ?? 0) > 0);
+
+  if (ensembleUsable && ensemble) {
+    const resorts = resortDefs.map((r) =>
+      buildResortForecast(r, ensemble.modelsByResort[r.id], {
+        customElevationM: options?.customElevationM,
+        now,
+        includeHourly: false,
+        slrProfile: "settled",
+      })
+    );
+
+    return {
+      generatedAt: ensemble.generatedAt,
+      stale: ensembleAgeMs > 12 * 60 * 60 * 1000,
+      timezone: "Asia/Tokyo",
+      commercialUseAllowed: true,
+      dataSource: "ecmwf_ifs_gfs_ensemble",
+      cycles: ensemble.cycles,
+      license: {
+        weather: "ECMWF Open Data (CC BY 4.0) + NOAA GFS (Public Domain)",
+        observations: "Japan Meteorological Agency Open Data",
+        attributionText:
+          "Weather forecast derived from ECMWF Open Data (CC BY 4.0) and NOAA GFS (Public Domain). Live snow observations from Japan Meteorological Agency (AMeDAS).",
+      },
+      observations,
+      resorts,
+    };
+  }
+
+  // Fallback to MET Norway (with settled SLR + extended-range damping)
+  const modelResults = await Promise.all(
+    resortDefs.map((r) =>
+      getCachedMetNoModel(r, kv, ctx, options?.forceRefresh ?? false)
+    )
+  );
+
   let anyStale = false;
   const resorts: ResortForecast[] = [];
-
   for (let i = 0; i < resortDefs.length; i++) {
     if (modelResults[i].stale) anyStale = true;
     resorts.push(
@@ -383,6 +463,7 @@ export async function getCommercialForecast(
         customElevationM: options?.customElevationM,
         now,
         includeHourly: false,
+        slrProfile: "settled",
       })
     );
   }
@@ -392,6 +473,7 @@ export async function getCommercialForecast(
     stale: anyStale,
     timezone: "Asia/Tokyo",
     commercialUseAllowed: true,
+    dataSource: "met_norway_fallback",
     license: {
       weather: "CC BY 4.0 (MET Norway)",
       observations: "Japan Meteorological Agency Open Data",
