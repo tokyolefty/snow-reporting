@@ -12,6 +12,12 @@ import {
   storeCommercialEnsemble,
   type CommercialEnsembleEnvelope,
 } from "./metNorway.ts";
+import {
+  formatVerificationCsv,
+  getSeasonVerificationReport,
+  maybeRecordScheduledVerification,
+  recordDailyVerification,
+} from "./history.ts";
 import { getCachedResortStatuses } from "./resortStatus.ts";
 import { AMEDAS_STATIONS, RESORTS } from "./resorts.ts";
 import {
@@ -100,6 +106,60 @@ export default {
           })
         );
         return jsonResponse({ error: "Invalid JSON payload" }, 400, 0);
+      }
+    }
+
+    // Authenticated trigger to capture/refresh today's historical verification snapshot
+    if (pathname === "/api/internal/record-history") {
+      if (request.method !== "POST") {
+        return jsonResponse({ error: "Method not allowed" }, 405, 0);
+      }
+      const secret = env.INGEST_SECRET;
+      if (!secret) {
+        return jsonResponse({ error: "INGEST_SECRET not configured" }, 503, 0);
+      }
+      const auth = request.headers.get("Authorization") ?? "";
+      const token = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
+      if (!token || !timingSafeEqualStrings(token, secret)) {
+        return jsonResponse({ error: "Unauthorized" }, 401, 0);
+      }
+      try {
+        const modeParam = searchParams.get("mode");
+        const mode = modeParam === "actuals_only" ? "actuals_only" : "full";
+        const force = searchParams.get("force") === "1";
+        const result = await recordDailyVerification(
+          env.SNOW_CACHE,
+          env.AI,
+          new Date(),
+          { mode, force }
+        );
+        return jsonResponse(
+          {
+            ok: true,
+            mode: result.mode,
+            date: result.snapshot.date,
+            season: result.snapshot.season,
+            actuals: result.snapshot.actuals,
+            leadsRecorded: result.snapshot.forecastsIssued.length,
+          },
+          200,
+          0
+        );
+      } catch (err) {
+        console.error(
+          JSON.stringify({
+            message: "manual verification snapshot failed",
+            error: err instanceof Error ? err.message : String(err),
+          })
+        );
+        return jsonResponse(
+          {
+            error: "Failed to record verification snapshot",
+            detail: err instanceof Error ? err.message : String(err),
+          },
+          500,
+          0
+        );
       }
     }
 
@@ -428,6 +488,35 @@ export default {
         );
       }
 
+      // Historical forecast-vs-actuals verification report (JSON)
+      if (pathname === "/api/history") {
+        const season = searchParams.get("season");
+        const { report, rawSnapshots } = await getSeasonVerificationReport(
+          env.SNOW_CACHE,
+          season
+        );
+        return jsonResponse({ ...report, rawSnapshots }, 200, 300);
+      }
+
+      // Historical forecast-vs-actuals verification dataset (CSV download)
+      if (pathname === "/api/history.csv") {
+        const season = searchParams.get("season");
+        const { report } = await getSeasonVerificationReport(
+          env.SNOW_CACHE,
+          season
+        );
+        const csv = formatVerificationCsv(report);
+        return new Response(csv, {
+          status: 200,
+          headers: {
+            "Content-Type": "text/csv; charset=utf-8",
+            "Content-Disposition": `attachment; filename="madarao-snow-verification-${report.season}.csv"`,
+            "Cache-Control": "public, max-age=300",
+            ...CORS_HEADERS,
+          },
+        });
+      }
+
       // Health & metadata
       if (pathname === "/api/health") {
         return jsonResponse(
@@ -447,6 +536,8 @@ export default {
               "/api/forecast?resort=madarao&elevation=1000",
               "/api/forecast/all",
               "/api/observations",
+              "/api/history",
+              "/api/history.csv",
               "/api/health",
             ],
           },
@@ -480,13 +571,19 @@ export default {
     env: Env,
     ctx: ExecutionContext
   ): Promise<void> {
+    const now = new Date(controller.scheduledTime);
     console.log(
       JSON.stringify({
         message: "scheduled snow forecast refresh started",
         cron: controller.cron,
-        scheduledTime: new Date(controller.scheduledTime).toISOString(),
+        scheduledTime: now.toISOString(),
       })
     );
-    ctx.waitUntil(refreshAllForecasts(env.SNOW_CACHE, env.AI));
+    ctx.waitUntil(
+      (async () => {
+        await refreshAllForecasts(env.SNOW_CACHE, env.AI, now);
+        await maybeRecordScheduledVerification(env.SNOW_CACHE, env.AI, now);
+      })()
+    );
   },
 } satisfies ExportedHandler<Env>;

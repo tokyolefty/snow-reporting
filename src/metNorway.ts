@@ -484,3 +484,58 @@ export async function getCommercialForecast(
     resorts,
   };
 }
+
+/**
+ * Reads cached commercial raw model series for a single resort (primary ECMWF+GFS
+ * ensemble from KV if fresh within 24h, otherwise cached MET Norway fallback).
+ * Used by daily historical verification snapshots.
+ */
+export async function getCachedCommercialModelsForResort(
+  kv: KVNamespace | undefined,
+  resortId: string,
+  now: Date = new Date()
+): Promise<{
+  models: OpenMeteoModelResponse[];
+  dataSource: "ecmwf_ifs_gfs_ensemble" | "met_norway_fallback";
+  cycles?: Record<string, string>;
+  generatedAt?: string;
+} | null> {
+  if (!kv) return null;
+
+  const ensemble = await kv.get<CommercialEnsembleEnvelope>(
+    COMMERCIAL_ENSEMBLE_KEY,
+    "json"
+  );
+  const ensembleAgeMs = ensemble?.generatedAt
+    ? now.getTime() - Date.parse(ensemble.generatedAt)
+    : Number.POSITIVE_INFINITY;
+  const ensembleModels = ensemble?.modelsByResort?.[resortId];
+  if (
+    ensemble &&
+    ensembleModels &&
+    ensembleModels.length > 0 &&
+    Number.isFinite(ensembleAgeMs) &&
+    ensembleAgeMs < ENSEMBLE_MAX_AGE_MS
+  ) {
+    return {
+      models: ensembleModels,
+      dataSource: "ecmwf_ifs_gfs_ensemble",
+      cycles: ensemble.cycles,
+      generatedAt: ensemble.generatedAt,
+    };
+  }
+
+  const metNo = await kv.get<CachedCommercialModel>(
+    `${COMMERCIAL_CACHE_PREFIX}${resortId}`,
+    "json"
+  );
+  if (metNo?.model) {
+    return {
+      models: [metNo.model],
+      dataSource: "met_norway_fallback",
+      generatedAt: metNo.updatedAt,
+    };
+  }
+
+  return null;
+}

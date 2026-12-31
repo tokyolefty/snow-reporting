@@ -1,0 +1,82 @@
+name: Archive Daily Snow Verification History
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Run daily at 09:30 JST (00:30 UTC), after the 08:15 & 09:15 JST Worker snapshots
+    - cron: "30 0 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  archive-history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Ensure today's verification snapshot is recorded in Worker KV
+        env:
+          INGEST_SECRET: ${{ secrets.INGEST_SECRET }}
+        run: |
+          if [ -n "$INGEST_SECRET" ]; then
+            curl -fsS -X POST \
+              -H "Authorization: Bearer ${INGEST_SECRET}" \
+              "https://madarao-snow-forecast.marc-lefty.workers.dev/api/internal/record-history?mode=actuals_only"
+            echo ""
+          else
+            echo "INGEST_SECRET not set; skipping safety-net record trigger."
+          fi
+
+      - name: Download season CSV and JSON archive from Worker
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import urllib.request
+
+          base = "https://madarao-snow-forecast.marc-lefty.workers.dev"
+          with urllib.request.urlopen(f"{base}/api/history", timeout=30) as resp:
+              data = json.loads(resp.read().decode("utf-8"))
+
+          season = data.get("season", "2026-27")
+          # Normalize generatedAt to latest snapshot update so commits only happen on real data changes
+          snaps = data.get("rawSnapshots") or []
+          if snaps:
+              data["generatedAt"] = max(s.get("updatedAt", "") for s in snaps)
+          else:
+              data["generatedAt"] = ""
+
+          os.makedirs("data", exist_ok=True)
+          json_path = os.path.join("data", f"winter-{season}.json")
+          with open(json_path, "w", encoding="utf-8") as f:
+              json.dump(data, f, indent=2, ensure_ascii=False)
+              f.write("\n")
+
+          with urllib.request.urlopen(f"{base}/api/history.csv?season={season}", timeout=30) as resp:
+              csv_text = resp.read().decode("utf-8")
+
+          csv_path = os.path.join("data", f"winter-{season}.csv")
+          with open(csv_path, "w", encoding="utf-8") as f:
+              f.write(csv_text)
+
+          print(f"Wrote {csv_path} and {json_path} ({len(snaps)} daily snapshots, {data.get('verifiedDayCount', 0)} verified days)")
+          PY
+
+      - name: Commit updated verification archive if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -n "$(git status --porcelain data/)" ]; then
+            DATE_JST=$(TZ=Asia/Tokyo date +%Y-%m-%d)
+            git add data/
+            git commit -m "chore(history): archive snow verification ${DATE_JST}"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          else
+            echo "No verification history changes to commit."
+          fi

@@ -279,3 +279,20 @@ export async function getSingleResortForecast(
     observations: all.observations,
   };
 }
+
+/**
+ * Returns the cached raw Open-Meteo model arrays for a single resort (used by
+ * daily forecast-vs-actuals verification logging without extra upstream API calls).
+ */
+export async function getCachedRawModelsForResort(
+  kv: KVNamespace | undefined,
+  resortId: string
+): Promise<OpenMeteoModelResponse[] | null> {
+  if (!kv) return null;
+  const rawCached = await kv.get<CachedRawModelsEnvelope>(
+    RAW_MODELS_CACHE_KEY,
+    "json"
+  );
+  const models = rawCached?.modelsByResort?.[resortId];
+  return models && models.length > 0 ? models : null;
+}
