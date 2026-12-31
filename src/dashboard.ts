@@ -5552,65 +5552,43 @@ export function renderDashboardHtml(): string {
           "</div>" +
         "</div>";
 
-      const catLabels = {
-        dining: isJa ? "ダイニング" : "Dining",
-        apres: isJa ? "アプレ・居酒屋" : "Après & Pubs",
-        cafe: isJa ? "カフェ・そば" : "Café & Soba",
-        grocery: isJa ? "スーパー・買出" : "Groceries",
-      };
-
-      const seasonKey = green ? "green" : "winter";
-      const seasonalDining = CHALET_GUIDE_DATA.dining.filter(
-        (d) => !d.seasons || d.seasons.includes(seasonKey)
-      );
-
-      const renderGuideDiningCard = (d) => {
-        const isFav = green ? d.featuredGreen : d.featuredWinter;
-        const cuisine = isJa ? d.cuisineJa : d.cuisineEn;
-        const bodyNote = green
-          ? (isJa ? d.noteJa : d.noteEn)
-          : (isJa ? (d.winterNoteJa || d.noteJa) : (d.winterNoteEn || d.noteEn));
-        const houseNote = green
-          ? (isJa ? d.houseNoteJa : d.houseNoteEn)
-          : (isJa ? (d.winterHouseNoteJa || d.houseNoteJa) : (d.winterHouseNoteEn || d.houseNoteEn));
-        return (
-          '<div class="dining-item clickable" data-guide-dining="' + d.id + '">' +
-            '<div class="dining-item-head">' +
-              '<div class="dining-item-title">' + escapeHtml(isJa ? d.nameJa : d.nameEn) + "</div>" +
-              '<div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">' +
-                (isFav ? '<span class="fav-badge">&#9733; ' + escapeHtml(isJa ? "おすすめ" : "Favorite") + "</span>" : "") +
+      const grocerySpots = CHALET_GUIDE_DATA.dining.filter((d) => d.category === "grocery");
+      const groceryHtml = grocerySpots
+        .map((d) => {
+          const houseNote = isJa ? d.houseNoteJa : d.houseNoteEn;
+          return (
+            '<div class="dining-item clickable" data-guide-dining="' + d.id + '">' +
+              '<div class="dining-item-head">' +
+                '<div class="dining-item-title">' + escapeHtml(isJa ? d.nameJa : d.nameEn) + "</div>" +
                 '<span class="green-tag">' + escapeHtml(isJa ? d.travelJa : d.travelEn) + "</span>" +
               "</div>" +
-            "</div>" +
-            (cuisine
-              ? '<div style="font-size:0.75rem;font-weight:600;color:var(--gold-deep);margin-top:-2px;">' + escapeHtml(cuisine) + "</div>"
-              : "") +
-            '<div class="dining-item-note">' + escapeHtml(bodyNote) + "</div>" +
-            (houseNote
-              ? '<div class="house-note-quote">&#8220;' + escapeHtml(houseNote) + "&#8221;</div>"
-              : "") +
-            '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:2px;">' +
-              '<span class="green-tag family">' + escapeHtml(catLabels[d.category] || d.category) + "</span>" +
-              '<span class="green-tag num">' + escapeHtml(isJa ? d.hoursJa : d.hoursEn) + "</span>" +
-              '<span class="card-qr-cue">' + uiIcon("qr", 12) + escapeHtml(isJa ? "地図QR ›" : "Maps QR ›") + "</span>" +
-            "</div>" +
-          "</div>"
-        );
-      };
-
-      const diningHtml = getDiningLocationGroups(isJa)
-        .map((grp) => {
-          const groupItems = seasonalDining.filter((d) => (d.group || "regional") === grp.key);
-          if (!groupItems.length) return "";
-          return (
-            '<div class="dining-group-head">' +
-              '<span class="dining-group-title">' + escapeHtml(grp.title) + ' <span style="font-family:var(--font-sans);font-size:0.76rem;color:var(--ink-muted);font-weight:600;">(' + groupItems.length + ")</span></span>" +
-              '<span class="dining-group-sub">' + escapeHtml(grp.sub) + "</span>" +
-            "</div>" +
-            groupItems.map(renderGuideDiningCard).join("")
+              '<div class="dining-item-note">' + escapeHtml(isJa ? d.noteJa : d.noteEn) + "</div>" +
+              (houseNote
+                ? '<div class="house-note-quote">&#8220;' + escapeHtml(houseNote) + "&#8221;</div>"
+                : "") +
+              '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:2px;">' +
+                '<span class="green-tag num">' + escapeHtml(isJa ? d.hoursJa : d.hoursEn) + "</span>" +
+                '<span class="card-qr-cue">' + uiIcon("qr", 12) + escapeHtml(isJa ? "地図QR ›" : "Maps QR ›") + "</span>" +
+              "</div>" +
+            "</div>"
           );
         })
         .join("");
+
+      const diningShortcutCard =
+        '<div class="dining-item clickable" id="drawer-dining-shortcut">' +
+          '<div class="dining-item-head">' +
+            '<div class="dining-item-title">' + escapeHtml(isJa ? "周辺レストラン＆温泉ガイドを見る" : "Browse Local Restaurants & Onsen") + "</div>" +
+            '<span class="card-qr-cue">' + escapeHtml(isJa ? "タブを開く ›" : "Open Tab ›") + "</span>" +
+          "</div>" +
+          '<div class="dining-item-note">' +
+            escapeHtml(
+              isJa
+                ? "タングラム・斑尾ビレッジ・野尻湖エリアのレストラン＆温泉一覧（GoogleマップQR付き）へ移動します。"
+                : "Jump to the full Tangram, Madarao Village & Lake Nojiri dining and onsen list with Google Maps QR codes."
+            ) +
+          "</div>" +
+        "</div>";
 
       const essentialsHtml = CHALET_GUIDE_DATA.essentials
         .map(
@@ -5647,13 +5625,29 @@ export function renderDashboardHtml(): string {
           '<div class="dining-item-note">' + escapeHtml(roadDetail) + "</div>" +
         "</div>" +
         "<div>" +
-          '<h3 class="drawer-section-title">' + escapeHtml((isJa ? "周辺レストラン・カフェ＆買い出し" : "Dining, Après-Ski & Groceries") + " (" + seasonalDining.length + ")") + "</h3>" +
-          '<div class="dining-list">' + diningHtml + "</div>" +
+          '<h3 class="drawer-section-title">' + escapeHtml(isJa ? "スーパー・買い出し＆グルメ" : "Groceries & Local Dining") + "</h3>" +
+          '<div class="dining-list">' + groceryHtml + diningShortcutCard + "</div>" +
         "</div>" +
         "<div>" +
-          '<h3 class="drawer-section-title">' + escapeHtml(isJa ? "ご滞在の基本情報＆緊急連絡先" : "House Essentials & Emergency") + "</h3>" +
+          '<h3 class="drawer-section-title">' + escapeHtml(isJa ? "ご滞在の基本情報・緊急連絡先＆サポート" : "House Essentials, Emergency & Support") + "</h3>" +
           '<div class="dining-list">' + essentialsHtml + supportDrawerCard + "</div>" +
         "</div>";
+
+      const drawerDiningShortcut = document.getElementById("drawer-dining-shortcut");
+      if (drawerDiningShortcut) {
+        drawerDiningShortcut.addEventListener("click", () => {
+          closeChaletDrawer();
+          if (isGreenSeason()) {
+            state.greenActivityFilter = "dining";
+            setActiveTab("ops");
+            renderOpsPanel();
+          } else {
+            state.winterActivityFilter = "dining";
+            setActiveTab("activities");
+            renderWinterActivitiesPanel();
+          }
+        });
+      }
 
       const drawerHelpTrigger = document.getElementById("drawer-help-trigger");
       if (drawerHelpTrigger) {
