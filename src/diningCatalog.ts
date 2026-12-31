@@ -34,9 +34,16 @@ export interface UnifiedDiningSpot {
   noteJa: string;
   descriptionEn: string;
   descriptionJa: string;
+  /** Optional winter-specific overrides when green & winter vibes differ (e.g. Lake Nojiri LAMP) */
+  winterDescriptionEn?: string;
+  winterDescriptionJa?: string;
+  winterSeasonEn?: string;
+  winterSeasonJa?: string;
   /** Optional warm 1-line personal chalet recommendation ("Our House Pick") */
   houseNoteEn?: string;
   houseNoteJa?: string;
+  winterHouseNoteEn?: string;
+  winterHouseNoteJa?: string;
   /** Full Google Maps search query for maisondekuma.com links */
   mapsQuery: string;
   /** Compact Google Maps URL (<= 75 bytes) for crisp fast-scanning tablet QR codes */
@@ -705,15 +712,15 @@ export const DINING_CATALOG: UnifiedDiningSpot[] = [
   // =========================================================================
   {
     id: "dining-tangram",
-    group: "regional",
+    group: "tangram",
     seasons: ["winter", "green"],
     kind: "dining",
     nameEn: "Tangram Slopeside Dining & Terrace",
     nameJa: "タングラム ゲレンデ＆テラスダイニング",
     cuisineEn: "Lunch, Buffet & Bar Lounge THE GLADE",
     cuisineJa: "ランチ・バイキング＆バー「THE GLADE」",
-    areaEn: "Hotel Tangram",
-    areaJa: "ホテルタングラム館内",
+    areaEn: "Tangram (Hotel Tangram)",
+    areaJa: "タングラム（ホテルタングラム館内）",
     travelEn: "6 min walk",
     travelJa: "徒歩約6分",
     zoneEn: "6-Min Walk · 2-Min Drive",
@@ -726,6 +733,10 @@ export const DINING_CATALOG: UnifiedDiningSpot[] = [
       "Inside Tangram Resort down the lane—ideal for hot katsu curry, Shinshu soba, seasonal buffet, and Bar & Lounge THE GLADE in winter, or breezy golf-clubhouse and terrace meals in green season.",
     descriptionJa:
       "すぐ先のタングラムリゾート内。冬はカツカレーや信州そば、和洋バイキング＆バー「THE GLADE」、夏はゴルフクラブハウスや爽やかなテラス席で食事が楽しめます。",
+    winterDescriptionEn:
+      "Right up the lane inside Hotel Tangram—ideal for steaming katsu curry and Shinshu soba between runs, seasonal Japanese-Western dinner buffet, or evening cocktails at Bar & Lounge THE GLADE.",
+    winterDescriptionJa:
+      "Shiki 4 から歩いてすぐのホテルタングラム内。滑走の合間のカツカレーや信州そば、夜は信州食材の和洋バイキングやバー＆ラウンジ「THE GLADE」で寛げます。",
     houseNoteEn:
       "Easiest 6-minute walk when nobody feels like driving — great for hot katsu curry lunches or an evening nightcap at THE GLADE.",
     houseNoteJa:
@@ -740,7 +751,7 @@ export const DINING_CATALOG: UnifiedDiningSpot[] = [
   },
   {
     id: "dining-nojiriko-terrace",
-    group: "regional",
+    group: "tangram",
     seasons: ["winter", "green"],
     kind: "cafe",
     nameEn: "Nojiriko Terrace Lounge (1,100 m)",
@@ -770,10 +781,10 @@ export const DINING_CATALOG: UnifiedDiningSpot[] = [
     group: "regional",
     seasons: ["green", "winter"],
     kind: "cafe",
-    nameEn: "Lake Nojiri Lakeside Cafés & Dining (LAMP)",
-    nameJa: "野尻湖 湖畔カフェ＆ダイニング（LAMP等）",
-    cuisineEn: "Waterside Coffee, Burgers & Soba",
-    cuisineJa: "湖畔カフェ・ハンバーガー＆信州そば",
+    nameEn: "Lake Nojiri — Guest House LAMP & Soba",
+    nameJa: "野尻湖畔 — ゲストハウスLAMP＆信州そば",
+    cuisineEn: "Burgers, Specialty Coffee & Handmade Soba",
+    cuisineJa: "ハンバーガー・カフェ＆手打ち信州そば",
     areaEn: "Lake Nojiri",
     areaJa: "野尻湖畔",
     travelEn: "10–12 min drive",
@@ -782,16 +793,26 @@ export const DINING_CATALOG: UnifiedDiningSpot[] = [
     zoneJa: "車12分（付属4WD車）",
     seasonEn: "Green Season & Year-Round",
     seasonJa: "グリーンシーズン中心・通年一部営業",
+    winterSeasonEn: "Open in Winter (Check weekly off-days)",
+    winterSeasonJa: "冬季営業あり（定休日要確認）",
     noteEn: "11:00–16:00 (Check seasonal days)",
     noteJa: "11:00〜16:00（季節により定休日あり）",
     descriptionEn:
       "Enjoy waterside coffee, wood-fired lunches, burgers at Guest House LAMP, and relaxed lakeside terraces around Lake Nojiri between SUP, kayaking, and sightseeing cruises.",
     descriptionJa:
       "ゲストハウスLAMPのレストランや湖畔カフェ、薪窯ダイニング、手打ち信州そばなど、湖の風を感じながらゆったり過ごせます。",
+    winterDescriptionEn:
+      "Cozy snowy-lakeside lunch escape just 10 minutes down the mountain—hearty burgers, curry, and specialty coffee at Guest House LAMP (home to the famous wood-fired 'The Sauna'), plus nearby handmade Shinshu soba.",
+    winterDescriptionJa:
+      "山を10分下った雪の野尻湖畔へ。人気薪サウナ「The Sauna」併設のゲストハウスLAMPで味わうハンバーガーやカレー、淹れたてコーヒー、近隣の手打ち信州そばランチが楽しめます。",
     houseNoteEn:
       "Our favorite sunny-morning stop after SUP or bass fishing — great burgers, specialty coffee, and lake breezes.",
     houseNoteJa:
       "朝のSUPやバス釣りのあとに立ち寄るお気に入り。湖風を感じながら味わうバーガーとコーヒーが格別です。",
+    winterHouseNoteEn:
+      "Great non-ski lunch drive down to snowy Lake Nojiri — pair a burger and hot coffee at LAMP with their famous outdoor Finnish wood-fired sauna.",
+    winterHouseNoteJa:
+      "滑らない日のドライブランチに最高。雪見の「The Sauna」とLAMPの熱々バーガー＆コーヒーの組み合わせがたまりません。",
     mapsQuery: "Lake Nojiri cafe, Shinano, Nagano",
     mapsUrl: "https://maps.google.com/?q=Guest+House+LAMP+Nojiri",
     websiteUrl: "https://lampinc.co.jp/nojiriko/",

@@ -460,6 +460,41 @@ export function renderDashboardHtml(): string {
       color: var(--gold-deep);
     }
 
+    .dining-group-head {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      padding: 10px 2px 6px;
+      margin-top: 6px;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    .dining-group-head:first-child {
+      margin-top: 0;
+      padding-top: 2px;
+    }
+
+    .dining-group-title {
+      font-family: var(--font-display);
+      font-size: 1.24rem;
+      font-weight: 600;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dining-group-sub {
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--gold-deep);
+    }
+
     :root[data-theme="light"] .house-note-quote {
       background: rgba(184, 151, 99, 0.12);
       color: #7c5c30;
@@ -5316,6 +5351,26 @@ export function renderDashboardHtml(): string {
       qrModalBackdrop.classList.remove("open");
     }
 
+    function getDiningLocationGroups(isJa) {
+      return [
+        {
+          key: "tangram",
+          title: isJa ? "タングラムエリア" : "Tangram",
+          sub: isJa ? "徒歩 / 車 2〜6分" : "Walk / 2–6 min from Shiki 4",
+        },
+        {
+          key: "madarao_village",
+          title: isJa ? "斑尾高原ビレッジ" : "Madarao Village",
+          sub: isJa ? "車で約8分" : "8 min drive over the ridge",
+        },
+        {
+          key: "regional",
+          title: isJa ? "野尻湖・飯山・周辺エリア" : "Lake Nojiri, Iiyama & Regional",
+          sub: isJa ? "車で10〜45分" : "10–45 min drive",
+        },
+      ];
+    }
+
     function renderChaletDrawer() {
       const isJa = state.lang === "ja";
       const green = isGreenSeason();
@@ -5409,37 +5464,52 @@ export function renderDashboardHtml(): string {
         (d) => !d.seasons || d.seasons.includes(seasonKey)
       );
 
-      const diningHtml = seasonalDining
-        .map(
-          (d) => {
-            const isFav = green ? d.featuredGreen : d.featuredWinter;
-            const cuisine = isJa ? d.cuisineJa : d.cuisineEn;
-            const houseNote = isJa ? d.houseNoteJa : d.houseNoteEn;
-            return (
-              '<div class="dining-item clickable" data-guide-dining="' + d.id + '">' +
-                '<div class="dining-item-head">' +
-                  '<div class="dining-item-title">' + escapeHtml(isJa ? d.nameJa : d.nameEn) + "</div>" +
-                  '<div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">' +
-                    (isFav ? '<span class="fav-badge">&#9733; ' + escapeHtml(isJa ? "おすすめ" : "Favorite") + "</span>" : "") +
-                    '<span class="green-tag">' + escapeHtml(isJa ? d.travelJa : d.travelEn) + "</span>" +
-                  "</div>" +
-                "</div>" +
-                (cuisine
-                  ? '<div style="font-size:0.75rem;font-weight:600;color:var(--gold-deep);margin-top:-2px;">' + escapeHtml(cuisine) + "</div>"
-                  : "") +
-                '<div class="dining-item-note">' + escapeHtml(isJa ? d.noteJa : d.noteEn) + "</div>" +
-                (houseNote
-                  ? '<div class="house-note-quote">&#8220;' + escapeHtml(houseNote) + "&#8221;</div>"
-                  : "") +
-                '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:2px;">' +
-                  '<span class="green-tag family">' + escapeHtml(catLabels[d.category] || d.category) + "</span>" +
-                  '<span class="green-tag num">' + escapeHtml(isJa ? d.hoursJa : d.hoursEn) + "</span>" +
-                  '<span class="card-qr-cue">' + uiIcon("qr", 12) + escapeHtml(isJa ? "地図QR ›" : "Maps QR ›") + "</span>" +
-                "</div>" +
-              "</div>"
-            );
-          }
-        )
+      const renderGuideDiningCard = (d) => {
+        const isFav = green ? d.featuredGreen : d.featuredWinter;
+        const cuisine = isJa ? d.cuisineJa : d.cuisineEn;
+        const bodyNote = green
+          ? (isJa ? d.noteJa : d.noteEn)
+          : (isJa ? (d.winterNoteJa || d.noteJa) : (d.winterNoteEn || d.noteEn));
+        const houseNote = green
+          ? (isJa ? d.houseNoteJa : d.houseNoteEn)
+          : (isJa ? (d.winterHouseNoteJa || d.houseNoteJa) : (d.winterHouseNoteEn || d.houseNoteEn));
+        return (
+          '<div class="dining-item clickable" data-guide-dining="' + d.id + '">' +
+            '<div class="dining-item-head">' +
+              '<div class="dining-item-title">' + escapeHtml(isJa ? d.nameJa : d.nameEn) + "</div>" +
+              '<div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">' +
+                (isFav ? '<span class="fav-badge">&#9733; ' + escapeHtml(isJa ? "おすすめ" : "Favorite") + "</span>" : "") +
+                '<span class="green-tag">' + escapeHtml(isJa ? d.travelJa : d.travelEn) + "</span>" +
+              "</div>" +
+            "</div>" +
+            (cuisine
+              ? '<div style="font-size:0.75rem;font-weight:600;color:var(--gold-deep);margin-top:-2px;">' + escapeHtml(cuisine) + "</div>"
+              : "") +
+            '<div class="dining-item-note">' + escapeHtml(bodyNote) + "</div>" +
+            (houseNote
+              ? '<div class="house-note-quote">&#8220;' + escapeHtml(houseNote) + "&#8221;</div>"
+              : "") +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:2px;">' +
+              '<span class="green-tag family">' + escapeHtml(catLabels[d.category] || d.category) + "</span>" +
+              '<span class="green-tag num">' + escapeHtml(isJa ? d.hoursJa : d.hoursEn) + "</span>" +
+              '<span class="card-qr-cue">' + uiIcon("qr", 12) + escapeHtml(isJa ? "地図QR ›" : "Maps QR ›") + "</span>" +
+            "</div>" +
+          "</div>"
+        );
+      };
+
+      const diningHtml = getDiningLocationGroups(isJa)
+        .map((grp) => {
+          const groupItems = seasonalDining.filter((d) => (d.group || "regional") === grp.key);
+          if (!groupItems.length) return "";
+          return (
+            '<div class="dining-group-head">' +
+              '<span class="dining-group-title">' + escapeHtml(grp.title) + ' <span style="font-family:var(--font-sans);font-size:0.76rem;color:var(--ink-muted);font-weight:600;">(' + groupItems.length + ")</span></span>" +
+              '<span class="dining-group-sub">' + escapeHtml(grp.sub) + "</span>" +
+            "</div>" +
+            groupItems.map(renderGuideDiningCard).join("")
+          );
+        })
         .join("");
 
       const essentialsHtml = CHALET_GUIDE_DATA.essentials
@@ -9375,6 +9445,49 @@ export function renderDashboardHtml(): string {
         (a) => activeCat === "all" || a.category === activeCat
       );
 
+      const renderWinterCard = (a) =>
+        '<article class="green-activity-card ' +
+        (a.featured ? "featured " : "") +
+        (a.id === state.spotlightWinterActId ? "spotlight" : "") +
+        '" data-act-card="' + a.id + '">' +
+        '<div class="green-activity-head">' +
+        "<div>" +
+        '<div class="green-activity-title">' + escapeHtml(isJa ? a.nameJa : a.nameEn) + "</div>" +
+        '<div class="green-activity-sub">' + escapeHtml((isJa ? a.areaJa : a.areaEn) + " · " + (isJa ? a.travelJa : a.travelEn)) + "</div>" +
+        "</div>" +
+        '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end;">' +
+        (a.featured ? '<span class="fav-badge">&#9733; ' + escapeHtml(isJa ? "おすすめ" : "Favorite") + "</span>" : "") +
+        '<span class="green-tag ' + a.category + '">' + escapeHtml(catNames[a.category] || a.category) + "</span>" +
+        "</div>" +
+        "</div>" +
+        '<div class="green-activity-body">' + escapeHtml(isJa ? a.highlightsJa : a.highlightsEn) + "</div>" +
+        ((isJa ? a.houseNoteJa : a.houseNoteEn)
+          ? '<div class="house-note-quote">&#8220;' + escapeHtml(isJa ? a.houseNoteJa : a.houseNoteEn) + "&#8221;</div>"
+          : "") +
+        '<div class="green-activity-meta">' +
+        '<span class="green-tag">' + escapeHtml(isJa ? a.seasonJa : a.seasonEn) + "</span>" +
+        '<span class="green-tag num">' + escapeHtml(isJa ? a.hoursJa : a.hoursEn) + "</span>" +
+        '<span class="card-qr-cue">' + uiIcon("qr", 12) + escapeHtml(isJa ? "地図QR ›" : "Maps QR ›") + "</span>" +
+        "</div>" +
+        "</article>";
+
+      const winterCardsHtml =
+        activeCat === "dining"
+          ? getDiningLocationGroups(isJa)
+              .map((grp) => {
+                const grpItems = items.filter((a) => (a.diningGroup || "regional") === grp.key);
+                if (!grpItems.length) return "";
+                return (
+                  '<div class="dining-group-head">' +
+                    '<span class="dining-group-title">' + escapeHtml(grp.title) + ' <span style="font-family:var(--font-sans);font-size:0.78rem;color:var(--ink-muted);font-weight:600;">(' + grpItems.length + ")</span></span>" +
+                    '<span class="dining-group-sub">' + escapeHtml(grp.sub) + "</span>" +
+                  "</div>" +
+                  grpItems.map(renderWinterCard).join("")
+                );
+              })
+              .join("")
+          : items.map(renderWinterCard).join("");
+
       panel.innerHTML =
         '<div class="section-head">' +
         '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
@@ -9405,35 +9518,7 @@ export function renderDashboardHtml(): string {
         "</div>" +
         "</div>" +
         '<div class="green-activity-grid">' +
-        items
-          .map(
-            (a) =>
-              '<article class="green-activity-card ' +
-              (a.featured ? "featured " : "") +
-              (a.id === state.spotlightWinterActId ? "spotlight" : "") +
-              '" data-act-card="' + a.id + '">' +
-              '<div class="green-activity-head">' +
-              "<div>" +
-              '<div class="green-activity-title">' + escapeHtml(isJa ? a.nameJa : a.nameEn) + "</div>" +
-              '<div class="green-activity-sub">' + escapeHtml((isJa ? a.areaJa : a.areaEn) + " · " + (isJa ? a.travelJa : a.travelEn)) + "</div>" +
-              "</div>" +
-              '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end;">' +
-              (a.featured ? '<span class="fav-badge">&#9733; ' + escapeHtml(isJa ? "おすすめ" : "Favorite") + "</span>" : "") +
-              '<span class="green-tag ' + a.category + '">' + escapeHtml(catNames[a.category] || a.category) + "</span>" +
-              "</div>" +
-              "</div>" +
-              '<div class="green-activity-body">' + escapeHtml(isJa ? a.highlightsJa : a.highlightsEn) + "</div>" +
-              ((isJa ? a.houseNoteJa : a.houseNoteEn)
-                ? '<div class="house-note-quote">&#8220;' + escapeHtml(isJa ? a.houseNoteJa : a.houseNoteEn) + "&#8221;</div>"
-                : "") +
-              '<div class="green-activity-meta">' +
-              '<span class="green-tag">' + escapeHtml(isJa ? a.seasonJa : a.seasonEn) + "</span>" +
-              '<span class="green-tag num">' + escapeHtml(isJa ? a.hoursJa : a.hoursEn) + "</span>" +
-              '<span class="card-qr-cue">' + uiIcon("qr", 12) + escapeHtml(isJa ? "地図QR ›" : "Maps QR ›") + "</span>" +
-              "</div>" +
-              "</article>"
-          )
-          .join("") +
+        winterCardsHtml +
         "</div>" +
         renderEmilyBannerHtml(false);
 
@@ -9492,6 +9577,49 @@ export function renderDashboardHtml(): string {
         const items = GREEN_SEASON_DATA.activities.filter(
           (a) => activeCat === "all" || a.category === activeCat
         );
+        const renderGreenCard = (a) =>
+          '<article class="green-activity-card ' +
+          (a.featured ? "featured " : "") +
+          (a.id === state.spotlightGreenActId ? "spotlight" : "") +
+          '" data-act-card="' + a.id + '">' +
+          '<div class="green-activity-head">' +
+          "<div>" +
+          '<div class="green-activity-title">' + escapeHtml(isJa ? a.nameJa : a.nameEn) + "</div>" +
+          '<div class="green-activity-sub">' + escapeHtml((isJa ? a.areaJa : a.areaEn) + " · " + (isJa ? a.travelJa : a.travelEn)) + "</div>" +
+          "</div>" +
+          '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end;">' +
+          (a.featured ? '<span class="fav-badge">&#9733; ' + escapeHtml(isJa ? "おすすめ" : "Favorite") + "</span>" : "") +
+          '<span class="green-tag ' + a.category + '">' + escapeHtml(catNames[a.category] || a.category) + "</span>" +
+          "</div>" +
+          "</div>" +
+          '<div class="green-activity-body">' + escapeHtml(isJa ? a.highlightsJa : a.highlightsEn) + "</div>" +
+          ((isJa ? a.houseNoteJa : a.houseNoteEn)
+            ? '<div class="house-note-quote">&#8220;' + escapeHtml(isJa ? a.houseNoteJa : a.houseNoteEn) + "&#8221;</div>"
+            : "") +
+          '<div class="green-activity-meta">' +
+          '<span class="green-tag">' + escapeHtml(isJa ? a.seasonJa : a.seasonEn) + "</span>" +
+          '<span class="green-tag num">' + escapeHtml(isJa ? a.hoursJa : a.hoursEn) + "</span>" +
+          '<span class="card-qr-cue">' + uiIcon("qr", 12) + escapeHtml(isJa ? "地図QR ›" : "Maps QR ›") + "</span>" +
+          "</div>" +
+          "</article>";
+
+        const greenCardsHtml =
+          activeCat === "dining"
+            ? getDiningLocationGroups(isJa)
+                .map((grp) => {
+                  const grpItems = items.filter((a) => (a.diningGroup || "regional") === grp.key);
+                  if (!grpItems.length) return "";
+                  return (
+                    '<div class="dining-group-head">' +
+                      '<span class="dining-group-title">' + escapeHtml(grp.title) + ' <span style="font-family:var(--font-sans);font-size:0.78rem;color:var(--ink-muted);font-weight:600;">(' + grpItems.length + ")</span></span>" +
+                      '<span class="dining-group-sub">' + escapeHtml(grp.sub) + "</span>" +
+                    "</div>" +
+                    grpItems.map(renderGreenCard).join("")
+                  );
+                })
+                .join("")
+            : items.map(renderGreenCard).join("");
+
         panel.innerHTML =
           '<div class="section-head">' +
           '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
@@ -9522,35 +9650,7 @@ export function renderDashboardHtml(): string {
           "</div>" +
           "</div>" +
           '<div class="green-activity-grid">' +
-          items
-            .map(
-              (a) =>
-                '<article class="green-activity-card ' +
-                (a.featured ? "featured " : "") +
-                (a.id === state.spotlightGreenActId ? "spotlight" : "") +
-                '" data-act-card="' + a.id + '">' +
-                '<div class="green-activity-head">' +
-                "<div>" +
-                '<div class="green-activity-title">' + escapeHtml(isJa ? a.nameJa : a.nameEn) + "</div>" +
-                '<div class="green-activity-sub">' + escapeHtml((isJa ? a.areaJa : a.areaEn) + " · " + (isJa ? a.travelJa : a.travelEn)) + "</div>" +
-                "</div>" +
-                '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end;">' +
-                (a.featured ? '<span class="fav-badge">&#9733; ' + escapeHtml(isJa ? "おすすめ" : "Favorite") + "</span>" : "") +
-                '<span class="green-tag ' + a.category + '">' + escapeHtml(catNames[a.category] || a.category) + "</span>" +
-                "</div>" +
-                "</div>" +
-                '<div class="green-activity-body">' + escapeHtml(isJa ? a.highlightsJa : a.highlightsEn) + "</div>" +
-                ((isJa ? a.houseNoteJa : a.houseNoteEn)
-                  ? '<div class="house-note-quote">&#8220;' + escapeHtml(isJa ? a.houseNoteJa : a.houseNoteEn) + "&#8221;</div>"
-                  : "") +
-                '<div class="green-activity-meta">' +
-                '<span class="green-tag">' + escapeHtml(isJa ? a.seasonJa : a.seasonEn) + "</span>" +
-                '<span class="green-tag num">' + escapeHtml(isJa ? a.hoursJa : a.hoursEn) + "</span>" +
-                '<span class="card-qr-cue">' + uiIcon("qr", 12) + escapeHtml(isJa ? "地図QR ›" : "Maps QR ›") + "</span>" +
-                "</div>" +
-                "</article>"
-            )
-            .join("") +
+          greenCardsHtml +
           "</div>" +
           renderEmilyBannerHtml(true);
 

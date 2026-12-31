@@ -3,10 +3,16 @@
  * Dining entries are derived directly from DINING_CATALOG (single source of truth shared with maisondekuma.com).
  */
 
-import { DINING_CATALOG, type DiningKind, type DiningSeason } from "./diningCatalog.ts";
+import {
+  DINING_CATALOG,
+  type DiningGroup,
+  type DiningKind,
+  type DiningSeason,
+} from "./diningCatalog.ts";
 
 export interface ChaletDiningSpot {
   id: string;
+  group: DiningGroup;
   category: DiningKind;
   seasons: DiningSeason[];
   nameEn: string;
@@ -19,8 +25,12 @@ export interface ChaletDiningSpot {
   hoursJa: string;
   noteEn: string;
   noteJa: string;
+  winterNoteEn?: string;
+  winterNoteJa?: string;
   houseNoteEn?: string;
   houseNoteJa?: string;
+  winterHouseNoteEn?: string;
+  winterHouseNoteJa?: string;
   mapsUrl: string;
   featuredWinter?: boolean;
   featuredGreen?: boolean;
@@ -74,6 +84,7 @@ export const CHALET_DINING: ChaletDiningSpot[] = [...DINING_CATALOG]
   })
   .map((d) => ({
     id: d.id,
+    group: d.group,
     category: d.kind,
     seasons: d.seasons,
     nameEn: d.nameEn,
@@ -86,8 +97,12 @@ export const CHALET_DINING: ChaletDiningSpot[] = [...DINING_CATALOG]
     hoursJa: d.noteJa,
     noteEn: d.descriptionEn,
     noteJa: d.descriptionJa,
+    winterNoteEn: d.winterDescriptionEn,
+    winterNoteJa: d.winterDescriptionJa,
     houseNoteEn: d.houseNoteEn,
     houseNoteJa: d.houseNoteJa,
+    winterHouseNoteEn: d.winterHouseNoteEn,
+    winterHouseNoteJa: d.winterHouseNoteJa,
     mapsUrl: d.mapsUrl,
     featuredWinter: d.featuredWinter,
     featuredGreen: d.featuredGreen,

@@ -4,13 +4,14 @@
  * snow monkeys, kamakura snow-hut dining, and historic day outings.
  */
 
-import { DINING_CATALOG } from "./diningCatalog.ts";
+import { DINING_CATALOG, type DiningGroup } from "./diningCatalog.ts";
 
 export type WinterActivityCategory = "onsen" | "dining" | "snow" | "family" | "culture";
 
 export interface WinterActivity {
   id: string;
   category: WinterActivityCategory;
+  diningGroup?: DiningGroup;
   nameEn: string;
   nameJa: string;
   areaEn: string;
@@ -224,29 +225,36 @@ export const WINTER_ACTIVITIES: WinterActivity[] = [
       "車10分の斑尾高原温泉でのんびり湯浴み、または吹雪の日に小布施へ足を伸ばして北斎館や桝一市村酒造場・栗スイーツ巡り。",
     mapsUrl: "https://maps.google.com/?q=Obuse+Nagano",
   },
-  // Unified dining & après-ski spots derived directly from DINING_CATALOG (shared with maisondekuma.com)
-  ...DINING_CATALOG.filter((d) => d.seasons.includes("winter")).map(
-    (d): WinterActivity => ({
-      id: "w-" + d.id,
-      category: "dining",
-      nameEn: d.nameEn,
-      nameJa: d.nameJa,
-      areaEn: d.cuisineEn,
-      areaJa: d.cuisineJa,
-      travelEn: d.travelEn,
-      travelJa: d.travelJa,
-      seasonEn: d.seasonEn,
-      seasonJa: d.seasonJa,
-      hoursEn: d.noteEn,
-      hoursJa: d.noteJa,
-      highlightsEn: d.descriptionEn,
-      highlightsJa: d.descriptionJa,
-      houseNoteEn: d.houseNoteEn,
-      houseNoteJa: d.houseNoteJa,
-      mapsUrl: d.mapsUrl,
-      featured: Boolean(d.featuredWinter),
+  // Unified dining & après-ski spots derived directly from DINING_CATALOG (ordered closest-first: Tangram -> Madarao -> Regional)
+  ...[...DINING_CATALOG]
+    .filter((d) => d.seasons.includes("winter"))
+    .sort((a, b) => {
+      const order: Record<DiningGroup, number> = { tangram: 0, madarao_village: 1, regional: 2 };
+      return order[a.group] - order[b.group];
     })
-  ),
+    .map(
+      (d): WinterActivity => ({
+        id: "w-" + d.id,
+        category: "dining",
+        diningGroup: d.group,
+        nameEn: d.nameEn,
+        nameJa: d.nameJa,
+        areaEn: d.areaEn + " · " + d.cuisineEn,
+        areaJa: d.areaJa + " · " + d.cuisineJa,
+        travelEn: d.travelEn,
+        travelJa: d.travelJa,
+        seasonEn: d.winterSeasonEn ?? d.seasonEn,
+        seasonJa: d.winterSeasonJa ?? d.seasonJa,
+        hoursEn: d.noteEn,
+        hoursJa: d.noteJa,
+        highlightsEn: d.winterDescriptionEn ?? d.descriptionEn,
+        highlightsJa: d.winterDescriptionJa ?? d.descriptionJa,
+        houseNoteEn: d.winterHouseNoteEn ?? d.houseNoteEn,
+        houseNoteJa: d.winterHouseNoteJa ?? d.houseNoteJa,
+        mapsUrl: d.mapsUrl,
+        featured: Boolean(d.featuredWinter),
+      })
+    ),
 ];
 
 export function serializeWinterActivitiesBundle(): string {

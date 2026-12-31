@@ -4,7 +4,7 @@
  * and curated Nagano/Myoko day trips.
  */
 
-import { DINING_CATALOG } from "./diningCatalog.ts";
+import { DINING_CATALOG, type DiningGroup } from "./diningCatalog.ts";
 
 export type GreenCategory = "fishing" | "hiking" | "cycling" | "activity" | "onsen" | "dining";
 
@@ -47,6 +47,7 @@ export interface GreenMapPin {
 export interface GreenActivity {
   id: string;
   category: GreenCategory;
+  diningGroup?: DiningGroup;
   nameEn: string;
   nameJa: string;
   areaEn: string;
@@ -523,29 +524,36 @@ export const GREEN_ACTIVITIES: GreenActivity[] = [
     highlightsJa: "徒歩6分のタングラム露天風呂のほか、赤倉温泉（25分）や野沢温泉の外湯めぐり（45分）も日帰りで満喫。",
     mapsUrl: "https://maps.google.com/?q=Hotel+Tangram+Madarao",
   },
-  // Unified dining & lakeside cafés derived directly from DINING_CATALOG (shared with maisondekuma.com)
-  ...DINING_CATALOG.filter((d) => d.seasons.includes("green")).map(
-    (d): GreenActivity => ({
-      id: "g-" + d.id,
-      category: "dining",
-      nameEn: d.nameEn,
-      nameJa: d.nameJa,
-      areaEn: d.cuisineEn,
-      areaJa: d.cuisineJa,
-      travelEn: d.travelEn,
-      travelJa: d.travelJa,
-      seasonEn: d.seasonEn,
-      seasonJa: d.seasonJa,
-      hoursEn: d.noteEn,
-      hoursJa: d.noteJa,
-      highlightsEn: d.descriptionEn,
-      highlightsJa: d.descriptionJa,
-      houseNoteEn: d.houseNoteEn,
-      houseNoteJa: d.houseNoteJa,
-      mapsUrl: d.mapsUrl,
-      featured: Boolean(d.featuredGreen),
+  // Unified dining & lakeside cafés derived directly from DINING_CATALOG (ordered closest-first: Tangram -> Madarao -> Regional)
+  ...[...DINING_CATALOG]
+    .filter((d) => d.seasons.includes("green"))
+    .sort((a, b) => {
+      const order: Record<DiningGroup, number> = { tangram: 0, madarao_village: 1, regional: 2 };
+      return order[a.group] - order[b.group];
     })
-  ),
+    .map(
+      (d): GreenActivity => ({
+        id: "g-" + d.id,
+        category: "dining",
+        diningGroup: d.group,
+        nameEn: d.nameEn,
+        nameJa: d.nameJa,
+        areaEn: d.areaEn + " · " + d.cuisineEn,
+        areaJa: d.areaJa + " · " + d.cuisineJa,
+        travelEn: d.travelEn,
+        travelJa: d.travelJa,
+        seasonEn: d.seasonEn,
+        seasonJa: d.seasonJa,
+        hoursEn: d.noteEn,
+        hoursJa: d.noteJa,
+        highlightsEn: d.descriptionEn,
+        highlightsJa: d.descriptionJa,
+        houseNoteEn: d.houseNoteEn,
+        houseNoteJa: d.houseNoteJa,
+        mapsUrl: d.mapsUrl,
+        featured: Boolean(d.featuredGreen),
+      })
+    ),
 ];
 
 export const GREEN_DAY_TRIPS: GreenDayTrip[] = [
