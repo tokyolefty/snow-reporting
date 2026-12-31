@@ -34,14 +34,17 @@ jobs:
 
       - name: Download season CSV and JSON archive from Worker
         run: |
-          python3 - <<'PY'
-          import json
-          import os
-          import urllib.request
+          BASE="https://madarao-snow-forecast.marc-lefty.workers.dev"
+          UA="MaisonDeKumaSnowArchive/1.0 (+https://github.com/tokyolefty/snow-reporting)"
 
-          base = "https://madarao-snow-forecast.marc-lefty.workers.dev"
-          with urllib.request.urlopen(f"{base}/api/history", timeout=30) as resp:
-              data = json.loads(resp.read().decode("utf-8"))
+          curl -fsS -A "$UA" -H "Accept: application/json" \
+            "${BASE}/api/history" -o /tmp/history.json
+
+          SEASON=$(python3 - <<'PY'
+          import json, os
+
+          with open("/tmp/history.json", "r", encoding="utf-8") as f:
+              data = json.load(f)
 
           season = data.get("season", "2026-27")
           # Normalize generatedAt to latest snapshot update so commits only happen on real data changes
@@ -57,15 +60,15 @@ jobs:
               json.dump(data, f, indent=2, ensure_ascii=False)
               f.write("\n")
 
-          with urllib.request.urlopen(f"{base}/api/history.csv?season={season}", timeout=30) as resp:
-              csv_text = resp.read().decode("utf-8")
-
-          csv_path = os.path.join("data", f"winter-{season}.csv")
-          with open(csv_path, "w", encoding="utf-8") as f:
-              f.write(csv_text)
-
-          print(f"Wrote {csv_path} and {json_path} ({len(snaps)} daily snapshots, {data.get('verifiedDayCount', 0)} verified days)")
+          print(season)
           PY
+          )
+
+          curl -fsS -A "$UA" -H "Accept: text/csv" \
+            "${BASE}/api/history.csv?season=${SEASON}" \
+            -o "data/winter-${SEASON}.csv"
+
+          echo "Archived data/winter-${SEASON}.csv and data/winter-${SEASON}.json"
 
       - name: Commit updated verification archive if changed
         run: |
