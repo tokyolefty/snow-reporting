@@ -24,7 +24,8 @@ export function renderDashboardHtml(): string {
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#18222f" />
+  <meta name="theme-color" id="meta-theme-color" content="#18222f" />
+  <meta name="color-scheme" id="meta-color-scheme" content="dark" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="apple-touch-icon" href="/logo.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
@@ -56,7 +57,7 @@ export function renderDashboardHtml(): string {
   </script>
   <style>
     :root {
-      color-scheme: light;
+      color-scheme: only light;
       /* Maison de Kuma brand palette (maisondekuma.com) */
       --kuma-navy: #18222f;
       --kuma-slate: #2b3d52;
@@ -5046,12 +5047,13 @@ export function renderDashboardHtml(): string {
 
     // Theme setup (defaults to dark Kuma Navy chalet theme)
     function applyTheme(theme) {
-      if (theme === "dark") {
-        document.documentElement.setAttribute("data-theme", "dark");
-      } else {
-        document.documentElement.removeAttribute("data-theme");
-      }
-      localStorage.setItem("mdk-snow-theme", theme);
+      const isDark = theme === "dark";
+      document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+      const schemeMeta = document.getElementById("meta-color-scheme");
+      if (schemeMeta) schemeMeta.setAttribute("content", isDark ? "dark" : "only light");
+      const themeMeta = document.getElementById("meta-theme-color");
+      if (themeMeta) themeMeta.setAttribute("content", isDark ? "#18222f" : "#f9f8f6");
+      localStorage.setItem("mdk-snow-theme", isDark ? "dark" : "light");
       applyStaticTranslations();
     }
 
